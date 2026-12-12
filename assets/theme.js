@@ -79,4 +79,12 @@
     label();
     btn.addEventListener("click", function () { apply(NEXT[current()]); });
   });
+  // Colours follow the stylesheet. This rewrites the tooltip, which names the
+  // system theme, when the OS changes while auto is selected.
+  if (window.matchMedia) {
+    var mql = window.matchMedia("(prefers-color-scheme: dark)");
+    var onSys = function () { if (current() === "auto") label(); };
+    if (mql.addEventListener) mql.addEventListener("change", onSys);
+    else if (mql.addListener) mql.addListener(onSys);
+  }
 })();
