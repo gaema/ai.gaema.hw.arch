@@ -1,12 +1,13 @@
 // The SKU registry. Everything else on the site is driven from here.
 
-export const ORDER = ["r9700", "gfx1036", "b50", "b70", "a370m", "lnl-arc140v", "rtx-pro-6000", "rtx-5090", "dgx-spark", "n150d", "n300d", "p150a", "p300c"];
+export const ORDER = ["r9700", "gfx1036", "b50", "b70", "a370m", "lnl-arc140v", "rtx-pro-6000", "rtx-5090", "dgx-spark", "n150d", "n300d", "p150a", "p300c", "rk1820", "rk1828"];
 
 // Pages live under their vendor, so a URL says who makes the part before it
 // says which part. `vendorKey` is the short token used for colour tokens;
 // the directory spells the vendor out.
 export const VENDOR_DIR = {
   amd: "amd", intel: "intel", nvidia: "nvidia", tt: "tenstorrent",
+  rockchip: "rockchip",
 };
 
 export function pageHref(sku) {
@@ -28,6 +29,8 @@ const LOADERS = {
   "n300d": () => import("./n300d.js"),
   "p150a": () => import("./p150a.js"),
   "p300c": () => import("./p300c.js"),
+  "rk1820": () => import("./rk1820.js"),
+  "rk1828": () => import("./rk1828.js"),
 };
 
 // The spec card's fixed spine: every SKU answers these, in this order, so the

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>block float 8 throughput across parts — arch.hw.gaema.ai</title>
-<meta name="description" content="Published peak block-float-8 throughput across thirteen parts. BFP means block float, the format Tenstorrent prints as BLOCKFP8, which is a different format from FP8. Three architectures have no hardware path for it at all, which is a different empty cell from an unpublished rate.">
+<meta name="description" content="Published peak block-float-8 throughput across fifteen parts. BFP means block float, the format Tenstorrent prints as BLOCKFP8, which is a different format from FP8. Three architectures have no hardware path for it at all, which is a different empty cell from an unpublished rate.">
 <!-- page-meta:start -->
 <link rel="canonical" href="https://arch.hw.gaema.ai/formats/bfp8/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/formats/bfp8/","description":"Published peak block-float-8 throughput across thirteen parts. BFP means block float, the format Tenstorrent prints as BLOCKFP8, which is a different format from FP8. Three architectures have no hardware path for it at all, which is a different empty cell from an unpublished rate.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"block float 8 throughput across parts"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/formats/bfp8/","description":"Published peak block-float-8 throughput across fifteen parts. BFP means block float, the format Tenstorrent prints as BLOCKFP8, which is a different format from FP8. Three architectures have no hardware path for it at all, which is a different empty cell from an unpublished rate.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"block float 8 throughput across parts"}</script>
 <!-- page-meta:end -->
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/theme.css">
@@ -35,7 +35,7 @@
     <p class="load-error"><strong>The charts need JavaScript.</strong> The bars are drawn in the browser from the same data module as the tables below, so with scripting off only the tables are shown. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
   </noscript>
   <div class="static-page" id="static-page">
-    <p>Block float, abbreviated BFP. A block of values shares one exponent, and Tenstorrent prints the 8-bit form as BLOCKFP8. It is a different format from FP8, which has its own page. It is also the only format on this site where the empty cells mean something stronger than “unpublished”. Of the five architectures that own a matrix engine, only Tensix takes it, so this page compares three Tenstorrent cards against the rest of the parts' genuine absences rather than three unknowns.</p>
+    <p>Block float, abbreviated BFP. A block of values shares one exponent, and Tenstorrent prints the 8-bit form as BLOCKFP8. It is a different format from FP8, which has its own page. It is also the only format on this site where the empty cells mean something stronger than “unpublished”. Of the six architectures that own a matrix engine, only Tensix takes it, so this page compares three Tenstorrent cards against the rest of the parts' genuine absences rather than three unknowns.</p>
     <section class="block">
     <h2>Vector throughput — block float 8</h2>
     <p class="lede">No part on this site publishes a block float 8 rate for this class.</p>
@@ -55,6 +55,8 @@
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Blackhole p150a</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Blackhole p300c</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
+        <tr><th>RK1820</th><td>Rockchip</td><td colspan="5">∅  no hardware path</td></tr>
+        <tr><th>RK1828</th><td>Rockchip</td><td colspan="5">∅  no hardware path</td></tr>
       </tbody>
     </table></div>
     </section>
@@ -80,6 +82,8 @@
         <tr><th>Blackhole p150a</th><td>Tenstorrent</td><td>TeraFLOPS (BLOCKFP8) — 664, block float</td><td>FP16 / FP32</td><td>dense</td><td>664 TFLOPS</td><td><a href="https://tenstorrent.com/hardware/blackhole" rel="noopener">Tenstorrent — Blackhole cards</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Block float, the vendor's BLOCKFP8 row, which is the matrix rate published for this card. FP8 is a separate format. 120 Tensix at the 1.35 GHz AI clock, which puts it within a tenth of a percent of 4,096 FLOP per tile per clock.</td></tr>
         <tr><th>Blackhole p300c</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
+        <tr><th>RK1820</th><td>Rockchip</td><td colspan="5">∅  no hardware path</td></tr>
+        <tr><th>RK1828</th><td>Rockchip</td><td colspan="5">∅  no hardware path</td></tr>
       </tbody>
     </table></div>
     </section>

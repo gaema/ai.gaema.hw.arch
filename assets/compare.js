@@ -266,7 +266,7 @@ function basisBlock(cls) {
   const items = [
     ["Dense and sparse are separate charts.",
      "A 2:4-sparse figure skips half the operands and is roughly twice its own "
-     + "dense figure. Two vendors here publish sparse rates and two do not, so a "
+     + "dense figure. Two vendors here publish sparse rates and three do not, so a "
      + "single chart mixing them would rank parts by which vendor quotes which "
      + "number. Each chart states its basis in the caption."],
     ["Every peak names its clock, or says the vendor did not.",

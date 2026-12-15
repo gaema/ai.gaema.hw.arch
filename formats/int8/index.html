@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>INT8 throughput across parts — arch.hw.gaema.ai</title>
-<meta name="description" content="Published peak INT8 throughput across thirteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.">
+<meta name="description" content="Published peak INT8 throughput across fifteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.">
 <!-- page-meta:start -->
 <link rel="canonical" href="https://arch.hw.gaema.ai/formats/int8/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/formats/int8/","description":"Published peak INT8 throughput across thirteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"INT8 throughput across parts"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/formats/int8/","description":"Published peak INT8 throughput across fifteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"INT8 throughput across parts"}</script>
 <!-- page-meta:end -->
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/theme.css">
@@ -35,7 +35,7 @@
     <p class="load-error"><strong>The charts need JavaScript.</strong> The bars are drawn in the browser from the same data module as the tables below, so with scripting off only the tables are shown. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
   </noscript>
   <div class="static-page" id="static-page">
-    <p>The most widely published operand of the set: two of the six architectures quote a whole-part INT8 matrix rate, and it is the format on which the Intel parts are quoted at all — Xe2 has no 8-bit float matrix path, so low precision on those parts means integer.</p>
+    <p>The most widely published operand of the set: three of the seven architectures quote a whole-part INT8 matrix rate, and it is the format on which the Intel parts are quoted at all — Xe2 has no 8-bit float matrix path, so low precision on those parts means integer.</p>
     <section class="block">
     <h2>Vector throughput — INT8</h2>
     <p class="lede">No part on this site publishes a INT8 rate for this class.</p>
@@ -55,6 +55,8 @@
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Blackhole p150a</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Blackhole p300c</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
+        <tr><th>RK1820</th><td>Rockchip</td><td colspan="5">—  no vector rate published</td></tr>
+        <tr><th>RK1828</th><td>Rockchip</td><td colspan="5">—  no vector rate published</td></tr>
       </tbody>
     </table></div>
     </section>
@@ -82,6 +84,10 @@
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Blackhole p150a</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Blackhole p300c</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
+        <tr><th>RK1820</th><td>Rockchip</td><td>NPU — “up to 20 TOPS for INT8”</td><td>—</td><td>basis not stated</td><td>20 TOPS</td><td><a href="https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf" rel="noopener">Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Eight RKNN cores. No clock is published, and the figure is not qualified as dense or sparse, so it is tabled and not drawn.</td></tr>
+        <tr><th>RK1828</th><td>Rockchip</td><td>NPU — “up to 20 TOPS for INT8”</td><td>—</td><td>basis not stated</td><td>20 TOPS</td><td><a href="https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf" rel="noopener">Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Eight RKNN cores — the same NPU as the RK1820. No clock is published, and the figure is not qualified as dense or sparse, so it is tabled and not drawn.</td></tr>
       </tbody>
     </table></div>
     </section>

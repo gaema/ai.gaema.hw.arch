@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Memory bandwidth across parts — arch.hw.gaema.ai</title>
-<meta name="description" content="Published peak memory bandwidth for thirteen parts, with the scope of each figure stated — whole card, per ASIC, or shared with the CPU.">
+<meta name="description" content="Published peak memory bandwidth for fifteen parts, with the scope of each figure stated — whole card, per ASIC, or shared with the CPU.">
 <!-- page-meta:start -->
 <link rel="canonical" href="https://arch.hw.gaema.ai/compare/memory-bandwidth/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/compare/memory-bandwidth/","description":"Published peak memory bandwidth for thirteen parts, with the scope of each figure stated — whole card, per ASIC, or shared with the CPU.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"Memory bandwidth across parts"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/compare/memory-bandwidth/","description":"Published peak memory bandwidth for fifteen parts, with the scope of each figure stated — whole card, per ASIC, or shared with the CPU.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"Memory bandwidth across parts"}</script>
 <!-- page-meta:end -->
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/theme.css">
@@ -28,13 +28,14 @@
   <div class="hero">
     <h1 id="page-title">Bandwidth, and what each figure is a figure of</h1>
     <p id="page-lede">
-      Eleven of the thirteen parts publish a GB/s figure, and that rate sets the
+      Eleven of the fifteen parts publish a GB/s figure, and that rate sets the
       floor on time per token in a memory-bound decode. Eight figures are a
       whole card. Two of these cards are two ASICs and their vendor quotes the
       figure per ASIC — those bars say so, and are not combined into a card
       figure. One figure is system memory shared with the CPU. The Radeon 610M
-      publishes none, and Arc 140V publishes up to LPDDR5X 8533 MT/s rather
-      than a GB/s, so neither is a bar here.
+      publishes none, Arc 140V publishes up to LPDDR5X 8533 MT/s rather than
+      a GB/s, and the two Rockchip chips describe their stacked DRAM only as
+      “several hundred GB/s”, so none of those four is a bar here.
     </p>
   </div>
 
@@ -45,7 +46,7 @@
   <div class="static-page" id="static-page">
     <section class="block">
     <h2>Memory bandwidth</h2>
-    <p class="lede">Eleven of the thirteen parts publish a GB/s figure, and that rate sets the floor on time per token in a memory-bound decode: every weight is read once per token, so this figure divides into the model size to give the fastest a part can go regardless of its arithmetic. Eight figures are a whole card. Two of these cards are two ASICs and their vendor quotes the figure per ASIC — those bars say so, and are not combined into a card figure the vendor does not claim. One figure is system memory shared with the CPU. The Radeon 610M publishes none, and Arc 140V publishes up to LPDDR5X 8533 MT/s rather than a GB/s, so neither is a bar here.</p>
+    <p class="lede">Eleven of the fifteen parts publish a GB/s figure, and that rate sets the floor on time per token in a memory-bound decode: every weight is read once per token, so this figure divides into the model size to give the fastest a part can go regardless of its arithmetic. Eight figures are a whole card. Two of these cards are two ASICs and their vendor quotes the figure per ASIC — those bars say so, and are not combined into a card figure the vendor does not claim. One figure is system memory shared with the CPU. The Radeon 610M publishes none, Arc 140V publishes up to LPDDR5X 8533 MT/s rather than a GB/s, and the two Rockchip chips describe their stacked DRAM only as “several hundred GB/s”, so none of those four is a bar here.</p>
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Memory</th><th>Scope</th><th>Peak bandwidth</th><th>Source</th></tr></thead>
       <tbody>

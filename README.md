@@ -1,6 +1,6 @@
 # arch.hw.gaema.ai — accelerator architecture explorer
 
-Interactive block diagrams of thirteen AI accelerators, drawn to one structure so
+Interactive block diagrams of fifteen AI accelerators, drawn to one structure so
 they can be compared like with like:
 
 | Card | Vendor | Architecture |
@@ -18,6 +18,8 @@ they can be compared like with like:
 | Wormhole n300d | Tenstorrent | Wormhole B0 |
 | Blackhole p150a | Tenstorrent | Blackhole |
 | Blackhole p300c | Tenstorrent | Blackhole |
+| RK1820 | Rockchip | RKNPU3 (RK182X coprocessor) |
+| RK1828 | Rockchip | RKNPU3 (RK182X coprocessor) |
 
 Each page carries two views of the same part:
 
@@ -39,7 +41,7 @@ Each page carries two views of the same part:
 ```
 index.html            landing page: SKU cards + the cross-vendor matrix
 <vendor>/<slug>/      one explorer page per card (a thin shell), grouped by
-                      vendor: amd/ intel/ nvidia/ tenstorrent/
+                      vendor: amd/ intel/ nvidia/ tenstorrent/ rockchip/
 <slug>/index.html     redirect stub at the old flat path, preserving the hash
 compare/<view>/       one comparison page per rate: vector-throughput,
                       matrix-throughput, memory-bandwidth. A thin shell that
@@ -63,6 +65,7 @@ data/_battlemage.js   Xe2 hierarchy + die map, shared by the two Intel cards
 data/_blackwell.js    GB202 hierarchy + die map, shared by the two NVIDIA cards
 data/_blackhole.js    Blackhole hierarchy + die map, shared by the two Blackhole cards
 data/_wormhole.js     Wormhole hierarchy + die map, shared by the two Wormhole cards
+data/_rk182x.js       RK182X hierarchy + die map, shared by the RK1820 and RK1828
 data/_dtypes.js       numeric formats each matrix engine takes, and what it
                       accumulates into — keyed by architecture, not by card.
                       The landing page's "private to one column" list is
@@ -157,8 +160,8 @@ python3 -m http.server 8080
   QUOTED in a table of its own and kept out of every chart, because a bar
   nobody can reconstruct cannot be compared with one that can.
 - **Dense and sparse never share a chart.** A 2:4-sparse figure is roughly
-  double its own dense figure, and two of these four vendors quote sparse
-  figures while two do not — so one chart across both would rank parts by
+  double its own dense figure, and two of these five vendors quote sparse
+  figures while three do not — so one chart across both would rank parts by
   vendor marketing convention. Each chart says its basis in the caption.
 - **The operand and the accumulator are two axes.** A rate is quoted for what
   goes in; what the engine adds into lives in `data/_dtypes.js`, keyed by

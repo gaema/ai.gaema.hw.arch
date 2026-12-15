@@ -43,6 +43,7 @@
   --v-intel: #0068b5;
   --v-nvidia: #3f9c00;
   --v-tt: #7a3ff0;
+  --v-rockchip: #0a7ea4;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -81,6 +82,7 @@
     --v-intel: #4da3e8;
     --v-nvidia: #76d13a;
     --v-tt: #a984ff;
+    --v-rockchip: #3cc0e6;
   }
 }
 
@@ -119,4 +121,5 @@
   --v-intel: #4da3e8;
   --v-nvidia: #76d13a;
   --v-tt: #a984ff;
+  --v-rockchip: #3cc0e6;
 }

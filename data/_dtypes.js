@@ -236,6 +236,35 @@ export const ARCH = {
       fp32: v, fp64: n,
     },
   },
+
+  rknpu3: {
+    label: "RKNPU3",
+    engine: "RKNN NPU core",
+    note:
+      "Mixed precision across integer and float: INT4, INT8 and INT16 alongside "
+      + "FP8, FP16 and BF16, all NPU operands. INT16 has no row in this table and "
+      + "is listed here instead. The accumulate width is not published for any "
+      + "of them, so every matrix cell in this column reads “—” after the arrow; "
+      + "the FP8 encoding is not named either, so both FP8 rows are marked. "
+      + "FP32 and FP64 run on the RISC-V cores beside the NPU, whose FPU takes "
+      + "half, single and double precision and two of which carry a 128-bit "
+      + "vector unit.",
+    source: [
+      ["Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF)",
+       "https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf"],
+      ["Rockchip — rknn3-toolkit (GitHub)",
+       "https://github.com/airockchip/rknn3-toolkit"],
+    ],
+    dtypes: {
+      int1: n, int2: n, int4: m("—"),
+      fp4e2m1: n, nvfp4: n, mxfp4: n, bfp2: n, bfp4: n,
+      fp6e3m2: n, fp6e2m3: n, mxfp6: n,
+      int8: m("—"), uint8: n,
+      fp8e4m3: m("—"), fp8e5m2: m("—"), mxfp8: n, bfp8: n,
+      fp16: m("—"), bf16: m("—"), tf32: n,
+      fp32: v, fp64: v,
+    },
+  },
 };
 
 // Which architecture answers for each SKU. Three parts per architecture on the
@@ -257,10 +286,12 @@ export const SKU_ARCH = {
   "n300d": "tensix",
   "p150a": "tensix",
   "p300c": "tensix",
+  "rk1820": "rknpu3",
+  "rk1828": "rknpu3",
 };
 
 // Column order for the table: one column per architecture, not per SKU.
-export const ARCH_ORDER = ["rdna2", "rdna4", "xehpg", "xe2", "blackwell", "tensix"];
+export const ARCH_ORDER = ["rdna2", "rdna4", "xehpg", "xe2", "blackwell", "tensix", "rknpu3"];
 
 // Formats whose only path is one architecture, read off the cells above.
 // `none` is an empty column. `convert` and `vector` both count as a path, so

@@ -51,6 +51,9 @@ const INTEL_B50 = ["Intel — Arc Pro B50 specifications (SKU 242615)",
 const INTEL_B70 = ["Intel — Arc Pro B70 specifications (SKU 245797)",
   "https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html"];
 
+const RK_DS = ["Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF)",
+  "https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf"];
+
 const vendor = (s) => ({ cls: "vendor", text: s[0], href: s[1] });
 const site = { cls: "site" };
 const derived = (formula, s) => ({ cls: "derived", formula, text: s[0], href: s[1] });
@@ -114,7 +117,7 @@ export const FORMATS = {
       "The one operand on this site with both a published vector rate and a "
       + "published matrix rate on the same part, which is what makes it the "
       + "clearest illustration of the gap between the two classes. It is also "
-      + "where the accumulate axis bites hardest: two of the five architectures "
+      + "where the accumulate axis bites hardest: two of the six architectures "
       + "here that own a matrix engine will add an FP16 product into either "
       + "FP16 or FP32, and not one of the published rates says which it is for.",
   },
@@ -131,7 +134,7 @@ export const FORMATS = {
     label: "INT8",
     rows: ["int8"],
     lede:
-      "The most widely published operand of the set: two of the six "
+      "The most widely published operand of the set: three of the seven "
       + "architectures quote a whole-part INT8 matrix rate, and it is the format "
       + "on which the Intel parts are quoted at all — Xe2 has no 8-bit float "
       + "matrix path, so low precision on those parts means integer.",
@@ -156,7 +159,7 @@ export const FORMATS = {
       + "and Tenstorrent prints the 8-bit form as BLOCKFP8. It is a different "
       + "format from FP8, which has its own page. It is also the only format "
       + "on this site where the empty cells mean something stronger than "
-      + "“unpublished”. Of the five architectures that own a matrix engine, "
+      + "“unpublished”. Of the six architectures that own a matrix engine, "
       + "only Tensix takes it, so this page compares three Tenstorrent cards "
       + "against the rest of the parts' genuine absences rather than three "
       + "unknowns.",
@@ -296,6 +299,19 @@ export const FIGURES = [
     quoted: "TeraFLOPS (BLOCKFP8) — 664, block float",
     basis: "Block float, the vendor's BLOCKFP8 row, which is the matrix rate published for this card. FP8 is a separate format. 120 Tensix at the 1.35 GHz AI clock, which puts it within a tenth of a percent of 4,096 FLOP per tile per clock.",
     src: vendor(TT_BLACKHOLE) },
+
+  // --- Rockchip, RKNPU3 ---------------------------------------------------
+  // One figure for both chips: the two differ in memory, not in NPU.
+  { sku: "rk1820", cls: "systolic", format: "int8", sparsity: "unstated",
+    value: 20, unit: "TOPS",
+    quoted: "NPU — “up to 20 TOPS for INT8”",
+    basis: "Eight RKNN cores. No clock is published, and the figure is not qualified as dense or sparse, so it is tabled and not drawn.",
+    src: vendor(RK_DS) },
+  { sku: "rk1828", cls: "systolic", format: "int8", sparsity: "unstated",
+    value: 20, unit: "TOPS",
+    quoted: "NPU — “up to 20 TOPS for INT8”",
+    basis: "Eight RKNN cores — the same NPU as the RK1820. No clock is published, and the figure is not qualified as dense or sparse, so it is tabled and not drawn.",
+    src: vendor(RK_DS) },
 ];
 
 // Headline figures a vendor publishes with no stated format, accumulate or
@@ -314,8 +330,8 @@ export const UNSTATED = [
       "https://download.intel.com/newsroom/2024/client-computing/Lunar-Lake-Architecture-Fact-Sheet.pdf"]) },
 ];
 
-// Memory bandwidth in GB/s. Eleven of the thirteen parts publish one. The
-// Radeon 610M publishes none. Arc 140V publishes up to LPDDR5X 8533 MT/s and
+// Memory bandwidth in GB/s. Eleven of the fifteen parts publish one. The
+// Radeon 610M publishes none, and neither Rockchip chip publishes a number. Arc 140V publishes up to LPDDR5X 8533 MT/s and
 // no GB/s, so it is not a row here. `scope` is load-bearing: two of these
 // cards are two ASICs, and the vendor quotes the figure PER ASIC.
 export const BANDWIDTH = [

@@ -1,6 +1,6 @@
 # arch.hw.gaema.ai
 
-> Interactive architecture diagrams of thirteen AI accelerators from AMD, Intel, NVIDIA and Tenstorrent, each drawn to the same structure: a die map showing where every block sits, and a hierarchy that opens from the card down to the unit that does the multiply. Comparison pages set the published throughput, memory bandwidth and numeric formats of every part side by side. Every figure comes from published specifications; no measurements of our own appear here.
+> Interactive architecture diagrams of fifteen AI accelerators from AMD, Intel, NVIDIA, Tenstorrent and Rockchip, each drawn to the same structure: a die map showing where every block sits, and a hierarchy that opens from the card down to the unit that does the multiply. Comparison pages set the published throughput, memory bandwidth and numeric formats of every part side by side. Every figure comes from published specifications; no measurements of our own appear here.
 
 The diagrams need JavaScript; every page also carries its spec rows or tables as plain HTML. Part of gaema (https://gaema.ai/llms.txt).
 
@@ -19,15 +19,17 @@ The diagrams need JavaScript; every page also carries its spec rows or tables as
 - [Tenstorrent Wormhole n300d](https://arch.hw.gaema.ai/tenstorrent/n300d/): Two Wormhole ASICs on one actively cooled board — 128 Tensix tiles and 24 GB of GDDR6 at 300 W — joined by two Ethernet links routed across the PCB, not by a shared NOC.
 - [Tenstorrent Blackhole p150a](https://arch.hw.gaema.ai/tenstorrent/p150a/): A grid of 120 independent Tensix tiles, each with five RISC-V cores and 1.5 MB of software-managed SRAM — no warp scheduler, no cache hierarchy, and four QSFP-DD ports to bolt cards together.
 - [Tenstorrent Blackhole p300c](https://arch.hw.gaema.ai/tenstorrent/p300c/): Two Blackhole ASICs on one liquid-cooled board — 240 Tensix tiles and 64 GB of GDDR6 at 600 W — joined by two Ethernet links routed across the PCB, not by a shared NOC.
+- [Rockchip RK1820](https://arch.hw.gaema.ai/rockchip/rk1820/): An NPU coprocessor for a host processor to hand language models to: eight RKNN cores at 20 TOPS INT8, three RISC-V cores, and 2.5 GB of DRAM stacked on the logic die itself — memory bonded through the silicon rather than wired across a board.
+- [Rockchip RK1828](https://arch.hw.gaema.ai/rockchip/rk1828/): The RK1820's design with twice the memory: the same eight RKNN cores at 20 TOPS INT8 and three RISC-V cores, with 5 GB of DRAM stacked on the logic die — the difference between the two chips is capacity, and capacity is what sets the largest model either can hold.
 
 ## Comparisons
 
-- [Matrix-engine throughput across parts](https://arch.hw.gaema.ai/compare/matrix-throughput/): Published peak matrix-engine (systolic) throughput for thirteen parts, by operand format, with dense and sparse figures kept on separate charts and every peak's basis stated.
-- [Memory bandwidth across parts](https://arch.hw.gaema.ai/compare/memory-bandwidth/): Published peak memory bandwidth for thirteen parts, with the scope of each figure stated — whole card, per ASIC, or shared with the CPU.
-- [Vector throughput across parts](https://arch.hw.gaema.ai/compare/vector-throughput/): Published peak vector (general-purpose lane) throughput for thirteen parts, with each peak's lane count and clock stated so a reader can reconstruct it.
-- [Block float 8 throughput across parts](https://arch.hw.gaema.ai/formats/bfp8/): Published peak block-float-8 throughput across thirteen parts.
-- [FP16 throughput across parts](https://arch.hw.gaema.ai/formats/fp16/): Published peak FP16 throughput across thirteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.
-- [FP32 throughput across parts](https://arch.hw.gaema.ai/formats/fp32/): Published peak FP32 throughput across thirteen parts, split into vector and matrix-engine charts, with every peak's clock and accumulate format stated.
-- [4-bit float throughput across parts](https://arch.hw.gaema.ai/formats/fp4/): Published peak 4-bit float throughput across thirteen parts.
-- [FP8 throughput across parts](https://arch.hw.gaema.ai/formats/fp8/): Published peak 8-bit float throughput across thirteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.
-- [INT8 throughput across parts](https://arch.hw.gaema.ai/formats/int8/): Published peak INT8 throughput across thirteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.
+- [Matrix-engine throughput across parts](https://arch.hw.gaema.ai/compare/matrix-throughput/): Published peak matrix-engine (systolic) throughput for fifteen parts, by operand format, with dense and sparse figures kept on separate charts and every peak's basis stated.
+- [Memory bandwidth across parts](https://arch.hw.gaema.ai/compare/memory-bandwidth/): Published peak memory bandwidth for fifteen parts, with the scope of each figure stated — whole card, per ASIC, or shared with the CPU.
+- [Vector throughput across parts](https://arch.hw.gaema.ai/compare/vector-throughput/): Published peak vector (general-purpose lane) throughput for fifteen parts, with each peak's lane count and clock stated so a reader can reconstruct it.
+- [Block float 8 throughput across parts](https://arch.hw.gaema.ai/formats/bfp8/): Published peak block-float-8 throughput across fifteen parts.
+- [FP16 throughput across parts](https://arch.hw.gaema.ai/formats/fp16/): Published peak FP16 throughput across fifteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.
+- [FP32 throughput across parts](https://arch.hw.gaema.ai/formats/fp32/): Published peak FP32 throughput across fifteen parts, split into vector and matrix-engine charts, with every peak's clock and accumulate format stated.
+- [4-bit float throughput across parts](https://arch.hw.gaema.ai/formats/fp4/): Published peak 4-bit float throughput across fifteen parts.
+- [FP8 throughput across parts](https://arch.hw.gaema.ai/formats/fp8/): Published peak 8-bit float throughput across fifteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.
+- [INT8 throughput across parts](https://arch.hw.gaema.ai/formats/int8/): Published peak INT8 throughput across fifteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.

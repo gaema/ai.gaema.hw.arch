@@ -64,15 +64,17 @@ export const BANDWIDTH_HEAD = ["Part", "Vendor", "Memory", "Scope", "Peak bandwi
 export const UNSTATED_HEAD = ["Part", "As printed", "Figure", "Source"];
 
 export const BANDWIDTH_LEDE =
-  "Eleven of the thirteen parts publish a GB/s figure, and that rate sets the "
+  "Eleven of the fifteen parts publish a GB/s figure, and that rate sets the "
   + "floor on time per token in a memory-bound decode: every weight is read "
   + "once per token, so this figure divides into the model size to give the "
   + "fastest a part can go regardless of its arithmetic. Eight figures are a "
   + "whole card. Two of these cards are two ASICs and their vendor quotes the "
   + "figure per ASIC — those bars say so, and are not combined into a card "
   + "figure the vendor does not claim. One figure is system memory shared with "
-  + "the CPU. The Radeon 610M publishes none, and Arc 140V publishes up to "
-  + "LPDDR5X 8533 MT/s rather than a GB/s, so neither is a bar here.";
+  + "the CPU. The Radeon 610M publishes none, Arc 140V publishes up to "
+  + "LPDDR5X 8533 MT/s rather than a GB/s, and the two Rockchip chips "
+  + "describe their stacked DRAM only as “several hundred GB/s”, so none of "
+  + "those four is a bar here.";
 
 export const UNSTATED_LEDE =
   "A vendor headline figure that names no operand format, no accumulate width "
