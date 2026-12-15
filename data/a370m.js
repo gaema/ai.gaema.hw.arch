@@ -87,7 +87,6 @@ export default {
     ["INT8", "56 TOPS"],
     ["Memory speed", "14 Gbps"],
     ["Host link bandwidth", "~16 GB/s per direction (PCIe 4.0 ×8 nominal)"],
-    ["Launch price", "—"],
   ],
 
   compare: {

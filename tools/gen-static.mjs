@@ -56,6 +56,7 @@ const {
 const {
   fmtNum, accFor, levelFor, gapText, throughputTitle, throughputLede,
   THROUGHPUT_HEAD, BANDWIDTH_HEAD, UNSTATED_HEAD, BANDWIDTH_LEDE, UNSTATED_LEDE,
+  perWattFormats, PER_WATT_TITLE, PER_WATT_LEDE, PER_WATT_HEAD,
 } = await mod("assets/compare-rows.js");
 const skus = await loadAll();
 const { build3d } = await mod("tools/gen-3d.mjs");
@@ -432,6 +433,16 @@ function bandwidthHtml(base) {
   return [sectionHtml("Memory bandwidth", BANDWIDTH_LEDE, tableHtml(BANDWIDTH_HEAD, rows))];
 }
 
+function perWattHtml(base) {
+  return perWattFormats(skus).map(({ format, rows }) => sectionHtml(
+    `${PER_WATT_TITLE} — ${FORMATS[format].label}`, PER_WATT_LEDE,
+    tableHtml(PER_WATT_HEAD, rows.map((r) => tr([
+      `<th><a href="${esc(base + pageHref(r.sku))}">${esc(r.sku.name)}</a></th>`, td(esc(r.sku.vendor)),
+      td(esc(r.f.acc || accFor(r.sku.id, format) || "—")),
+      td(esc(fmtNum(r.f.value) + " " + r.f.unit)), td(esc(r.watts + " W")),
+      td(esc(fmtNum(r.value) + " " + r.unit))])))));
+}
+
 function unstatedHtml(base) {
   if (!UNSTATED.length) return [];
   const rows = [];
@@ -461,7 +472,7 @@ function compareBlock(path, html, base) {
   } else if (view === "vector" || view === "systolic") {
     const present = FORMAT_ORDER.filter((k) => FIGURES.some((f) => f.cls === view && f.format === k));
     parts.push(...throughputHtml(view, present, base));
-    if (view === "systolic") parts.push(...unstatedHtml(base));
+    if (view === "systolic") parts.push(...unstatedHtml(base), ...perWattHtml(base));
   } else {
     throw new Error(`${path}: not a part page and names no data-view or data-format`);
   }

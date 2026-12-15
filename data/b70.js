@@ -62,7 +62,6 @@ export default {
     ["Memory speed", "19 Gbps (608 × 8 / 256 = 19)"],
     ["FP32", "22.94 TFLOPS"],
     ["INT8", "367 TOPS"],
-    ["Launch price", "$949"],
   ],
 
   compare: {

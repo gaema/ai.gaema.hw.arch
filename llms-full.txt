@@ -235,7 +235,6 @@ Xe2 (Battlemage) specifics:
 - Memory speed: 19 Gbps (608 × 8 / 256 = 19)
 - FP32: 22.94 TFLOPS
 - INT8: 367 TOPS
-- Launch price: $949
 
 Hierarchy:
 
@@ -297,7 +296,6 @@ Xe-HPG (Alchemist) specifics:
 - INT8: 56 TOPS
 - Memory speed: 14 Gbps
 - Host link bandwidth: ~16 GB/s per direction (PCIe 4.0 ×8 nominal)
-- Launch price: —
 
 Hierarchy:
 
@@ -351,7 +349,6 @@ Xe2-LPG (Lunar Lake) specifics:
 - Sub-group (DPAS): SIMD16
 - Max dynamic frequency: 2.05 GHz on Core Ultra 9 288V. Other Arc 140V bins publish 2.00 GHz (266V, 268V) or 1.95 GHz (256V, 258V).
 - INT8: 67 TOPS (top bin, 2.05 GHz)
-- Launch price: —
 
 Hierarchy:
 

@@ -371,6 +371,15 @@ export const FIGURES = [
 export const UNSTATED = [
 ];
 
+// Per board watt: which parts the per-watt charts may use. Only a discrete card
+// whose board power is ONE published figure, read from the leading "<N> W" of
+// its spec card's "Board power" -- the one home for that number. Left out, and
+// why: a laptop GPU (A370M: a 35-50 W range the laptop sets), the integrated
+// GPUs and the DGX Spark SoC (a package or SoC budget, not a board's), the
+// RK182x (a chip, not a card), and p300c (no matrix peak published). The B70's
+// figure is its 230 W reference board; partner boards run 160-290 W.
+export const PER_WATT_PARTS = ["r9700", "b50", "b70", "rtx-pro-6000", "rtx-5090", "n150d", "n300d", "p150a"];
+
 // Memory bandwidth in GB/s. Eleven of the fifteen parts publish one. The
 // Radeon 610M publishes none, and neither Rockchip chip publishes a number. Arc 140V publishes up to LPDDR5X 8533 MT/s and
 // no GB/s, so it is not a row here. `scope` is load-bearing: two of these

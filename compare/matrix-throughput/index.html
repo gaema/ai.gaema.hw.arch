@@ -189,6 +189,50 @@
       </tbody>
     </table></div>
     </section>
+    <section class="block">
+    <h2>Per board watt — dense matrix peak — FP8</h2>
+    <p class="lede">Each dense matrix peak above, divided by the board power the vendor quotes for that card: a ceiling per watt, not a measured efficiency — a card at its peak rate is not necessarily drawing its rated power, and a card drawing it is not necessarily at its peak. Only discrete cards whose board power is one published figure are here; the B70 is its 230 W reference board. Left out: laptop GPUs, whose power the laptop sets; integrated GPUs and SoCs, whose budget is the whole package's; chips sold without a board; and cards with no published peak. One table per format that two or more vendors publish a dense figure for; 2:4-sparse figures are not divided here.</p>
+    <div class="scroll-x"><table class="matrix">
+      <thead><tr><th>Part</th><th>Vendor</th><th>Accumulates into</th><th>Dense peak</th><th>Board power</th><th>Per board watt</th></tr></thead>
+      <tbody>
+        <tr><th><a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a></th><td>NVIDIA</td><td>FP16 / FP32</td><td>1,008 TFLOPS</td><td>600 W</td><td>1,679 GFLOPS/W</td></tr>
+        <tr><th><a href="../../tenstorrent/n150d/">Wormhole n150d</a></th><td>Tenstorrent</td><td>—</td><td>262 TFLOPS</td><td>160 W</td><td>1,638 GFLOPS/W</td></tr>
+        <tr><th><a href="../../tenstorrent/n300d/">Wormhole n300d</a></th><td>Tenstorrent</td><td>—</td><td>466 TFLOPS</td><td>300 W</td><td>1,553 GFLOPS/W</td></tr>
+        <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td>FP16</td><td>838 TFLOPS</td><td>575 W</td><td>1,457 GFLOPS/W</td></tr>
+        <tr><th><a href="../../amd/r9700/">Radeon AI PRO R9700</a></th><td>AMD</td><td>FP32</td><td>383 TFLOPS</td><td>300 W</td><td>1,277 GFLOPS/W</td></tr>
+        <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td>FP32</td><td>419 TFLOPS</td><td>575 W</td><td>728.7 GFLOPS/W</td></tr>
+      </tbody>
+    </table></div>
+    </section>
+    <section class="block">
+    <h2>Per board watt — dense matrix peak — INT8</h2>
+    <p class="lede">Each dense matrix peak above, divided by the board power the vendor quotes for that card: a ceiling per watt, not a measured efficiency — a card at its peak rate is not necessarily drawing its rated power, and a card drawing it is not necessarily at its peak. Only discrete cards whose board power is one published figure are here; the B70 is its 230 W reference board. Left out: laptop GPUs, whose power the laptop sets; integrated GPUs and SoCs, whose budget is the whole package's; chips sold without a board; and cards with no published peak. One table per format that two or more vendors publish a dense figure for; 2:4-sparse figures are not divided here.</p>
+    <div class="scroll-x"><table class="matrix">
+      <thead><tr><th>Part</th><th>Vendor</th><th>Accumulates into</th><th>Dense peak</th><th>Board power</th><th>Per board watt</th></tr></thead>
+      <tbody>
+        <tr><th><a href="../../intel/b50/">Arc Pro B50</a></th><td>Intel</td><td>INT32</td><td>170 TOPS</td><td>70 W</td><td>2,429 GOPS/W</td></tr>
+        <tr><th><a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a></th><td>NVIDIA</td><td>INT32</td><td>1,008 TOPS</td><td>600 W</td><td>1,679 GOPS/W</td></tr>
+        <tr><th><a href="../../intel/b70/">Arc Pro B70</a></th><td>Intel</td><td>INT32</td><td>367 TOPS</td><td>230 W</td><td>1,596 GOPS/W</td></tr>
+        <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td>INT32</td><td>838 TOPS</td><td>575 W</td><td>1,457 GOPS/W</td></tr>
+        <tr><th><a href="../../amd/r9700/">Radeon AI PRO R9700</a></th><td>AMD</td><td>INT32</td><td>383 TOPS</td><td>300 W</td><td>1,277 GOPS/W</td></tr>
+      </tbody>
+    </table></div>
+    </section>
+    <section class="block">
+    <h2>Per board watt — dense matrix peak — FP16</h2>
+    <p class="lede">Each dense matrix peak above, divided by the board power the vendor quotes for that card: a ceiling per watt, not a measured efficiency — a card at its peak rate is not necessarily drawing its rated power, and a card drawing it is not necessarily at its peak. Only discrete cards whose board power is one published figure are here; the B70 is its 230 W reference board. Left out: laptop GPUs, whose power the laptop sets; integrated GPUs and SoCs, whose budget is the whole package's; chips sold without a board; and cards with no published peak. One table per format that two or more vendors publish a dense figure for; 2:4-sparse figures are not divided here.</p>
+    <div class="scroll-x"><table class="matrix">
+      <thead><tr><th>Part</th><th>Vendor</th><th>Accumulates into</th><th>Dense peak</th><th>Board power</th><th>Per board watt</th></tr></thead>
+      <tbody>
+        <tr><th><a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a></th><td>NVIDIA</td><td>FP16 / FP32</td><td>503.8 TFLOPS</td><td>600 W</td><td>839.67 GFLOPS/W</td></tr>
+        <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td>FP16</td><td>419 TFLOPS</td><td>575 W</td><td>728.7 GFLOPS/W</td></tr>
+        <tr><th><a href="../../amd/r9700/">Radeon AI PRO R9700</a></th><td>AMD</td><td>FP16 / FP32</td><td>191 TFLOPS</td><td>300 W</td><td>636.67 GFLOPS/W</td></tr>
+        <tr><th><a href="../../tenstorrent/n150d/">Wormhole n150d</a></th><td>Tenstorrent</td><td>FP16 / FP32</td><td>74 TFLOPS</td><td>160 W</td><td>462.5 GFLOPS/W</td></tr>
+        <tr><th><a href="../../tenstorrent/n300d/">Wormhole n300d</a></th><td>Tenstorrent</td><td>FP16 / FP32</td><td>131 TFLOPS</td><td>300 W</td><td>436.67 GFLOPS/W</td></tr>
+        <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td>FP32</td><td>209.5 TFLOPS</td><td>575 W</td><td>364.35 GFLOPS/W</td></tr>
+      </tbody>
+    </table></div>
+    </section>
   </div>
   <!-- page-static:end -->
 

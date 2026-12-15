@@ -5,7 +5,7 @@
 // tools/gen-static.mjs writes the same rows as plain HTML for readers without
 // scripting, so the two cannot say different things.
 import { ARCH, SKU_ARCH } from "../data/_dtypes.js";
-import { FORMATS, CLASSES } from "../data/_throughput.js";
+import { FORMATS, CLASSES, FIGURES, FORMAT_ORDER, PER_WATT_PARTS } from "../data/_throughput.js";
 
 // Keep a fractional digit below four figures: rounding 104.88 to 105 in the bar
 // while the basis line under it shows the arithmetic that gives 104.88 makes the
@@ -63,6 +63,42 @@ export const THROUGHPUT_HEAD = ["Part", "Vendor", "Operand, as the vendor names 
 export const BANDWIDTH_HEAD = ["Part", "Vendor", "Memory", "Scope", "Peak bandwidth", "Source"];
 
 export const UNSTATED_HEAD = ["Part", "As printed", "Figure", "Source"];
+
+// ---------------------------------------------------------------------------
+// Per board watt: each DENSE matrix peak of a PER_WATT_PARTS card divided by its
+// quoted board power. One table per format that at least two vendors publish a
+// dense figure for, so no chart is one vendor against itself.
+export const boardWatts = (sku) => {
+  const m = /^(\d+) W\b/.exec(sku.spec["Board power"] || "");
+  if (!m) throw new Error(`${sku.id}: per-watt part without a leading "<N> W" board power`);
+  return Number(m[1]);
+};
+export function perWattFormats(skus) {
+  const byId = new Map(skus.map((s) => [s.id, s]));
+  const out = [];
+  for (const fk of FORMAT_ORDER) {
+    const rows = FIGURES
+      .filter((f) => f.cls === "systolic" && f.sparsity === "dense" && f.format === fk && PER_WATT_PARTS.includes(f.sku))
+      .map((f) => {
+        const sku = byId.get(f.sku);
+        const watts = boardWatts(sku);
+        return { f, sku, watts, value: (f.value * 1000) / watts, unit: f.unit === "TOPS" ? "GOPS/W" : "GFLOPS/W" };
+      })
+      .sort((a, b) => b.value - a.value);
+    if (new Set(rows.map((r) => r.sku.vendor)).size >= 2) out.push({ format: fk, rows });
+  }
+  return out;
+}
+export const PER_WATT_TITLE = "Per board watt — dense matrix peak";
+export const PER_WATT_LEDE =
+  "Each dense matrix peak above, divided by the board power the vendor quotes for that card: a ceiling "
+  + "per watt, not a measured efficiency — a card at its peak rate is not necessarily drawing its rated "
+  + "power, and a card drawing it is not necessarily at its peak. Only discrete cards whose board power "
+  + "is one published figure are here; the B70 is its 230 W reference board. Left out: laptop GPUs, whose "
+  + "power the laptop sets; integrated GPUs and SoCs, whose budget is the whole package's; chips sold "
+  + "without a board; and cards with no published peak. One table per format that two or more vendors "
+  + "publish a dense figure for; 2:4-sparse figures are not divided here.";
+export const PER_WATT_HEAD = ["Part", "Vendor", "Accumulates into", "Dense peak", "Board power", "Per board watt"];
 
 export const BANDWIDTH_LEDE =
   "Eleven of the fifteen parts publish a GB/s figure, and that rate sets the "

@@ -21,6 +21,7 @@ import {
 import {
   fmtNum, accFor, levelFor, gapText, throughputTitle, throughputLede,
   THROUGHPUT_HEAD, BANDWIDTH_HEAD, UNSTATED_HEAD, BANDWIDTH_LEDE, UNSTATED_LEDE,
+  perWattFormats, PER_WATT_TITLE, PER_WATT_LEDE, PER_WATT_HEAD,
 } from "./compare-rows.js";
 
 export { fmtNum };
@@ -260,6 +261,33 @@ function bandwidthView(skus) {
 }
 
 // The figures with no stated basis, quoted and kept out of every chart.
+// Per board watt: one chart and one table per format, dense only.
+function perWattBlock(skus) {
+  const groups = perWattFormats(skus);
+  if (!groups.length) return [];
+  const s = section(PER_WATT_TITLE, PER_WATT_LEDE);
+  for (const { format, rows } of groups) {
+    const label = FORMATS[format].label;
+    s.append(el("h3", null, label));
+    s.append(chart(`${label} dense matrix peak per board watt. Bars are labelled with what the `
+      + `architecture accumulates into; the division is in the table below.`,
+      rows.map((r) => ({ name: r.sku.name, vendorKey: r.sku.vendorKey, value: r.value, unit: r.unit,
+        sub: "→ " + (r.f.acc || accFor(r.sku.id, format) || "—") }))));
+    const trs = rows.map((r) => {
+      const tr = el("tr");
+      tr.append(nameCell(r.sku));
+      tr.append(el("td", null, r.sku.vendor));
+      tr.append(el("td", "acc", r.f.acc || accFor(r.sku.id, format) || "—"));
+      tr.append(el("td", "num", fmtNum(r.f.value) + " " + r.f.unit));
+      tr.append(el("td", "num", r.watts + " W"));
+      tr.append(el("td", "num", fmtNum(r.value) + " " + r.unit));
+      return tr;
+    });
+    s.append(table(PER_WATT_HEAD, trs));
+  }
+  return [s];
+}
+
 function unstatedBlock(skus) {
   if (!UNSTATED.length) return [];
   const byId = new Map(skus.map((s) => [s.id, s]));
@@ -352,7 +380,7 @@ loadAll().then((skus) => {
     const present = FORMAT_ORDER.filter(
       (k) => FIGURES.some((f) => f.cls === view && f.format === k));
     for (const s of throughputBlock(skus, view, present, "")) root.append(s);
-    if (view === "systolic") for (const s of unstatedBlock(skus)) root.append(s);
+    if (view === "systolic") for (const s of [...unstatedBlock(skus), ...perWattBlock(skus)]) root.append(s);
     root.append(basisBlock(view));
   }
 }).catch(fail);
