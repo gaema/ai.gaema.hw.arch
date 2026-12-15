@@ -35,7 +35,7 @@
     <p class="load-error"><strong>The charts need JavaScript.</strong> The bars are drawn in the browser from the same data module as the tables below, so with scripting off only the tables are shown. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
   </noscript>
   <div class="static-page" id="static-page">
-    <p>The most widely published operand of the set: three of the seven architectures quote a whole-part INT8 matrix rate, and it is the format on which the Intel parts are quoted at all — Xe2 has no 8-bit float matrix path, so low precision on those parts means integer.</p>
+    <p>The most widely published operand of the set: five of the seven architectures quote a whole-part INT8 matrix rate, and it is the format on which the Intel parts are quoted at all — Xe2 has no 8-bit float matrix path, so low precision on those parts means integer.</p>
     <section class="block">
     <h2>Vector throughput — INT8</h2>
     <p class="lede">No part on this site publishes a INT8 rate for this class.</p>
@@ -75,10 +75,18 @@
         <tr><td colspan="7">Intel prints 170 TOPS at 2,600 MHz max dynamic frequency, with 128 XMX engines. That rate sits within a quarter of a percent of 4,096 ops per Xe-core per clock, the same per-core rate the B70 reconstructs exactly.</td></tr>
         <tr><th>Arc Pro B70</th><td>Intel</td><td>INT8</td><td>INT32</td><td>dense</td><td>367 TOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html" rel="noopener">Intel — Arc Pro B70 specifications (SKU 245797)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Intel prints 367 TOPS. 32 × 4,096 × 2.8 GHz = 367 TOPS, at the 2,800 MHz max dynamic frequency.</td></tr>
-        <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
+        <tr><th>Arc A370M</th><td>Intel</td><td>INT8</td><td>INT32</td><td>dense</td><td>56 TOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/228342/specifications.html" rel="noopener">Intel — Arc A370M product specifications (SKU 228342)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Intel prints 56 GPU peak TOPS (INT8) beside a 1,550 MHz graphics clock, with no clock stated for the peak. At 8 × 4,096 = 32,768 INT8 ops per clock, 56 TOPS corresponds to 1.71 GHz; the 1,550 MHz graphics clock gives 50.8.</td></tr>
+        <tr><th>Arc Graphics 140V</th><td>Intel</td><td>INT8</td><td>INT32</td><td>dense</td><td>67 TOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/240961/intel-core-ultra-9-processor-288v-12m-cache-up-to-5-10-ghz/specifications.html" rel="noopener">Intel — Core Ultra 9 288V specifications (Arc 140V)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Intel prints 67 GPU peak TOPS (INT8) for the top bin, with a 2.05 GHz graphics max dynamic frequency. 8 × 4,096 × 2.05 GHz = 67.2 TOPS.</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>dense</td><td>1,008 TOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>2:4 sparse</td><td>2,015 TOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>dense</td><td>838 TOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>2:4 sparse</td><td>1,676 TOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>

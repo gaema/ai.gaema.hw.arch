@@ -35,17 +35,17 @@
   <div class="static-page" id="static-page">
     <h1>Arc A370M</h1>
     <p>Intel · Xe-HPG (Alchemist) · DG2-128</p>
-    <p>The smallest first-generation Arc: 8 Xe-cores and 4 GB of GDDR6 across a 64-bit bus — the same DPAS matrix path as the bigger Alchemist cards, at an eighth of the memory width.</p>
+    <p>The smallest first-generation Arc: 8 Xe-cores and 4 GB of GDDR6 across a 64-bit bus — the same DPAS matrix path as the bigger Alchemist cards, at half the B50's memory width and a quarter of the B70's.</p>
     <dl class="spec-grid">
       <div><dt>Architecture</dt><dd>Xe-HPG (Alchemist)</dd></div>
       <div><dt>Die</dt><dd>DG2-128 (ACM-G11)</dd></div>
-      <div><dt>Process node</dt><dd>—</dd></div>
+      <div><dt>Process node</dt><dd>TSMC N6</dd></div>
       <div><dt>Transistors</dt><dd>—</dd></div>
       <div><dt>Die area</dt><dd>—</dd></div>
       <div><dt>Execution unit</dt><dd>Xe-core (16 EUs)</dd></div>
       <div><dt>Units enabled</dt><dd>8 Xe-cores / 128 execution units</dd></div>
-      <div><dt>Matrix engines</dt><dd>64 matrix engines (8 per Xe-core), DPAS path</dd></div>
-      <div><dt>On-chip memory</dt><dd>192 KB L1/SLM per Xe-core · L2 not published</dd></div>
+      <div><dt>Matrix engines</dt><dd>128 XMX engines (16 per Xe-core), DPAS path</dd></div>
+      <div><dt>On-chip memory</dt><dd>192 KB L1/SLM per Xe-core · 4 MB L2</dd></div>
       <div><dt>Memory</dt><dd>4 GB GDDR6</dd></div>
       <div><dt>Memory bus</dt><dd>64-bit</dd></div>
       <div><dt>Memory bandwidth</dt><dd>112 GB/s</dd></div>
@@ -58,12 +58,13 @@
     <dl class="spec-grid">
       <div><dt>Execution units</dt><dd>128 (8 Xe-cores × 16 units each)</dd></div>
       <div><dt>Sub-group (DPAS)</dt><dd>SIMD8 — matrix ops require sub-group size 8 on this generation</dd></div>
-      <div><dt>Graphics clock</dt><dd>up to 1,550 MHz (published maximum)</dd></div>
+      <div><dt>Graphics clock</dt><dd>1,550 MHz</dd></div>
+      <div><dt>Peak INT8 (vendor)</dt><dd>56 TOPS</dd></div>
       <div><dt>Memory speed</dt><dd>14 Gbps</dd></div>
       <div><dt>Host link bandwidth</dt><dd>~16 GB/s per direction (PCIe 4.0 ×8 nominal)</dd></div>
       <div><dt>Launch price</dt><dd>—</dd></div>
     </dl>
-    <div class="sources"><h2>Sources</h2><ul><li><a href="https://www.intel.com/content/www/us/en/products/sku/228342/specifications.html" rel="noopener">Intel — Arc A370M product specifications (SKU 228342)</a></li><li><a href="https://registry.khronos.org/OpenCL/extensions/intel/cl_intel_subgroup_matrix_multiply_accumulate.html" rel="noopener">Khronos — cl_intel_subgroup_matrix_multiply_accumulate (the DPAS instruction surface)</a></li></ul></div>
+    <div class="sources"><h2>Sources</h2><ul><li><a href="https://www.intel.com/content/www/us/en/products/sku/228342/specifications.html" rel="noopener">Intel — Arc A370M product specifications (SKU 228342)</a></li><li><a href="https://www.intel.com/content/www/us/en/developer/articles/technical/introduction-to-the-xe-hpg-architecture.html" rel="noopener">Intel — Introduction to the Xe-HPG architecture</a></li><li><a href="https://registry.khronos.org/OpenCL/extensions/intel/cl_intel_subgroup_matrix_multiply_accumulate.html" rel="noopener">Khronos — cl_intel_subgroup_matrix_multiply_accumulate (the DPAS instruction surface)</a></li></ul></div>
   </div>
   <!-- page-static:end -->
 

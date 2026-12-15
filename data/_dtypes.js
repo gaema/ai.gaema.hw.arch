@@ -65,11 +65,12 @@ export const ARCH = {
     note:
       "The widest float operand range here: 4-, 6- and 8-bit floats are all "
       + "tensor-core inputs in their own right, and each has a block-scaled form "
-      + "sharing one exponent across a block. The sub-byte INTEGER operand its "
-      + "two predecessors had is gone — the 4-bit path this generation added is "
-      + "float. INT4 and INT1 still assemble and still compute the right answer, "
-      + "but they lower to a software sequence around the 8-bit tensor path, so "
-      + "they are a compatibility route rather than a fast one.",
+      + "with one scale factor per block — an 8-bit exponent for the MX formats, "
+      + "an E4M3 scale for NVFP4. The plain 4-, 6- and 8-bit floats and FP16 add "
+      + "into FP16 or FP32; the block-scaled forms, BF16 and TF32 into FP32. The "
+      + "sub-byte INTEGER operand its two predecessors had has no tensor-core "
+      + "entry for this generation — the 4-bit path it added is float — so INT4 "
+      + "and INT1 read as convert.",
     source: [
       ["NVIDIA — CUDA C++ Programming Guide, tensor-core input types by compute capability",
        "https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html"],
@@ -80,11 +81,11 @@ export const ARCH = {
     ],
     dtypes: {
       int1: c, int2: c, int4: c,
-      fp4e2m1: m("FP32"), nvfp4: m("FP32"), mxfp4: m("FP32"), bfp2: n, bfp4: n,
-      fp6e3m2: m("FP32"), fp6e2m3: m("FP32"), mxfp6: m("FP32"),
+      fp4e2m1: m("FP16 / FP32"), nvfp4: m("FP32"), mxfp4: m("FP32"), bfp2: n, bfp4: n,
+      fp6e3m2: m("FP16 / FP32"), fp6e2m3: m("FP16 / FP32"), mxfp6: m("FP32"),
       int8: m("INT32"), uint8: m("INT32"),
-      fp8e4m3: m("FP32"), fp8e5m2: m("FP32"), mxfp8: m("FP32"), bfp8: n,
-      fp16: m("FP32"), bf16: m("FP32"), tf32: m("FP32"),
+      fp8e4m3: m("FP16 / FP32"), fp8e5m2: m("FP16 / FP32"), mxfp8: m("FP32"), bfp8: n,
+      fp16: m("FP16 / FP32"), bf16: m("FP32"), tf32: m("FP32"),
       fp32: v, fp64: v,
     },
   },
@@ -96,15 +97,14 @@ export const ARCH = {
       "The OCP systolic operands are the 8-bit floats, E4M3 and E5M2, "
       + "multiplied into FP32, including the mixed pairing of one against the "
       + "other. FP16 and BF16 each accumulate into their own width as well as "
-      + "into FP32; the BF16 accumulator is this column alone, and FP16 into "
-      + "FP16 is also a destination width on Tensix. INT4 is a matrix operand "
+      + "into FP32, as they do on Xe2. INT4 is a matrix operand "
       + "in two shapes, one packing twice the depth per lane. FP6 (E2M3 and "
       + "E3M2) and FP4 (E2M1) have no instruction on this unit, matrix or "
       + "convert. The scaled matrix instruction that selects those element "
       + "types is not in this ISA, and neither is a block-scaled format.",
     source: [
       ['AMD — "RDNA 4" Instruction Set Architecture Reference Guide',
-       "https://gpuopen.com/learn/rdna4-isa-guide/"],
+       "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"],
       ["AMD — RDNA 4 architecture, Hot Chips 2025 (PDF)",
        "https://hc2025.hotchips.org/assets/program/conference/day1/8_amd_pomianowski_final.pdf"],
       ["AMD — rocWMMA precision support",
@@ -157,14 +157,18 @@ export const ARCH = {
       + "rather than 16: half the output columns per instruction, so the same "
       + "GEMM needs twice the dispatches. The published extension list at SIMD8 "
       + "covers 8-bit and 4-bit integers in signed, unsigned and mixed pairings "
-      + "plus fp16; the 2-bit and wider mixed-sign pairings are confirmed on "
-      + "the silicon without being in that list. What Xe2 later ADDED to this "
-      + "surface — bf16, tf32 — the hardware here does not have, and neither "
-      + "does it take 8-bit float: the bf16 shape the extension family "
-      + "documents at SIMD8 is for devices that implement it, and these do not.",
+      + "plus fp16 and bf16 into FP32, and Intel's architecture introduction "
+      + "adds 2-bit integers and 16-bit accumulation. What Xe2 later added — "
+      + "tf32, and FP16 / BF16 accumulating into their own width at SIMD16 — "
+      + "is not here, and neither is any 8-bit float. FP64 has no native "
+      + "path on this generation.",
     source: [
       ["Khronos — cl_intel_subgroup_matrix_multiply_accumulate",
        "https://registry.khronos.org/OpenCL/extensions/intel/cl_intel_subgroup_matrix_multiply_accumulate.html"],
+      ["Intel — Introduction to the Xe-HPG architecture",
+       "https://www.intel.com/content/www/us/en/developer/articles/technical/introduction-to-the-xe-hpg-architecture.html"],
+      ["Intel — oneAPI GPU optimization guide, Xe GPU architecture",
+       "https://www.intel.com/content/www/us/en/docs/oneapi/optimization-guide-gpu/2025-2/intel-xe-gpu-architecture.html"],
     ],
     dtypes: {
       int1: n, int2: m("INT32"), int4: m("INT32"),
@@ -172,8 +176,8 @@ export const ARCH = {
       fp6e3m2: n, fp6e2m3: n, mxfp6: n,
       int8: m("INT32"), uint8: m("INT32"),
       fp8e4m3: n, fp8e5m2: n, mxfp8: n, bfp8: n,
-      fp16: m("FP32"), bf16: n, tf32: n,
-      fp32: v, fp64: v,
+      fp16: m("FP16 / FP32"), bf16: m("FP32"), tf32: n,
+      fp32: v, fp64: n,
     },
   },
 
@@ -181,27 +185,29 @@ export const ARCH = {
     label: "Xe2 (Battlemage)",
     engine: "XMX systolic array",
     note:
-      "The integer specialist. It carries a 2-bit matrix operand beside the 4- "
-      + "and 8-bit ones, and an unusually wide set of unsigned and mixed-sign "
-      + "integer pairings — signed against unsigned, 8-bit against 4-bit — as "
-      + "separate instructions rather than as a single signed form. "
-      + "Against that, it has no 8-bit float matrix path at all, a limit it "
-      + "shares with its predecessor: low precision on these parts means "
-      + "integer.",
+      "The integer specialist: 4- and 8-bit matrix operands in an unusually "
+      + "wide set of unsigned and mixed-sign pairings — signed against "
+      + "unsigned, 8-bit against 4-bit — as separate instructions rather than "
+      + "as a single signed form. At sub-group 16, FP16 and BF16 can also "
+      + "accumulate into their own width. Against that, it has no 8-bit float "
+      + "matrix path at all, a limit it shares with its predecessor: low "
+      + "precision on these parts means integer.",
     source: [
       ["Khronos — cl_intel_subgroup_matrix_multiply_accumulate",
        "https://registry.khronos.org/OpenCL/extensions/intel/cl_intel_subgroup_matrix_multiply_accumulate.html"],
       ["Intel — oneAPI DPC++ joint_matrix extension, supported combinations",
        "https://github.com/intel/llvm/blob/sycl/sycl/doc/extensions/experimental/sycl_ext_matrix/sycl_ext_oneapi_matrix.asciidoc"],
+      ["Intel — oneAPI GPU optimization guide, Xe GPU architecture",
+       "https://www.intel.com/content/www/us/en/docs/oneapi/optimization-guide-gpu/2025-2/intel-xe-gpu-architecture.html"],
     ],
     dtypes: {
-      int1: c, int2: m("INT32"), int4: m("INT32"),
+      int1: c, int2: c, int4: m("INT32"),
       fp4e2m1: c, nvfp4: n, mxfp4: n, bfp2: n, bfp4: n,
       fp6e3m2: c, fp6e2m3: c, mxfp6: n,
       int8: m("INT32"), uint8: m("INT32"),
       fp8e4m3: c, fp8e5m2: c, mxfp8: n, bfp8: n,
-      fp16: m("FP32"), bf16: m("FP32"), tf32: m("FP32"),
-      fp32: v, fp64: n,
+      fp16: m("FP16 / FP32"), bf16: m("BF16 / FP32"), tf32: m("FP32"),
+      fp32: v, fp64: v,
     },
   },
 

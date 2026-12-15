@@ -40,6 +40,8 @@ export default {
     ["Memory controllers", "16 × 32-bit"],
     ["Base clock", "2.01 GHz"],
     ["Boost clock", "2.41 GHz"],
+    ["FP32", "104.8 TFLOPS at boost"],
+    ["FP4 Tensor", "1,676 TFLOPS dense · 3,352 sparse"],
   ],
 
   compare: {
@@ -57,12 +59,12 @@ export default {
 
   dieMap: dieMap({
     activeSMs: 170, gpcs: 11, tpcs: 85, mem: "32 GB", bw: "1,792 GB/s",
-    l2: "96 MB", l2Note: "cut down from the die's full 128 MB — the same harvest that takes the SM count to 170.",
+    l2: "96 MB", l2Note: "cut down from the die's full 128 MB.",
   }),
 
   root: {
     id: "card", label: "GeForce RTX 5090", kind: "compute",
-    note: "one GB202 die on a PCIe 5.0 ×16 card, with 170 of its 192 SMs enabled — the consumer flagship of the Blackwell generation. Same silicon as the RTX PRO 6000, harvested harder and paired with 32 GB of non-ECC GDDR7 instead of 96 GB of ECC, which is the difference that decides which models fit rather than how fast they run",
+    note: "one GB202 die on a PCIe 5.0 ×16 card, with 170 of its 192 SMs enabled — the consumer flagship of the Blackwell generation. Same silicon as the RTX PRO 6000, harvested harder and paired with 32 GB of GDDR7 instead of 96 GB, which is the difference that decides which models fit rather than how fast they run",
     cols: 4,
     children: die({
       activeSMs: 170,
@@ -79,6 +81,7 @@ export default {
 
   sources: [
     ["NVIDIA — GeForce RTX 5090", "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/"],
+    ["NVIDIA — RTX Blackwell GPU Architecture whitepaper (PDF)", "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf"],
     ["TechPowerUp — GB202 die shot: 24,576 CUDA cores at 128 per SM", "https://www.techpowerup.com/331657/nvidia-gb202-blackwell-die-exposed-shows-the-massive-24-576-cuda-core-configuration"],
     ["Chips and Cheese — Blackwell: NVIDIA's massive GPU", "https://chipsandcheese.com/p/blackwell-nvidias-massive-gpu"],
     ["VideoCardz — NVIDIA reveals Blackwell die sizes: GB202 is 750 mm², 92.2 B transistors", "https://videocardz.com/newz/nvidia-reveals-die-sizes-for-gb200-blackwell-gpus-gb202-is-750mm%C2%B2-features-92-2b-transistors"],

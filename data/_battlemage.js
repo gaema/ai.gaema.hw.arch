@@ -35,7 +35,7 @@ export function xeCore(opts) {
       },
       {
         id: "xmx", label: "XMX Engine ×8", kind: "matrix", span: 2,
-        note: `Xe Matrix eXtensions: a systolic array that takes a whole small matrix multiply-accumulate as one instruction rather than as a loop of vector FMAs. This is where a transformer's dense layers, attention projections and convolutions actually execute, and where the card's INT8 and FP16 headline throughput comes from — the vector engines beside it are an order of magnitude slower at the same work. Eight per Xe-core, ${opts.xmxOnDie} on the die`,
+        note: `Xe Matrix eXtensions: a systolic array that takes a whole small matrix multiply-accumulate as one instruction rather than as a loop of vector FMAs. This is where a transformer's dense layers, attention projections and convolutions actually execute, and where the card's INT8 and FP16 headline throughput comes from — the vector engines beside it are about 4× slower at the same work. Eight per Xe-core, ${opts.xmxOnDie} on the die`,
         specs: [
           ["Per Xe-core", "8"],
           ["On the die", String(opts.xmxOnDie)],
@@ -59,8 +59,8 @@ export function xeCore(opts) {
 export function renderSlice(opts) {
   const xc = xeCore(opts);
   return {
-    id: "slice", label: "Render Slice", kind: "compute", count: `${opts.slices} on the die`,
-    note: `the level Intel scales the product line by: four Xe-cores, four ray tracing units, and the geometry and rasterization front end that makes it a RENDER slice rather than just a group of cores. ${opts.slices} slices make the ${opts.sku}, and a bigger or smaller part in this family is a different number of the same slice, not a different design`,
+    id: "slice", label: "Render Slice", kind: "compute", count: opts.slicesEnabled ? `${opts.slices} on the die, ${opts.slicesEnabled} enabled` : `${opts.slices} on the die`,
+    note: `the level Intel scales the product line by: four Xe-cores, four ray tracing units, and the geometry and rasterization front end that makes it a RENDER slice rather than just a group of cores. ${opts.slicesEnabled || opts.slices} slices make the ${opts.sku}, and a bigger or smaller part in this family is a different number of the same slice, not a different design`,
     specs: [["Xe-cores", "4"], ["Ray tracing units", "4"]],
     cols: 4,
     children: [
@@ -79,9 +79,11 @@ export function renderSlice(opts) {
 
 export function sliceList(opts) {
   const s = renderSlice(opts);
-  return Array.from({ length: opts.slices }, (_, i) => ({
-    ...s, id: "slice" + i, label: "Render Slice " + i, count: null,
-  }));
+  const live = opts.slicesEnabled || opts.slices;
+  return Array.from({ length: opts.slices }, (_, i) => (i < live
+    ? { ...s, id: "slice" + i, label: "Render Slice " + i, count: null }
+    : { ...s, id: "slice" + i, label: "Render Slice " + i, count: null, kind: "off",
+        note: `disabled on the ${opts.sku}: ${live} of the die's ${opts.slices} render slices are enabled. Which slice is dark is illustrative` }));
 }
 
 // The die map. `cols` is chosen so the Xe-core field comes out square-ish:
@@ -131,7 +133,7 @@ export function dieMap(opts) {
     tiles: [
       ...band(0, opts.frontEnd(cols)),
       ...memBand(1, memBlocks, cols, opts.dram, () => fractionLabel, memDetail, memSpecs),
-      ...band(2, [{ w: cols, kind: "cache", label: "L2 cache", sub: `${opts.l2Sub} · banked with the memory controllers`, path: "l2",
+      ...band(2, [{ w: cols, kind: "cache", label: "L2 cache", sub: opts.l2Sub, path: "l2",
         detail: opts.l2Detail,
         specs: opts.l2Specs }]),
       ...band(3, [{ w: cols, kind: "link", label: "Xe fabric", sub: "Xe-cores ⇄ L2 ⇄ memory controllers",

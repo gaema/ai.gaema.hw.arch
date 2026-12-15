@@ -43,32 +43,33 @@
       <div><dt>Transistors</dt><dd>—</dd></div>
       <div><dt>Die area</dt><dd>—</dd></div>
       <div><dt>Execution unit</dt><dd>Streaming Multiprocessor (SM)</dd></div>
-      <div><dt>Units enabled</dt><dd>48 SMs — the die's full count is not published</dd></div>
-      <div><dt>Matrix engines</dt><dd>192 Tensor Cores (5th gen, 4 per SM)</dd></div>
-      <div><dt>On-chip memory</dt><dd>24 MB GPU L2 · 32 MB CPU L3 (16 MB per 10-core cluster)</dd></div>
+      <div><dt>Units enabled</dt><dd>48 SMs in 4 GPCs</dd></div>
+      <div><dt>Matrix engines</dt><dd>48 Tensor Cores (5th gen, 1 per SM)</dd></div>
+      <div><dt>On-chip memory</dt><dd>24 MB GPU L2 · 24 MB CPU L3 (16 MB + 8 MB, one per cluster)</dd></div>
       <div><dt>Memory</dt><dd>128 GB LPDDR5X — coherent unified system memory, shared with the CPU</dd></div>
       <div><dt>Memory bus</dt><dd>256-bit</dd></div>
       <div><dt>Memory bandwidth</dt><dd>273 GB/s</dd></div>
       <div><dt>Board power</dt><dd>140 W SoC TDP — 240 W system power supply</dd></div>
       <div><dt>Cooling</dt><dd>Active — integrated in a 150 × 150 × 50.5 mm desktop chassis</dd></div>
       <div><dt>Host interface</dt><dd>None — the CPU is on the package, over NVLink-C2C</dd></div>
-      <div><dt>Scale-out link</dt><dd>ConnectX-7 NIC — 2 QSFP ports, up to 200 Gb/s each, on two PCIe 5.0 ×4 links from the SoC</dd></div>
+      <div><dt>Scale-out link</dt><dd>ConnectX-7 NIC — 200 Gb/s, 2 QSFP ports, on two PCIe 5.0 ×4 links from the SoC</dd></div>
     </dl>
     <h2 class="section-h sub">Grace Blackwell specifics</h2>
     <dl class="spec-grid">
       <div><dt>CUDA cores</dt><dd>6,144</dd></div>
       <div><dt>CPU</dt><dd>20 Arm v9.2 cores — 10 Cortex-X925 + 10 Cortex-A725</dd></div>
-      <div><dt>CPU clusters</dt><dd>2 × 10 cores, 16 MB L3 each</dd></div>
+      <div><dt>CPU clusters</dt><dd>2 × (5 X925 + 5 A725); L3 16 MB and 8 MB</dd></div>
+      <div><dt>GPU boost clock</dt><dd>2.4 GHz</dd></div>
       <div><dt>Die-to-die link</dt><dd>NVLink-C2C</dd></div>
-      <div><dt>FP4 (NVFP4)</dt><dd>Up to 1 PFLOP</dd></div>
-      <div><dt>FP32</dt><dd>31 TFLOPS</dd></div>
+      <div><dt>FP4 (NVFP4)</dt><dd>Up to 1 PFLOP, 2:4 sparse</dd></div>
+      <div><dt>FP32</dt><dd>29.5 TFLOPS (6,144 × 2 × 2.4 GHz)</dd></div>
       <div><dt>Compute capability</dt><dd>12.1 (sm_121)</dd></div>
       <div><dt>Architecture-specific target</dt><dd>sm_121a — the `a` suffix is what enables the complete architecture-specific feature set; a family target (`f`) gets a superset of the baseline but a subset of those</dd></div>
       <div><dt>Storage</dt><dd>4 TB self-encrypting NVMe</dd></div>
       <div><dt>Display</dt><dd>1 × HDMI 2.1a, up to 3 × DisplayPort over USB-C</dd></div>
     </dl>
-    <p class="note">GB10 is drawn as two dies on one package. The 48 SMs are the count the part exposes; NVIDIA does not publish a full-die SM count, so no harvest is shown.</p>
-    <div class="sources"><h2>Sources</h2><ul><li><a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" rel="noopener">NVIDIA — DGX Spark specifications</a></li><li><a href="https://nvidianews.nvidia.com/news/nvidia-puts-grace-blackwell-on-every-desk-and-at-every-ai-developers-fingertips" rel="noopener">NVIDIA — Grace Blackwell on every desk (GB10 announcement)</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html" rel="noopener">NVIDIA — CUDA Programming Guide: compute capabilities, architecture- and family-specific targets</a></li><li><a href="https://www.servethehome.com/nvidia-outlines-gb10-soc-architecture-at-hot-chips-2025/" rel="noopener">ServeTheHome — NVIDIA outlines the GB10 SoC architecture at Hot Chips 2025</a></li><li><a href="https://chipsandcheese.com/p/analyzing-nvidia-gb10s-gpu" rel="noopener">Chips and Cheese — Analyzing NVIDIA GB10's GPU</a></li><li><a href="https://docs.nvidia.com/dgx/dgx-spark/spark-clustering.html" rel="noopener">NVIDIA — DGX Spark User Guide: Spark Stacking</a></li><li><a href="https://docs.nvidia.com/sync/latest/cluster-assistant.html" rel="noopener">NVIDIA — Sync Cluster Assistant for ConnectX-7 multi-node clusters</a></li></ul></div>
+    <p class="note">GB10 is drawn as two dies on one package: 48 SMs in 4 GPCs, no harvest drawn.</p>
+    <div class="sources"><h2>Sources</h2><ul><li><a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" rel="noopener">NVIDIA — DGX Spark specifications</a></li><li><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf" rel="noopener">NVIDIA — GB10 Superchip whitepaper (PDF)</a></li><li><a href="https://old.chipsandcheese.com/?p=37687" rel="noopener">Chips and Cheese — GB10's Arm CPU clusters</a></li><li><a href="https://nvidianews.nvidia.com/news/nvidia-puts-grace-blackwell-on-every-desk-and-at-every-ai-developers-fingertips" rel="noopener">NVIDIA — Grace Blackwell on every desk (GB10 announcement)</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html" rel="noopener">NVIDIA — CUDA Programming Guide: compute capabilities, architecture- and family-specific targets</a></li><li><a href="https://www.servethehome.com/nvidia-outlines-gb10-soc-architecture-at-hot-chips-2025/" rel="noopener">ServeTheHome — NVIDIA outlines the GB10 SoC architecture at Hot Chips 2025</a></li><li><a href="https://chipsandcheese.com/p/analyzing-nvidia-gb10s-gpu" rel="noopener">Chips and Cheese — Analyzing NVIDIA GB10's GPU</a></li><li><a href="https://docs.nvidia.com/dgx/dgx-spark/spark-clustering.html" rel="noopener">NVIDIA — DGX Spark User Guide: Spark Stacking</a></li><li><a href="https://docs.nvidia.com/sync/latest/cluster-assistant.html" rel="noopener">NVIDIA — Sync Cluster Assistant for ConnectX-7 multi-node clusters</a></li></ul></div>
   </div>
   <!-- page-static:end -->
 

@@ -248,7 +248,7 @@ function throughputHtml(cls, formats, base) {
       for (const f of mine) {
         rows.push(tr([`<th>${esc(sku.name)}</th>`, td(esc(sku.vendor)),
           td(esc(f.quoted || FORMATS[fk].label)),
-          td(esc(acc || (cls === "vector" ? "vector lanes" : "—"))),
+          td(esc(f.acc || acc || (cls === "vector" ? "vector lanes" : "—"))),
           td(esc(SPARSITY[f.sparsity].label)),
           td(esc(fmtNum(f.value) + " " + f.unit)),
           td(srcHtml(f.src, sku, base))]));

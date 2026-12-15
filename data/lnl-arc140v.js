@@ -7,8 +7,7 @@
 // this GPU is a block on the Lunar Lake compute tile, its memory is LPDDR5X
 // soldered into the same package, shared with the CPU cores, and it has no
 // PCIe link, no board power and no cooler of its own. The map is therefore
-// built standalone rather than from the discrete Xe2 template, whose render-
-// slice grouping this part does not publish.
+// built standalone rather than from the discrete Xe2 template.
 
 import { band, field, memBand, MAP_NOTE } from "./_floorplan.js";
 
@@ -63,7 +62,7 @@ export default {
   spec: {
     "Architecture": "Xe2-LPG (integrated Xe2)",
     "Die": "Lunar Lake compute tile (with memory on package)",
-    "Process node": "—",
+    "Process node": "TSMC N3B (compute tile)",
     "Transistors": "—",
     "Die area": "—",
     "Execution unit": "Xe-core (Xe2)",
@@ -83,7 +82,7 @@ export default {
     ["Vector engines", "64 (8 per Xe-core)"],
     ["Sub-group (DPAS)", "SIMD16"],
     ["Graphics max dynamic frequency", "2.05 GHz on Core Ultra 9 288V. Other Arc 140V bins publish 2.00 GHz (266V, 268V) or 1.95 GHz (256V, 258V)."],
-    ["GPU AI throughput (vendor)", "“more than 60 TOPS” — Intel names neither the operand format nor a clock"],
+    ["GPU peak INT8 (vendor)", "67 TOPS (top bin, 2.05 GHz)"],
     ["Launch price", "—"],
   ],
 
@@ -123,7 +122,7 @@ export default {
           detail: "Lunar Lake's new display and media engine microarchitecture — the block that drives panels and transcodes video without spending compute. Neither participates in inference." },
       ]),
       ...memBand(1, 2, 8, "LPDDR5X", () => "on package · shared with the CPU",
-        "LPDDR5X soldered into the package, up to 8533 MT/s, shared with the CPU. Intel does not print a bit width or a GB/s for this interface. The blocks are a drawing convenience, NOT a controller count.",
+        "LPDDR5X soldered into the package, up to 8533 MT/s, shared with the CPU. The blocks are a drawing convenience, NOT a controller count.",
         [["This block", "1 of 2 drawn — not a controller count"],
          ["Whole memory subsystem", "on-package LPDDR5X, up to 8533 MT/s"],
          ["Owned by", "the package — GPU, CPU and NPU share it; capacity is the processor SKU's"]], "lpddr"),
@@ -143,7 +142,7 @@ export default {
         }),
       }),
     ],
-    note: "Nothing here is drawn as disabled: 8 Xe-cores is what this product exposes, and Intel does not publish a larger enabled count on the tile to mark a harvest against. The map draws the GPU block; the CPU cores and NPU it shares the tile with are represented by the one edge they meet at, the package memory. " + MAP_NOTE,
+    note: "Nothing here is drawn as disabled: 8 Xe-cores. The map draws the GPU block; the CPU cores and NPU it shares the tile with are represented by the one edge they meet at, the package memory. " + MAP_NOTE,
     source: "Intel's Lunar Lake architecture fact sheet, the Core Ultra 9 288V specification page, and Intel's Xe-architecture documentation for the DPAS surface",
   },
 

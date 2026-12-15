@@ -155,8 +155,8 @@ python3 -m http.server 8080
   lane × clock, so a bar with no stated basis cannot be checked by the person
   reading it. Every record in `data/_throughput.js` carries the sentence that
   reconstructs it, and where the vendor published no clock the sentence says so
-  rather than being left off. A figure quoted with no basis at all — NVIDIA's
-  bare "AI TOPS", which names no format, no accumulate and no sparsity — is
+  rather than being left off. A figure quoted with no basis at all — a bare
+  "TOPS" that names no format, no accumulate and no sparsity — is
   QUOTED in a table of its own and kept out of every chart, because a bar
   nobody can reconstruct cannot be compared with one that can.
 - **Dense and sparse never share a chart.** A 2:4-sparse figure is roughly
@@ -166,9 +166,10 @@ python3 -m http.server 8080
 - **The operand and the accumulator are two axes.** A rate is quoted for what
   goes in; what the engine adds into lives in `data/_dtypes.js`, keyed by
   architecture, and the comparison pages join the two rather than picking one.
-  On RDNA 4 and on Tensix a 16-bit float product can land in 16 bits or in 32
-  and the published rate does not say which, which is a fact worth showing
-  rather than one to resolve by guessing.
+  On RDNA 4, Blackwell and Tensix a 16-bit float product can land in 16 bits
+  or in 32. Where a vendor prints one rate per accumulator — NVIDIA does — the
+  record carries its own `acc`; where the rate does not say, that is a fact
+  worth showing rather than one to resolve by guessing.
 - **Two kinds of empty cell, two symbols.** `∅` is a format the silicon has no
   path for; `—` is one it supports whose rate nobody published. Collapsing them
   would turn "this part cannot do it" and "we do not know how fast" into the

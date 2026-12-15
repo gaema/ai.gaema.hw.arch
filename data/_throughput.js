@@ -18,8 +18,10 @@
 //   3. THE OPERAND IS NOT THE ACCUMULATOR. The rate is quoted for an operand
 //      format; what the engine adds into is a separate axis, and it lives in
 //      `_dtypes.js` keyed by architecture. The pages join the two rather than
-//      collapsing them, because on RDNA 4 and on Tensix one operand has two
-//      accumulate widths and the quoted rate does not say which it is for.
+//      collapsing them, because on RDNA 4, Blackwell and Tensix one operand
+//      has two accumulate widths. Where the vendor prints one rate per
+//      accumulator (NVIDIA does) the record carries `acc`; otherwise the
+//      quoted rate does not say which it is for.
 //
 // Where a figure has no published source it is simply absent, and the pages
 // distinguish that from a format the silicon has no path for at all.
@@ -40,12 +42,12 @@ const NV_PRO_6000 = ["NVIDIA — RTX PRO 6000 Blackwell Workstation Edition",
   "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/"];
 const NV_5090 = ["NVIDIA — GeForce RTX 5090 specifications",
   "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/"];
-const NV_SPARK = ["NVIDIA — DGX Spark specifications",
-  "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"];
 const TT_BLACKHOLE = ["Tenstorrent — Blackhole cards",
   "https://tenstorrent.com/hardware/blackhole"];
 const INTEL_A370M = ["Intel — Arc A370M product specifications (SKU 228342)",
   "https://www.intel.com/content/www/us/en/products/sku/228342/specifications.html"];
+const INTEL_288V = ["Intel — Core Ultra 9 288V specifications (Arc 140V)",
+  "https://www.intel.com/content/www/us/en/products/sku/240961/intel-core-ultra-9-processor-288v-12m-cache-up-to-5-10-ghz/specifications.html"];
 const INTEL_B50 = ["Intel — Arc Pro B50 specifications (SKU 242615)",
   "https://www.intel.com/content/www/us/en/products/sku/242615/intel-arc-pro-b50-graphics/specifications.html"];
 const INTEL_B70 = ["Intel — Arc Pro B70 specifications (SKU 245797)",
@@ -54,9 +56,25 @@ const INTEL_B70 = ["Intel — Arc Pro B70 specifications (SKU 245797)",
 const RK_DS = ["Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF)",
   "https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf"];
 
+const NV_PRO_WP = ["NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)",
+  "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf"];
+const NV_GF_WP = ["NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)",
+  "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf"];
+const NV_GB10_WP = ["NVIDIA — GB10 Superchip whitepaper (PDF)",
+  "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf"];
+
 const vendor = (s) => ({ cls: "vendor", text: s[0], href: s[1] });
 const site = { cls: "site" };
 const derived = (formula, s) => ({ cls: "derived", formula, text: s[0], href: s[1] });
+
+// A dense rate and NVIDIA's sparse figure for it, which is exactly twice the
+// dense one in every row of these tables. Two records, never one.
+const nvPair = (sku, format, dense, unit, acc, src, basis) => [
+  { sku, cls: "systolic", format, sparsity: "dense", value: dense, unit, acc,
+    basis: "Dense. " + basis, src: vendor(src) },
+  { sku, cls: "systolic", format, sparsity: "sparse", value: Math.round(dense * 20) / 10, unit, acc,
+    basis: "2:4 sparse — twice the dense figure, as NVIDIA prints it. " + basis, src: vendor(src) },
+];
 
 // How a figure was qualified. `unstated` is a real answer and is kept out of
 // the charts: a bar whose basis nobody published cannot be compared with one
@@ -88,8 +106,8 @@ export const CLASSES = {
     unitWork: "one multiply-add per cell of the matrix array per clock, on a matrix multiply only",
     lede:
       "What the matrix engine does — a tensor core, an XMX array, an AI "
-      + "accelerator, a Tensix FPU. It is an order of magnitude above the vector "
-      + "rate and it is unreachable by anything that is not a matrix multiply of "
+      + "accelerator, a Tensix FPU. It is several times the vector rate — about "
+      + "4× at the same 16-bit precision where a part prints both — and it is unreachable by anything that is not a matrix multiply of "
       + "the shape the engine takes, so the two numbers answer different "
       + "questions and are drawn as two charts rather than one.",
   },
@@ -117,24 +135,26 @@ export const FORMATS = {
       "The one operand on this site with both a published vector rate and a "
       + "published matrix rate on the same part, which is what makes it the "
       + "clearest illustration of the gap between the two classes. It is also "
-      + "where the accumulate axis bites hardest: two of the six architectures "
+      + "where the accumulate axis bites hardest: three of the six architectures "
       + "here that own a matrix engine will add an FP16 product into either "
-      + "FP16 or FP32, and not one of the published rates says which it is for.",
+      + "FP16 or FP32. NVIDIA prints a rate for each, and on the GeForce part "
+      + "the FP32-accumulate rate is half the FP16 one; the other published "
+      + "rates do not say which accumulator they are for.",
   },
   fp8: {
     label: "FP8",
     rows: ["fp8e4m3", "fp8e5m2"],
     lede:
       "Two encodings, E4M3 and E5M2, and the vendors who publish a rate publish "
-      + "one rate for both — AMD names the pair in the row label, Tenstorrent "
-      + "names neither. Both rows of the format table therefore point here, "
+      + "one rate for both — AMD names the pair in the row label, NVIDIA and "
+      + "Tenstorrent name neither. Both rows of the format table therefore point here, "
       + "because there is one published number and it belongs to both of them.",
   },
   int8: {
     label: "INT8",
     rows: ["int8"],
     lede:
-      "The most widely published operand of the set: three of the seven "
+      "The most widely published operand of the set: five of the seven "
       + "architectures quote a whole-part INT8 matrix rate, and it is the format "
       + "on which the Intel parts are quoted at all — Xe2 has no 8-bit float "
       + "matrix path, so low precision on those parts means integer.",
@@ -145,9 +165,10 @@ export const FORMATS = {
     lede:
       "Only one architecture here has a 4-bit FLOAT matrix path, and its "
       + "published rates are the largest numbers on this site. They are also the "
-      + "most easily misread: both figures NVIDIA publishes with a basis are "
-      + "2:4-SPARSE, by its own footnote, so the dense chart on this page is "
-      + "empty and the sparse one is not. NVIDIA quotes a single 4-bit-float "
+      + "most easily misread: NVIDIA's headline 4-bit figures are 2:4-SPARSE, "
+      + "twice the dense rate it prints beside them for the two RTX cards, and "
+      + "the GB10's petaFLOP is sparse with no dense rate printed at all. The "
+      + "two charts below keep them apart. NVIDIA quotes a single 4-bit-float "
       + "rate and does not break it out by encoding, so both the FP4 E2M1 and "
       + "the NVFP4 rows of the format table point here.",
   },
@@ -179,6 +200,8 @@ export const FORMAT_ORDER = ["fp4", "bfp8", "fp8", "int8", "fp16", "fp32"];
 //   basis     what the figure was quoted at; a reader reconstructs the bar
 //             from this, or reads that nobody published enough to
 //   src       site | vendor(...) | derived(...)
+//   acc       optional: the accumulator this rate is quoted for, where the
+//             vendor prints one rate per accumulator
 export const FIGURES = [
   // --- AMD, RDNA 4 -------------------------------------------------------
   { sku: "r9700", cls: "vector", format: "fp32", sparsity: "dense",
@@ -239,31 +262,50 @@ export const FIGURES = [
     value: 367, unit: "TOPS",
     basis: "Intel prints 367 TOPS. 32 × 4,096 × 2.8 GHz = 367 TOPS, at the 2,800 MHz max dynamic frequency.",
     src: vendor(INTEL_B70) },
+  { sku: "lnl-arc140v", cls: "systolic", format: "int8", sparsity: "dense",
+    value: 67, unit: "TOPS",
+    basis: "Intel prints 67 GPU peak TOPS (INT8) for the top bin, with a 2.05 GHz graphics max dynamic frequency. 8 × 4,096 × 2.05 GHz = 67.2 TOPS.",
+    src: vendor(INTEL_288V) },
+
+  // --- Intel, Xe-HPG -----------------------------------------------------
+  { sku: "a370m", cls: "systolic", format: "int8", sparsity: "dense",
+    value: 56, unit: "TOPS",
+    basis: "Intel prints 56 GPU peak TOPS (INT8) beside a 1,550 MHz graphics clock, with no clock stated for the peak. At 8 × 4,096 = 32,768 INT8 ops per clock, 56 TOPS corresponds to 1.71 GHz; the 1,550 MHz graphics clock gives 50.8.",
+    src: vendor(INTEL_A370M) },
 
   // --- NVIDIA, Blackwell -------------------------------------------------
+  // Every rate below is from the appendix tables of NVIDIA's two RTX Blackwell
+  // whitepapers, footnoted "Peak rates are based on GPU Boost Clock" and, for
+  // the second figure of each pair, "Effective TOPS / TFLOPS using the Sparsity
+  // Feature". The GeForce part quotes FP8 and FP16 at a separate rate per
+  // accumulator, so those records carry their own `acc`.
   { sku: "rtx-pro-6000", cls: "vector", format: "fp32", sparsity: "dense",
-    value: 125, unit: "TFLOPS",
-    quoted: "Single-Precision Performance — 125 TFLOPS",
-    basis: "NVIDIA publishes no boost clock for this part on the specification page, so the figure names no clock.",
-    src: vendor(NV_PRO_6000) },
-  { sku: "rtx-pro-6000", cls: "systolic", format: "fp4", sparsity: "sparse",
-    value: 4000, unit: "TOPS",
-    quoted: "AI Performance — 4000 TOPS, footnoted “Theoretical FP4 TOPS using sparsity”",
-    basis: "2:4 sparse, by NVIDIA's own footnote. No clock is published for this part, so the figure names none; the dense rate is not published either.",
-    src: vendor(NV_PRO_6000) },
+    value: 126.0, unit: "TFLOPS",
+    basis: "24,064 CUDA cores × 2 × 2.617 GHz = 125.9 TFLOPS, at the 2,617 MHz boost clock. NVIDIA's table prints 126.0; its product page rounds to 125.",
+    src: vendor(NV_PRO_WP) },
+  ...nvPair("rtx-pro-6000", "fp4", 2015.2, "TFLOPS", "FP32", NV_PRO_WP, "752 Tensor Cores at the 2,617 MHz boost clock."),
+  ...nvPair("rtx-pro-6000", "fp8", 1007.6, "TFLOPS", "FP16 / FP32", NV_PRO_WP, "752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate."),
+  ...nvPair("rtx-pro-6000", "fp16", 503.8, "TFLOPS", "FP16 / FP32", NV_PRO_WP, "752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate."),
+  ...nvPair("rtx-pro-6000", "int8", 1007.6, "TOPS", "INT32", NV_PRO_WP, "752 Tensor Cores at the 2,617 MHz boost clock."),
   { sku: "rtx-5090", cls: "vector", format: "fp32", sparsity: "dense",
-    value: 104.88, unit: "TFLOPS",
-    basis: "21,760 × 2 × 2.41 GHz = 104.88 TFLOPS. NVIDIA prints 21,760 CUDA cores and a 2.41 GHz boost on the specification page and does not print an FP32 rate, so the bar is this product.",
-    src: derived("21,760 × 2 × 2.41 GHz = 104.88 TFLOPS", NV_5090) },
+    value: 104.8, unit: "TFLOPS",
+    basis: "21,760 CUDA cores × 2 × 2.407 GHz = 104.8 TFLOPS, at the 2,407 MHz boost clock.",
+    src: vendor(NV_GF_WP) },
+  ...nvPair("rtx-5090", "fp4", 1676, "TFLOPS", "FP32", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock."),
+  ...nvPair("rtx-5090", "fp8", 838, "TFLOPS", "FP16", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate."),
+  ...nvPair("rtx-5090", "fp8", 419, "TFLOPS", "FP32", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part."),
+  ...nvPair("rtx-5090", "fp16", 419, "TFLOPS", "FP16", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate."),
+  ...nvPair("rtx-5090", "fp16", 209.5, "TFLOPS", "FP32", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part."),
+  ...nvPair("rtx-5090", "int8", 838, "TOPS", "INT32", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock."),
   { sku: "dgx-spark", cls: "vector", format: "fp32", sparsity: "dense",
-    value: 31, unit: "TFLOPS",
-    basis: "No GPU clock is published for GB10, so the figure names none.",
-    src: site },
+    value: 29.5, unit: "TFLOPS",
+    basis: "6,144 CUDA cores × 2 × 2.4 GHz = 29.5 TFLOPS, at the 2.4 GHz GPU boost clock in NVIDIA's GB10 whitepaper.",
+    src: derived("6,144 × 2 × 2.4 GHz = 29.5 TFLOPS", NV_GB10_WP) },
   { sku: "dgx-spark", cls: "systolic", format: "fp4", sparsity: "sparse",
     value: 1000, unit: "TFLOPS",
-    quoted: "Tensor Performance — Up to 1 PFLOP FP4, footnoted “Theoretical FP4 TOPS using the sparsity feature”",
-    basis: "2:4 sparse, by NVIDIA's own footnote — the headline petaFLOP is not a dense number. No clock is published, and neither is the dense rate.",
-    src: vendor(NV_SPARK) },
+    quoted: "AI TOPS performance — 1 PFLOP NVFP4 Sparse",
+    basis: "2:4 sparse, NVFP4, as NVIDIA states it. No dense FP4 rate is printed for GB10.",
+    src: vendor(NV_GB10_WP) },
 
   // --- Tenstorrent, Tensix ----------------------------------------------
   { sku: "n150d", cls: "systolic", format: "fp8", sparsity: "dense",
@@ -319,15 +361,6 @@ export const FIGURES = [
 // of every chart: a bar that cannot be reconstructed cannot be compared, and
 // drawing it beside bars that can would manufacture the comparison.
 export const UNSTATED = [
-  { sku: "rtx-5090", value: 3352, unit: "AI TOPS",
-    quoted: "Tensor Cores (AI) — 5th Generation, 3352 AI TOPS",
-    why: "NVIDIA's GeForce specification page carries no footnote defining AI TOPS: it names no operand format, no accumulate width and no sparsity basis. The professional part on the same die publishes its comparable figure as “Theoretical FP4 TOPS using sparsity”, but that footnote is on the other page and is not this one's.",
-    src: vendor(NV_5090) },
-  { sku: "lnl-arc140v", value: 60, unit: "TOPS (vendor floor)",
-    quoted: "Xe2 GPU — “delivering more than 60 tera-operations per second (TOPS)”",
-    why: "Intel's Lunar Lake architecture fact sheet attributes this to the Xe2 GPU of the platform generally, and names no operand format, no accumulate width, no sparsity basis and no clock. It is quoted as a vendor floor (“more than 60”), not drawn as a bar: a figure nobody can reconstruct cannot be compared with one that can.",
-    src: vendor(["Intel — Lunar Lake architecture fact sheet (newsroom, June 2024)",
-      "https://download.intel.com/newsroom/2024/client-computing/Lunar-Lake-Architecture-Fact-Sheet.pdf"]) },
 ];
 
 // Memory bandwidth in GB/s. Eleven of the fifteen parts publish one. The
@@ -345,7 +378,7 @@ export const BANDWIDTH = [
     basis: "64 × 14 / 8 = 112. The narrow bus is the point of this part: an eighth of the width the discrete Xe2 cards on this site run." },
   { sku: "rtx-pro-6000", value: 1792, scope: "whole card", src: vendor(NV_PRO_6000),
     basis: "512-bit GDDR7 with ECC." },
-  { sku: "rtx-5090", value: 1792, scope: "whole card", src: vendor(NV_5090),
+  { sku: "rtx-5090", value: 1792, scope: "whole card", src: vendor(NV_GF_WP),
     basis: "512-bit GDDR7." },
   { sku: "dgx-spark", value: 273, scope: "shared with the CPU", src: site,
     basis: "256-bit LPDDR5X. This is system memory, not a frame buffer: the twenty Arm cores on the package are drawing from the same figure." },

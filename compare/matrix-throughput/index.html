@@ -29,9 +29,10 @@
     <h1 id="page-title">Matrix engines, compared by what they publish</h1>
     <p id="page-lede">
       Fourteen of the fifteen parts have a matrix engine. The Radeon 610M does not.
-      Of the fourteen, the Arc A370M and the Blackhole p300c publish no peak. The
-      other twelve quote one, almost never for the same format and never at the
-      same basis, and two of those quotes are only for the sparse case. This
+      Of the fourteen, the Blackhole p300c publishes no peak. The other thirteen
+      quote one, almost never for the same format and never at the same basis:
+      the DGX Spark's is only for the sparse case, and the two Rockchip parts do
+      not say which. This
       page puts each published rate beside the operand it was quoted for, the
       clock it was quoted at, and whether it is dense or 2:4-sparse — one chart
       per basis, because a chart that mixed them would rank these parts by which
@@ -56,11 +57,16 @@
         <tr><th>Arc Pro B70</th><td>Intel</td><td colspan="5">∅  not a matrix operand — convert</td></tr>
         <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">∅  no hardware path</td></tr>
         <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">∅  not a matrix operand — convert</td></tr>
-        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>AI Performance — 4000 TOPS, footnoted “Theoretical FP4 TOPS using sparsity”</td><td>FP32</td><td>2:4 sparse</td><td>4,000 TOPS</td><td><a href="https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/" rel="noopener">NVIDIA — RTX PRO 6000 Blackwell Workstation Edition</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse, by NVIDIA's own footnote. No clock is published for this part, so the figure names none; the dense rate is not published either.</td></tr>
-        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>DGX Spark</th><td>NVIDIA</td><td>Tensor Performance — Up to 1 PFLOP FP4, footnoted “Theoretical FP4 TOPS using the sparsity feature”</td><td>FP32</td><td>2:4 sparse</td><td>1,000 TFLOPS</td><td><a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" rel="noopener">NVIDIA — DGX Spark specifications</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse, by NVIDIA's own footnote — the headline petaFLOP is not a dense number. No clock is published, and neither is the dense rate.</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>dense</td><td>2,015 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>2:4 sparse</td><td>4,030 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>dense</td><td>1,676 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>2:4 sparse</td><td>3,352 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
+        <tr><th>DGX Spark</th><td>NVIDIA</td><td>AI TOPS performance — 1 PFLOP NVFP4 Sparse</td><td>FP16 / FP32</td><td>2:4 sparse</td><td>1,000 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf" rel="noopener">NVIDIA — GB10 Superchip whitepaper (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse, NVFP4, as NVIDIA states it. No dense FP4 rate is printed for GB10.</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
         <tr><th>Blackhole p150a</th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
@@ -112,8 +118,18 @@
         <tr><th>Arc Pro B70</th><td>Intel</td><td colspan="5">∅  not a matrix operand — convert</td></tr>
         <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">∅  no hardware path</td></tr>
         <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">∅  not a matrix operand — convert</td></tr>
-        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>FP8</td><td>FP16 / FP32</td><td>dense</td><td>1,008 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate.</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>FP8</td><td>FP16 / FP32</td><td>2:4 sparse</td><td>2,015 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP8</td><td>FP16</td><td>dense</td><td>838 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP8</td><td>FP16</td><td>2:4 sparse</td><td>1,676 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP8</td><td>FP32</td><td>dense</td><td>419 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP8</td><td>FP32</td><td>2:4 sparse</td><td>838 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part.</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td>FP8 — the encoding is not named</td><td>—</td><td>dense</td><td>262 TFLOPS</td><td><a href="../../tenstorrent/n150d/">on this site</a> <small>· already on this site's page for the part</small></td></tr>
         <tr><td colspan="7">72 Tensix enabled at the 1 GHz AI clock. Tenstorrent does not publish a per-tile rate, and this figure does not land on a round one.</td></tr>
@@ -141,10 +157,18 @@
         <tr><td colspan="7">Intel prints 170 TOPS at 2,600 MHz max dynamic frequency, with 128 XMX engines. That rate sits within a quarter of a percent of 4,096 ops per Xe-core per clock, the same per-core rate the B70 reconstructs exactly.</td></tr>
         <tr><th>Arc Pro B70</th><td>Intel</td><td>INT8</td><td>INT32</td><td>dense</td><td>367 TOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html" rel="noopener">Intel — Arc Pro B70 specifications (SKU 245797)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Intel prints 367 TOPS. 32 × 4,096 × 2.8 GHz = 367 TOPS, at the 2,800 MHz max dynamic frequency.</td></tr>
-        <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
+        <tr><th>Arc A370M</th><td>Intel</td><td>INT8</td><td>INT32</td><td>dense</td><td>56 TOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/228342/specifications.html" rel="noopener">Intel — Arc A370M product specifications (SKU 228342)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Intel prints 56 GPU peak TOPS (INT8) beside a 1,550 MHz graphics clock, with no clock stated for the peak. At 8 × 4,096 = 32,768 INT8 ops per clock, 56 TOPS corresponds to 1.71 GHz; the 1,550 MHz graphics clock gives 50.8.</td></tr>
+        <tr><th>Arc Graphics 140V</th><td>Intel</td><td>INT8</td><td>INT32</td><td>dense</td><td>67 TOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/240961/intel-core-ultra-9-processor-288v-12m-cache-up-to-5-10-ghz/specifications.html" rel="noopener">Intel — Core Ultra 9 288V specifications (Arc 140V)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Intel prints 67 GPU peak TOPS (INT8) for the top bin, with a 2.05 GHz graphics max dynamic frequency. 8 × 4,096 × 2.05 GHz = 67.2 TOPS.</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>dense</td><td>1,008 TOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>2:4 sparse</td><td>2,015 TOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>dense</td><td>838 TOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>2:4 sparse</td><td>1,676 TOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
@@ -172,8 +196,18 @@
         <tr><th>Arc Pro B70</th><td>Intel</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>FP16</td><td>FP16 / FP32</td><td>dense</td><td>503.8 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate.</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>FP16</td><td>FP16 / FP32</td><td>2:4 sparse</td><td>1,008 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP16</td><td>dense</td><td>419 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP16</td><td>2:4 sparse</td><td>838 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP32</td><td>dense</td><td>209.5 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP32</td><td>2:4 sparse</td><td>419 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part.</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td>FP16</td><td>FP16 / FP32</td><td>dense</td><td>74 TFLOPS</td><td><a href="../../tenstorrent/n150d/">on this site</a> <small>· already on this site's page for the part</small></td></tr>
         <tr><td colspan="7">72 Tensix at the 1 GHz AI clock — half the block-float rate on the same engines.</td></tr>
@@ -183,19 +217,6 @@
         <tr><th>Blackhole p300c</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>RK1820</th><td>Rockchip</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>RK1828</th><td>Rockchip</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-      </tbody>
-    </table></div>
-    </section>
-    <section class="block">
-    <h2>Quoted with no stated basis</h2>
-    <p class="lede">A vendor headline figure that names no operand format, no accumulate width and no sparsity basis cannot be reconstructed, so it is not drawn as a bar beside figures that can be. It is quoted here instead, with what the vendor does and does not say about it.</p>
-    <div class="scroll-x"><table class="matrix">
-      <thead><tr><th>Part</th><th>As printed</th><th>Figure</th><th>Source</th></tr></thead>
-      <tbody>
-        <tr><th>GeForce RTX 5090</th><td>Tensor Cores (AI) — 5th Generation, 3352 AI TOPS</td><td>3,352 AI TOPS</td><td><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/" rel="noopener">NVIDIA — GeForce RTX 5090 specifications</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="4">NVIDIA's GeForce specification page carries no footnote defining AI TOPS: it names no operand format, no accumulate width and no sparsity basis. The professional part on the same die publishes its comparable figure as “Theoretical FP4 TOPS using sparsity”, but that footnote is on the other page and is not this one's.</td></tr>
-        <tr><th>Arc Graphics 140V</th><td>Xe2 GPU — “delivering more than 60 tera-operations per second (TOPS)”</td><td>60 TOPS (vendor floor)</td><td><a href="https://download.intel.com/newsroom/2024/client-computing/Lunar-Lake-Architecture-Fact-Sheet.pdf" rel="noopener">Intel — Lunar Lake architecture fact sheet (newsroom, June 2024)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="4">Intel's Lunar Lake architecture fact sheet attributes this to the Xe2 GPU of the platform generally, and names no operand format, no accumulate width, no sparsity basis and no clock. It is quoted as a vendor floor (“more than 60”), not drawn as a bar: a figure nobody can reconstruct cannot be compared with one that can.</td></tr>
       </tbody>
     </table></div>
     </section>

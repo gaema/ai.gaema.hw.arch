@@ -41,7 +41,8 @@ export function memBand(y, n, cols, label, sub, detail, specs, path = "gddr") {
 
 export const MAP_NOTE =
   "A logical floorplan, not a die photo. The grouping and the edge/centre "
-  + "arrangement follow the vendor's own block diagram; the geometry does not — "
+  + "arrangement follow the vendor's own block diagram where one is "
+  + "published; the geometry does not — "
   + "block sizes and positions here are chosen so every unit is visible and "
   + "labelled, not to scale or to physical location on silicon. In particular "
   + "the cache bands are drawn as single blocks for legibility: on the GPUs "

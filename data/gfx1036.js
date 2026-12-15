@@ -24,7 +24,7 @@ function cu(i) {
     cols: 3,
     children: [
       { id: "simd-a", label: "SIMD32", kind: "compute",
-        note: "32 lanes of general vector ALU. A wave32 runs on one SIMD, a wave64 across both; the dot-product instructions — the matrix-analog path on this generation — issue here" },
+        note: "32 lanes of general vector ALU. A wave32 issues on one SIMD in one pass, a wave64 on one SIMD in two; the dot-product instructions — the matrix-analog path on this generation — issue here" },
       { id: "simd-b", label: "SIMD32", kind: "compute",
         note: "the second 32-lane vector unit of the pair. RDNA 2 issues one vector operation per lane per clock on these parts — no dual-issue path until the next generation" },
       { id: "tlu", label: "Transcendental unit", kind: "compute",
@@ -53,7 +53,7 @@ export default {
   spec: {
     "Architecture": "RDNA 2",
     "Die": "gfx1036 graphics block",
-    "Process node": "—",
+    "Process node": "TSMC N6 (the client I/O die it sits on)",
     "Transistors": "—",
     "Die area": "—",
     "Execution unit": "Compute Unit (CU)",
@@ -74,7 +74,6 @@ export default {
     ["Wave size", "wave32 / wave64"],
     ["Sub-groups", "32 / 64"],
     ["Shader arrays", "1"],
-    ["L2 bank structure", "2 TCC blocks, 256 KiB total"],
   ],
 
   compare: {
@@ -93,7 +92,7 @@ export default {
   dieMap: {
     title: "Die map — gfx1036 graphics block",
     cols: 8, rows: 5, cell: 62, cellH: 42,
-    lede: "The entire graphics block: two compute units, behind 128 KiB of L1 at the array level and a 256 KiB L2 banked into two TCC blocks. Small on purpose — a discrete card's field of tens of units against this part's two is the difference this map makes visible.",
+    lede: "The entire graphics block: two compute units, behind 128 KiB of L1 at the array level and a 256 KiB L2. Small on purpose — a discrete card's field of tens of units against this part's two is the difference this map makes visible.",
     hint: "Hover a block for detail. Every compute unit opens at its own place in the hierarchy below.",
     dataflow: {
       label: "Traced read",
@@ -115,9 +114,9 @@ export default {
       ...band(1, [{ w: 8, kind: "memory", label: "Host memory path — DDR5 (shared)", sub: "the CPU's memory controllers · off this block", path: "mem",
         detail: "There is no frame buffer on this part. Every byte of weight or activation lives in the machine's system memory, reached through the CPU's DDR5 controllers, and the capacity and bandwidth are properties of the host configuration rather than of the graphics block. That is why no figure sits on this tile: any number here would be one machine's memory kit, not the silicon's.",
         specs: [["Frame buffer", "none — shared system memory"], ["Capacity", "—"], ["Bandwidth", "— (host-dependent)"]] }]),
-      ...band(2, [{ w: 8, kind: "cache", label: "L2 cache — 256 KiB", sub: "2 TCC blocks · last level before the host path", path: "l2",
-        detail: "256 KiB total, banked into two TCC blocks, the last level the graphics block owns before a read goes to system memory. It is a rounding error against the tens of megabytes on the discrete cards here, and that is the architectural story of a two-unit iGPU.",
-        specs: [["Capacity", "256 KiB"], ["Banks", "2 TCC blocks"], ["Physically", "banked, not one slab"]] }]),
+      ...band(2, [{ w: 8, kind: "cache", label: "L2 cache — 256 KiB", sub: "last level before the host path", path: "l2",
+        detail: "256 KiB, the last level the graphics block owns before a read goes to system memory. It is a rounding error against the tens of megabytes on the discrete cards here, and that is the architectural story of a two-unit iGPU.",
+        specs: [["Capacity", "256 KiB"]] }]),
       ...band(3, [{ w: 8, kind: "link", label: "Shader array fabric", sub: "CUs ⇄ L1 ⇄ L2 ⇄ host-memory path",
         detail: "The interconnect inside the block. Both compute units reach the array's shared L1, the L2 banks and the host-memory path across it.",
         specs: [["Reaches", "both compute units"]] }]),
@@ -154,8 +153,8 @@ export default {
       },
       {
         id: "l2", label: "L2 cache — 256 KiB", kind: "cache",
-        specs: [["Capacity", "256 KiB"], ["Banks", "2 TCC blocks"]],
-        note: "the last level the block owns, banked into two TCCs. What misses here leaves for system memory — and on this part there is no memory-side cache between the two events, so L2 residency is the whole difference between on-block and off-block traffic",
+        specs: [["Capacity", "256 KiB"]],
+        note: "the last level the block owns. What misses here leaves for system memory — and on this part there is no memory-side cache between the two events, so L2 residency is the whole difference between on-block and off-block traffic",
       },
       {
         id: "mem", label: "Host memory path", kind: "memory",

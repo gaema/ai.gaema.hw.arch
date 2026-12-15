@@ -10,10 +10,10 @@ import { band, field, memBand, MAP_NOTE } from "./_floorplan.js";
 function xeCore(i) {
   return {
     id: "xc" + i, label: "Xe-core " + i, kind: "compute", count: null,
-    note: "the block a thread group is scheduled onto: sixteen execution units, eight matrix engines, and 192 KB of L1 and shared-local memory behind them. Eight of these make the DG2-128",
+    note: "the block a thread group is scheduled onto: sixteen vector engines, sixteen XMX matrix engines, and 192 KB of L1 and shared-local memory behind them. Eight of these make the DG2-128",
     specs: [
       ["Execution units", "16"],
-      ["Matrix engines", "8"],
+      ["Matrix engines", "16"],
       ["Shared L1 / SLM", "192 KB"],
     ],
     cols: 4,
@@ -28,10 +28,10 @@ function xeCore(i) {
         ],
       },
       {
-        id: "xrm", label: "Matrix Engines ×8", kind: "matrix", span: 2,
-        note: "the Xe-HPG matrix engine — the block that executes DPAS, the sub-group matrix multiply-accumulate instruction. This is where the card's INT8 and FP16 matrix work runs: fp16 over K=16, int8 over K=32, int4 over K=64, each as an 8×8 output tile per sub-group. Eight per Xe-core, sixty-four on the die",
+        id: "xrm", label: "XMX Engines ×16", kind: "matrix", span: 2,
+        note: "the Xe-HPG matrix engine — the block that executes DPAS, the sub-group matrix multiply-accumulate instruction. This is where the card's INT8 and FP16 matrix work runs: fp16 over K=16, int8 over K=32, int4 over K=64, each as an 8×8 output tile per sub-group. Sixteen per Xe-core, 128 on the die",
         specs: [
-          ["Per Xe-core", "8"],
+          ["Per Xe-core", "16"],
           ["On the die", "64"],
           ["fp16 tile", "8×8×16"],
           ["int8 tile", "8×8×32"],
@@ -59,18 +59,18 @@ export default {
   arch: "Xe-HPG (Alchemist)",
   die: "DG2-128",
   tagline:
-    "The smallest first-generation Arc: 8 Xe-cores and 4 GB of GDDR6 across a 64-bit bus — the same DPAS matrix path as the bigger Alchemist cards, at an eighth of the memory width.",
+    "The smallest first-generation Arc: 8 Xe-cores and 4 GB of GDDR6 across a 64-bit bus — the same DPAS matrix path as the bigger Alchemist cards, at half the B50's memory width and a quarter of the B70's.",
 
   spec: {
     "Architecture": "Xe-HPG (Alchemist)",
     "Die": "DG2-128 (ACM-G11)",
-    "Process node": "—",
+    "Process node": "TSMC N6",
     "Transistors": "—",
     "Die area": "—",
     "Execution unit": "Xe-core (16 EUs)",
     "Units enabled": "8 Xe-cores / 128 execution units",
-    "Matrix engines": "64 matrix engines (8 per Xe-core), DPAS path",
-    "On-chip memory": "192 KB L1/SLM per Xe-core · L2 not published",
+    "Matrix engines": "128 XMX engines (16 per Xe-core), DPAS path",
+    "On-chip memory": "192 KB L1/SLM per Xe-core · 4 MB L2",
     "Memory": "4 GB GDDR6",
     "Memory bus": "64-bit",
     "Memory bandwidth": "112 GB/s",
@@ -83,7 +83,8 @@ export default {
   extra: [
     ["Execution units", "128 (8 Xe-cores × 16 units each)"],
     ["Sub-group (DPAS)", "SIMD8 — matrix ops require sub-group size 8 on this generation"],
-    ["Graphics clock", "up to 1,550 MHz (published maximum)"],
+    ["Graphics clock", "1,550 MHz"],
+    ["Peak INT8 (vendor)", "56 TOPS"],
     ["Memory speed", "14 Gbps"],
     ["Host link bandwidth", "~16 GB/s per direction (PCIe 4.0 ×8 nominal)"],
     ["Launch price", "—"],
@@ -93,9 +94,9 @@ export default {
     "Execution unit": "Xe-core",
     "Units on die": "8 Xe-cores / 128 execution units",
     "SIMD width": "SIMD8 sub-groups; 8 threads per EU",
-    "Matrix engine": "Xe-HPG matrix engine (DPAS), 8 per Xe-core",
-    "Matrix engines total": "64",
-    "Last-level cache": "—",
+    "Matrix engine": "Xe-HPG XMX engine (DPAS), 16 per Xe-core",
+    "Matrix engines total": "128",
+    "Last-level cache": "4 MB L2",
     "Memory": "4 GB GDDR6",
     "Bandwidth": "112 GB/s",
     "Board power": "35–50 W TGP",
@@ -105,7 +106,7 @@ export default {
   dieMap: {
     title: "Die map — DG2-128",
     cols: 8, rows: 7, cell: 58, cellH: 42,
-    lede: "All 8 Xe-cores of the DG2-128 configuration, in a four-by-two field. Each Xe-core carries 16 execution units and 8 matrix engines, so the field below is where all 64 matrix engines live.",
+    lede: "All 8 Xe-cores of the DG2-128 configuration, in a four-by-two field. Each Xe-core carries 16 vector engines and 16 XMX engines, so the field below is where all 128 matrix engines live.",
     hint: "Hover a block for detail. Every Xe-core opens at its own place in the hierarchy below.",
     dataflow: {
       label: "Traced read",
@@ -118,21 +119,21 @@ export default {
     tiles: [
       ...band(0, [
         { w: 2, kind: "io", label: "PCIe 4.0 ×8", path: "pcie",
-          detail: "The host link: eight lanes of PCIe 4.0, about 16 GB/s each way as a link nominal — an eighth of the 112 GB/s the card reaches its own GDDR6 at. Model weights cross here once at load; anything that has to keep crossing it during inference is in a fundamentally slower regime." },
+          detail: "The host link: eight lanes of PCIe 4.0, about 16 GB/s each way as a link nominal — about a seventh of the 112 GB/s the card reaches its own GDDR6 at. Model weights cross here once at load; anything that has to keep crossing it during inference is in a fundamentally slower regime." },
         { w: 3, kind: "sched", label: "Command streamer", sub: "global thread dispatch", path: "cs",
           detail: "The global front end. It consumes the command buffers the driver builds and dispatches thread groups down to the Xe-cores, where each core's own thread dispatcher takes over — a two-level scheme, this being the die-wide half." },
         { w: 3, kind: "fixed", label: "Display + Media", path: "media",
           detail: "The display engine, which scans finished framebuffers out to the panel and external outputs, alongside the fixed-function media block that encodes and decodes video without spending any compute. Neither participates in inference." },
       ]),
-      ...memBand(1, 2, 8, "GDDR6", () => "controller split not published",
-        "The 64-bit GDDR6 interface — 112 GB/s, which is 64 × 14 / 8 = 112. Intel does not publish how the bus splits across controllers on this configuration, so the two blocks are a drawing convenience, NOT a controller count.",
+      ...memBand(1, 2, 8, "GDDR6", () => "64-bit interface",
+        "The 64-bit GDDR6 interface — 112 GB/s, which is 64 × 14 / 8 = 112. The two blocks are a drawing convenience, NOT a controller count.",
         [["This block", "1 of 2 drawn — not a controller count"],
-         ["Its share of bandwidth", "— (split not published)"],
+         ["Its share of bandwidth", "—"],
          ["Whole memory subsystem", "64-bit, 112 GB/s"],
          ["DRAM on the board", "4 GB GDDR6"]]),
-      ...band(2, [{ w: 8, kind: "cache", label: "L2 cache", sub: "capacity not published · banked with the memory controllers", path: "l2",
-        detail: "The shared last level on the Xe-HPG design is banked with the memory controllers rather than being one central slab. Intel publishes no L2 size for the A370M, so the capacity reads — rather than being estimated from a bigger Alchemist part.",
-        specs: [["Capacity", "—"], ["Physically", "banked with the memory controllers"]] }]),
+      ...band(2, [{ w: 8, kind: "cache", label: "L2 cache — 4 MB", sub: "shared by all 8 Xe-cores", path: "l2",
+        detail: "4 MB of L2, the shared last level between the Xe-cores and the GDDR6 controllers.",
+        specs: [["Capacity", "4 MB"]] }]),
       ...band(3, [{ w: 8, kind: "link", label: "Xe fabric", sub: "Xe-cores ⇄ L2 ⇄ memory controllers",
         detail: "The on-die interconnect between the compute field and the memory side. Every Xe-core reaches L2 and the GDDR6 controllers across it. Drawn as a band rather than a specific topology.",
         specs: [["Reaches", "all 8 Xe-cores"]] }]),
@@ -141,28 +142,28 @@ export default {
         make: (i) => ({
           kind: "compute", label: "Xe-core", sub: `#${i}`,
           path: "xc" + i,
-          detail: `Xe-core ${i}. 16 execution units at SIMD8 sub-group width, 8 matrix engines running DPAS, and 192 KB of shared L1/SLM behind them.`,
-          specs: [["Execution units", "16"], ["Matrix engines", "8 × DPAS"], ["Shared L1 / SLM", "192 KB"]],
+          detail: `Xe-core ${i}. 16 execution units at SIMD8 sub-group width, 16 XMX engines running DPAS, and 192 KB of shared L1/SLM behind them.`,
+          specs: [["Execution units", "16"], ["XMX engines", "16"], ["Shared L1 / SLM", "192 KB"]],
         }),
       }),
       ...band(6, [{ w: 8, kind: "fixed", label: "Geometry + rasterization front ends", sub: "the graphics path of each Xe-core group",
         detail: "The fixed-function graphics front end. It carries this part from an AI accelerator back to being a laptop GPU — screens, video, games. Idle during inference." }]),
     ],
-    note: "Nothing here is drawn as disabled: 8 Xe-cores is the whole configuration this product ships, and Intel does not publish a larger enabled count for DG2-128 to mark a harvest against. " + MAP_NOTE,
+    note: "Nothing here is drawn as disabled: 8 Xe-cores in 2 render slices is the whole ACM-G11 die. " + MAP_NOTE,
     source: "Intel's Arc A370M product specifications and its Xe-HPG DPAS extension documentation",
   },
 
   root: {
     id: "card", label: "Arc A370M", kind: "compute",
-    note: "one DG2-128 configuration of the Xe-HPG die on a laptop mainboard — 8 Xe-cores, 128 execution units and 64 DPAS matrix engines behind a 64-bit GDDR6 interface at 112 GB/s. The AI-relevant line of first-generation Arc cut to its smallest: the matrix path is the same instruction family as the desktop cards, and the 4 GB × 112 GB/s behind it is what a workload actually runs against",
+    note: "one DG2-128 configuration of the Xe-HPG die on a laptop mainboard — 8 Xe-cores, 128 execution units and 128 XMX matrix engines behind a 64-bit GDDR6 interface at 112 GB/s. The AI-relevant line of first-generation Arc cut to its smallest: the matrix path is the same instruction family as the desktop cards, and the 4 GB × 112 GB/s behind it is what a workload actually runs against",
     cols: 4,
     children: [
       xeCore(0), xeCore(1), xeCore(2), xeCore(3),
       xeCore(4), xeCore(5), xeCore(6), xeCore(7),
       {
-        id: "l2", label: "L2 cache", kind: "cache", span: 2,
-        specs: [["Capacity", "—"]],
-        note: "the shared last level between the Xe-cores and the memory controllers, banked along the memory side rather than sitting as one block. Its capacity on this configuration is not published, and a figure carried over from a bigger Alchemist part would be a different product's number",
+        id: "l2", label: "L2 cache — 4 MB", kind: "cache", span: 2,
+        specs: [["Capacity", "4 MB"]],
+        note: "the shared last level between the Xe-cores and the memory controllers, 4 MB on the ACM-G11 die",
       },
       {
         id: "gddr", label: "GDDR6 memory controllers", kind: "memory", span: 2,
@@ -172,7 +173,7 @@ export default {
       { id: "cs", label: "Command streamer", kind: "sched",
         note: "the die-wide front end. It reads the command buffers the driver builds and dispatches thread groups out to the Xe-cores, where each core's own thread dispatcher places them on its execution units. Every kernel launch enters the GPU through this block" },
       { id: "pcie", label: "PCIe 4.0 ×8", kind: "io",
-        note: "the host link. Eight lanes of PCIe 4.0 — about 16 GB/s each way as a link nominal, an eighth of this card's own 112 GB/s, so a model that does not fit in 4 GB is in a different performance regime rather than a slower mode of the same one",
+        note: "the host link. Eight lanes of PCIe 4.0 — about 16 GB/s each way as a link nominal, about a seventh of this card's own 112 GB/s, so a model that does not fit in 4 GB is in a different performance regime rather than a slower mode of the same one",
         specs: [["Lanes", "8"], ["Generation", "PCIe 4.0"], ["Bandwidth", "~16 GB/s per direction (nominal)"]] },
       { id: "media", label: "Media engine", kind: "fixed",
         note: "fixed-function video encode and decode, independent of the Xe-cores, so a transcode runs at full rate without spending any compute. Part of why this silicon ships in laptops at all; entirely unused by inference" },
@@ -183,6 +184,7 @@ export default {
 
   sources: [
     ["Intel — Arc A370M product specifications (SKU 228342)", "https://www.intel.com/content/www/us/en/products/sku/228342/specifications.html"],
+    ["Intel — Introduction to the Xe-HPG architecture", "https://www.intel.com/content/www/us/en/developer/articles/technical/introduction-to-the-xe-hpg-architecture.html"],
     ["Khronos — cl_intel_subgroup_matrix_multiply_accumulate (the DPAS instruction surface)", "https://registry.khronos.org/OpenCL/extensions/intel/cl_intel_subgroup_matrix_multiply_accumulate.html"],
   ],
 };

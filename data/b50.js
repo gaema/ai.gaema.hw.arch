@@ -7,10 +7,11 @@ import { sliceList, dieMap } from "./_battlemage.js";
 const SHAPE = {
   sku: "B50",
   slices: 5,          // BMG-G21 is a 5-slice, 20-Xe-core die
+  slicesEnabled: 4,   // Intel: 4 render slices, 16 Xe-cores
   slicesPerRow: 1,
   xeCores: 20,        // on the die; 16 are enabled on this SKU
   rtUnits: 16,
-  xmxOnDie: 128,      // 16 enabled Xe-cores × 8
+  xmxOnDie: 160,      // 20 Xe-cores × 8 on the die; 128 enabled
   peakTops: "170 TOPS INT8",
   dram: "GDDR6",
   mem: "16 GB",
@@ -52,7 +53,7 @@ export default {
   },
 
   extra: [
-    ["Render slices", "5 on the die"],
+    ["Render slices", "4 of 5 enabled"],
     ["Graphics clock", "1,700 MHz"],
     ["Vector engines", "128 (8 per Xe-core)"],
     ["Ray tracing units", "16"],
@@ -66,7 +67,7 @@ export default {
 
   compare: {
     "Execution unit": "Xe-core",
-    "Units on die": "16 Xe-cores enabled (20 on the die) / 5 render slices",
+    "Units on die": "16 Xe-cores enabled (20 on the die) / 4 of 5 render slices",
     "SIMD width": "8 × 512-bit vector engines, SIMD16 native",
     "Matrix engine": "XMX, 8 per Xe-core",
     "Matrix engines total": "128",
@@ -81,11 +82,11 @@ export default {
     ...SHAPE,
     disabledIndices: [16, 17, 18, 19],
     disabledDetail:
-      "One of the four Xe-cores disabled on the B50 — the die carries 20 and this SKU enables 16. The B570 ships 18 of the same 20, which is not a multiple of the four-Xe-core render slice, so this family is harvested per Xe-core rather than per slice. These four are grouped here only so the count is legible; their positions are illustrative.",
+      "One of the four Xe-cores disabled on the B50 — the die carries 20 in five render slices, and this SKU enables 16 in four, so the cut is one whole slice. Which slice is dark is illustrative.",
     l2Sub: "18 MiB shared across all render slices",
     l2Detail:
-      "18 MiB of shared last level, banked into slices tied to the memory controllers rather than the single block drawn here. It is the whole die's cache, not a harvested share: the B580, which enables all 20 Xe-cores of the same BMG-G21, carries the same 18 MB.",
-    l2Specs: [["Capacity", "18 MiB"], ["Physically", "banked with the memory controllers"]],
+      "18 MiB of shared last level between the render slices and the 128-bit memory interface.",
+    l2Specs: [["Capacity", "18 MiB"]],
     frontEnd: () => [
       { w: 3, kind: "io", label: "PCIe 5.0 ×8", path: "pcie",
         detail: "The host link. The connector is a mechanical ×16 but only eight lanes are wired, so about 31 GB/s each way — a seventh of the 224 GB/s the card reaches its own GDDR6 at, and half the host bandwidth of the ×16 parts on this site." },
@@ -95,7 +96,7 @@ export default {
         detail: "The display engine driving four mini-DisplayPort 2.1 outputs, alongside the fixed-function media block — AV1, HEVC, H.264 and VP9, full encode and decode. Neither participates in inference." },
     ],
     mapNote:
-      "The B50 enables 16 of BMG-G21's 20 Xe-cores, so four are drawn disabled. The count is real; the placement is illustrative — the B570 ships 18 of the same 20, so this family is harvested per Xe-core and the grouping here should not be read as a whole-slice cut.",
+      "The B50 enables 4 of BMG-G21's 5 render slices — 16 of its 20 Xe-cores — so one slice is drawn disabled. The count is real; which slice is dark is illustrative.",
   }),
 
   root: {
@@ -107,7 +108,7 @@ export default {
       {
         id: "l2", label: "L2 cache — 18 MiB", kind: "cache", span: 2,
         specs: [["Capacity", "18 MiB"], ["vs BMG-G31 (B70)", "24 MiB"]],
-        note: "18 MiB shared across every render slice and banked with the memory controllers — the same 18 MB the B580 carries, since it is the same BMG-G21 die with all 20 Xe-cores enabled. The die keeps its whole L2 even though four Xe-cores are fused off. It matters more here than on the B70: with only 224 GB/s behind it, a working set that spills L2 falls a long way, and the B70's extra 6 MiB is one of the two things — with bandwidth — that separates the parts. Their clocks differ: 1,700 MHz graphics and 2,600 MHz max dynamic here, 2,280 MHz and 2,800 MHz on the B70",
+        note: "18 MiB shared across every render slice. It matters more here than on the B70: with only 224 GB/s behind it, a working set that spills L2 falls a long way, and the B70's extra 6 MiB is one of the two things — with bandwidth — that separates the parts. Their clocks differ: 1,700 MHz graphics and 2,600 MHz max dynamic here, 2,280 MHz and 2,800 MHz on the B70",
       },
       {
         id: "gddr", label: "GDDR6 memory controllers", kind: "memory", span: 2,

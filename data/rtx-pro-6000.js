@@ -27,7 +27,7 @@ export default {
     "Memory bus": "512-bit",
     "Memory bandwidth": "1,792 GB/s",
     "Board power": "600 W",
-    "Cooling": "Active blower — this page is the 600 W Workstation Edition; Max-Q is 300 W and Server Edition is passive",
+    "Cooling": "Active — double flow-through (Workstation Edition)",
     "Host interface": "PCIe 5.0 ×16",
     "Scale-out link": "None — PCIe only",
   },
@@ -38,7 +38,9 @@ export default {
     ["GPCs enabled", "12 of 12"],
     ["TPCs enabled", "94 of 96"],
     ["Memory controllers", "16 × 32-bit"],
-    ["FP32", "125 TFLOPS"],
+    ["Boost clock", "2,617 MHz"],
+    ["FP32", "126.0 TFLOPS at boost"],
+    ["FP4 Tensor", "2,015.2 TFLOPS dense · 4,030.4 sparse"],
   ],
 
   compare: {
@@ -78,7 +80,7 @@ export default {
 
   sources: [
     ["NVIDIA — RTX PRO 6000 Blackwell Workstation Edition", "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/"],
-    ["NVIDIA — RTX Blackwell PRO GPU architecture whitepaper (PDF)", "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf"],
+    ["NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper (PDF)", "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf"],
     ["Tom's Hardware — RTX PRO 6000 Blackwell: 24,064 CUDA cores, 96 GB, 600 W", "https://www.tomshardware.com/pc-components/gpus/nvidia-rtx-pro-6000-blackwell-gpu-spotted-with-24-064-cuda-cores-96gb-gddr7-and-600w-11-percent-more-cores-than-rtx-5090"],
     ["TechPowerUp — GB202 die shot: 24,576 CUDA cores at 128 per SM", "https://www.techpowerup.com/331657/nvidia-gb202-blackwell-die-exposed-shows-the-massive-24-576-cuda-core-configuration"],
   ],

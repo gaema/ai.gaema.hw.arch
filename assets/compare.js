@@ -139,7 +139,7 @@ function throughputBlock(skus, cls, formats, headingPrefix) {
       if (b === "unstated") continue;      // no basis, no bar — see the table
       const rows = figs.filter((f) => f.sparsity === b).map((f) => {
         const sku = byId.get(f.sku);
-        const acc = accFor(f.sku, fk);
+        const acc = f.acc || accFor(f.sku, fk);
         return {
           name: sku.name, vendorKey: sku.vendorKey, value: f.value, unit: f.unit,
           sub: acc ? "→ " + acc : (cls === "vector" ? "vector lanes" : null),
@@ -175,7 +175,7 @@ function throughputBlock(skus, cls, formats, headingPrefix) {
         tr.append(el("th", null, sku.name));
         tr.append(el("td", null, sku.vendor));
         tr.append(el("td", null, f.quoted || FORMATS[fk].label));
-        tr.append(el("td", "acc", acc || (cls === "vector" ? "vector lanes" : "—")));
+        tr.append(el("td", "acc", f.acc || acc || (cls === "vector" ? "vector lanes" : "—")));
         tr.append(el("td", "basis-" + f.sparsity, SPARSITY[f.sparsity].label));
         tr.append(el("td", "num", fmtNum(f.value) + " " + f.unit));
         tr.append(srcCell(f.src, sku));

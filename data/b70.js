@@ -22,7 +22,7 @@ const SHAPE = {
 };
 
 const L2_NOTE =
-  "24 MiB, shared across every render slice and banked with the memory controllers rather than sitting as one block";
+  "24 MiB, shared across every render slice";
 
 export default {
   id: "b70",
@@ -38,8 +38,8 @@ export default {
     "Architecture": "Xe2 “Battlemage”",
     "Die": "BMG-G31",
     "Process node": "TSMC N5",
-    "Transistors": "27.7 B",
-    "Die area": "368 mm²",
+    "Transistors": "—",
+    "Die area": "—",
     "Execution unit": "Xe-core",
     "Units enabled": "32 of 32 — full die",
     "Matrix engines": "256 XMX engines (8 per Xe-core)",
@@ -82,8 +82,8 @@ export default {
     ...SHAPE,
     l2Sub: "24 MiB shared across all render slices",
     l2Detail:
-      "24 MiB of shared last level, banked into slices tied to the memory controllers rather than the single block drawn here.",
-    l2Specs: [["Capacity", "24 MiB"], ["Physically", "banked with the memory controllers"]],
+      "24 MiB of shared last level between the render slices and the 256-bit memory interface.",
+    l2Specs: [["Capacity", "24 MiB"]],
     frontEnd: () => [
       { w: 5, kind: "io", label: "PCIe 5.0 ×16", path: "pcie",
         detail: "The host link: 16 lanes of PCIe 5.0, about 63 GB/s each way — roughly a tenth of the 608 GB/s the card reaches its own GDDR6 at. Model weights cross here once at load; anything that has to keep crossing it during inference is in a fundamentally slower regime." },
@@ -129,7 +129,6 @@ export default {
     ["TechPowerUp — Intel announces Arc Pro B70 and B65", "https://www.techpowerup.com/347703/intel-announces-arc-pro-b70-and-arc-pro-b65-gpus-maxes-out-xe2-battlemage-architecture"],
     ["Tom's Hardware — Arc Pro B70 and B65 bring 32 GB to AI and pro apps", "https://www.tomshardware.com/pc-components/gpus/intel-arc-pro-b70-and-arc-pro-b65-gpus-bring-32gb-of-ram-to-ai-and-pro-apps-bigger-battlemage-finally-arrives-but-its-not-for-gaming"],
     ["Chips and Cheese — Intel's Battlemage architecture", "https://chipsandcheese.com/p/intels-battlemage-architecture"],
-    ["VideoCardz — BMG-G31 said to feature 27.7 B transistors", "https://videocardz.com/newz/intel-big-battlemage-bmg-g31-said-to-feature-27-7b-transistors-48-fewer-than-amd-navi-48"],
     ["igor'sLAB — Arc Pro B70 review: teardown, topology, material tests", "https://www.igorslab.de/en/intel-arc-pro-b70-review-teardown-topology-material-tests-workstation-ai-benchmarks/"],
   ],
 };
