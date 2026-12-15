@@ -160,6 +160,12 @@ function drawRoute(svg, grid, cells, map) {
   g.append(svgEl("path", { class: "route-line", d }));
 
   const dot = svgEl("circle", { class: "route-dot", r: 5, cx: pts[0][0], cy: pts[0][1] });
+  // Reduced motion: the route and its starting dot, still; no loop.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    g.append(dot);
+    svg.append(g);
+    return path.length;
+  }
   const motion = svgEl("animateMotion", {
     dur: Math.max(2, pts.length * 0.18) + "s", repeatCount: "indefinite", path: d,
   });
@@ -282,11 +288,15 @@ function renderOneMap(host, map, onOpenPath) {
   grid.style.setProperty("--rows", String(map.rows));
   grid.style.setProperty("--cell", (map.cell || 46) + "px");
   grid.style.setProperty("--cellh", (map.cellH || map.cell || 46) + "px");
+  // Dense grids (under 58 px a cell) keep the small sub-label; it would clip.
+  if ((map.cell || 46) < 58) grid.dataset.dense = "";
   // A mesh is drawn in the gaps, so the gaps have to be wide enough to see.
   grid.style.setProperty("--gap", (map.mesh ? 8 : 2) + "px");
 
+  // The tip is announced only when a block takes keyboard focus: announcing on
+  // every mouse hover would talk over a screen-reader user's own reading.
   const tip = el("div", "map-tip");
-  tip.setAttribute("role", "status");
+  tip.setAttribute("aria-live", "off");
 
   // --- board groups -------------------------------------------------------
   // A group says "these tiles are ONE PHYSICAL BOARD". Without it every tile on
@@ -325,7 +335,8 @@ function renderOneMap(host, map, onOpenPath) {
     n.append(el("span", "d-label", t.label));
     if (t.sub) n.append(el("span", "d-sub", t.sub));
 
-    const show = () => {
+    const show = (e) => {
+      tip.setAttribute("aria-live", e && e.type === "focus" ? "polite" : "off");
       tip.textContent = "";
       tip.append(el("strong", null, t.label));
       if (t.sub) tip.append(el("span", "t-kind", " · " + t.sub));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPU architecture explorer — arch.hw.gaema.ai</title>
+<title>AI accelerator architecture explorer — arch.hw.gaema.ai</title>
 <meta name="description" content="Interactive block diagrams of fifteen AI accelerators: AMD Radeon AI PRO R9700 and Radeon 610M iGPU, Intel Arc Pro B50 and B70, Arc A370M and Lunar Lake's Arc 140V iGPU, NVIDIA RTX PRO 6000 Blackwell and GeForce RTX 5090 and DGX Spark (GB10), and Tenstorrent Wormhole n150d and n300d and Blackhole p150a and p300c, and Rockchip RK1820 and RK1828 NPU coprocessors.">
 <link rel="canonical" href="https://arch.hw.gaema.ai/">
 <!-- page-meta:start -->
@@ -33,10 +33,10 @@
       streaming multiprocessor, a Tensix tile, an RKNN core — and every vendor draws its own
       block diagram at its own level of detail. These fifteen are drawn to one
       structure, so you can click from the card down to the thing that actually
-      does the multiply and compare like with like. Twelve of them carry memory of
-      their own. The other three share the machine's: two GPU blocks living
-      inside a CPU package and one superchip, each reading the same pool its
-      own CPU uses — and that difference is visible on their maps.
+      does the multiply and compare like with like. Most carry memory of their
+      own. The rest share the machine's — GPU blocks living inside a CPU
+      package, and a superchip — each reading the same pool its own CPU uses,
+      and that difference is visible on their maps.
     </p>
   </div>
 
@@ -167,7 +167,7 @@
 
 <footer class="foot">
   <div class="wrap">
-    <p>Trademarks belong to their respective owners. This site is not affiliated with AMD, Intel, NVIDIA or Tenstorrent.</p>
+    <p>Trademarks belong to their respective owners. This site is not affiliated with AMD, Intel, NVIDIA, Rockchip or Tenstorrent.</p>
     <p>Built from published specifications only — no measurements of our own appear here.</p>
   </div>
 </footer>

@@ -34,14 +34,14 @@ export default {
 
   extra: [
     ["CUDA cores", "21,760"],
-    ["RT Cores", "170 (4th gen)"],
+    ["Ray tracing units", "170 (4th gen)"],
     ["GPCs enabled", "11 of 12"],
     ["TPCs enabled", "85 of 96"],
     ["Memory controllers", "16 × 32-bit"],
     ["Base clock", "2.01 GHz"],
     ["Boost clock", "2.41 GHz"],
     ["FP32", "104.8 TFLOPS at boost"],
-    ["FP4 Tensor", "1,676 TFLOPS dense · 3,352 sparse"],
+    ["FP4", "1,676 TFLOPS dense · 3,352 sparse"],
   ],
 
   compare: {

@@ -81,8 +81,8 @@ export default {
   extra: [
     ["Vector engines", "64 (8 per Xe-core)"],
     ["Sub-group (DPAS)", "SIMD16"],
-    ["Graphics max dynamic frequency", "2.05 GHz on Core Ultra 9 288V. Other Arc 140V bins publish 2.00 GHz (266V, 268V) or 1.95 GHz (256V, 258V)."],
-    ["GPU peak INT8 (vendor)", "67 TOPS (top bin, 2.05 GHz)"],
+    ["Max dynamic frequency", "2.05 GHz on Core Ultra 9 288V. Other Arc 140V bins publish 2.00 GHz (266V, 268V) or 1.95 GHz (256V, 258V)."],
+    ["INT8", "67 TOPS (top bin, 2.05 GHz)"],
     ["Launch price", "—"],
   ],
 

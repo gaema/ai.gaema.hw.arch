@@ -136,7 +136,7 @@ export default {
     ["Shader engines", "4"],
     ["Work group processors", "32"],
     ["Stream processors", "4,096"],
-    ["Ray tracing cores", "64 (3rd gen)"],
+    ["Ray tracing units", "64 (3rd gen)"],
     ["Memory controllers", "4 × (4 × 16-bit)"],
     ["Memory speed", "20 Gbps (640 × 8 / 256 = 20)"],
   ],

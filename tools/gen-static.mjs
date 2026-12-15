@@ -85,7 +85,7 @@ function pages() {
         const html = readFileSync(file, "utf8");
         if (!/<meta name="robots" content="noindex">/.test(html)) {
           const title = (/<title>(.*?)<\/title>/.exec(html) || [, sub])[1]
-            .replace(/ — (arch\.hw\.gaema\.ai|GPU architecture explorer)$/, "");
+            .replace(/ — (arch\.hw\.gaema\.ai|[A-Za-z ]*architecture explorer)$/, "");
           found.push({ path: sub + "/", title });
         }
       }
@@ -114,11 +114,36 @@ function cardsHtml() {
   return `${START}\n${lines.join("\n")}\n    ${END}`;
 }
 
+// The landing page's counts and vendor list follow the registry, so adding a
+// part never leaves "fifteen" or a missing vendor in hand-written prose.
+const NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+  "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five"];
+const numWord = (n) => NUM[n] || String(n);
+const cap = (w) => w[0].toUpperCase() + w.slice(1);
+function listWords(xs) {
+  return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " or " + xs[xs.length - 1];
+}
+function landingCounts(html) {
+  const w = numWord(skus.length);
+  const vendors = [...new Set(skus.map((s) => s.vendor))].sort((x, y) => x.localeCompare(y));
+  const sub = (h, re, to, what) => {
+    if (!re.test(h)) throw new Error(`index.html: ${what} not found`);
+    return h.replace(re, to);
+  };
+  html = sub(html, /<h1>[A-Za-z-]+ AI accelerators, drawn the same way<\/h1>/,
+    `<h1>${cap(w)} AI accelerators, drawn the same way</h1>`, "hero heading");
+  html = sub(html, /These [a-z-]+ are drawn to one/, `These ${w} are drawn to one`, "hero count");
+  html = sub(html, /block diagrams of [a-z-]+ AI accelerators/, `block diagrams of ${w} AI accelerators`, "description count");
+  html = sub(html, /not affiliated with [^.<]+\./, `not affiliated with ${listWords(vendors)}.`, "footer vendor list");
+  return html;
+}
+
 function indexHtml(current) {
   const a = current.indexOf(START);
   const b = current.indexOf(END);
   if (a < 0 || b < a) throw new Error("index.html: sku-index markers not found");
-  const html = current.slice(0, a) + cardsHtml() + current.slice(b + END.length);
+  const html = landingCounts(current.slice(0, a) + cardsHtml() + current.slice(b + END.length));
   const metaRegion = `${META_START}\n${ldScript(homeLd())}\n${META_END}`;
   return splice(html, META_START, META_END, metaRegion,
     (h) => h.replace(/(\n)(<link rel="stylesheet")/, `$1${metaRegion}\n$2`), "index.html");
@@ -241,12 +266,12 @@ function throughputHtml(cls, formats, base) {
       const mine = figs.filter((f) => f.sku === sku.id);
       const acc = accFor(sku.id, fk);
       if (!mine.length) {
-        rows.push(tr([`<th>${esc(sku.name)}</th>`, td(esc(sku.vendor)),
+        rows.push(tr([`<th><a href="${esc(base + pageHref(sku))}">${esc(sku.name)}</a></th>`, td(esc(sku.vendor)),
           td(esc(gapText(cls, levelFor(sku.id, fk))), ' colspan="5"')]));
         continue;
       }
       for (const f of mine) {
-        rows.push(tr([`<th>${esc(sku.name)}</th>`, td(esc(sku.vendor)),
+        rows.push(tr([`<th><a href="${esc(base + pageHref(sku))}">${esc(sku.name)}</a></th>`, td(esc(sku.vendor)),
           td(esc(f.quoted || FORMATS[fk].label)),
           td(esc(f.acc || acc || (cls === "vector" ? "vector lanes" : "—"))),
           td(esc(SPARSITY[f.sparsity].label)),
@@ -264,7 +289,7 @@ function bandwidthHtml(base) {
   const rows = [];
   for (const b of BANDWIDTH) {
     const sku = byId.get(b.sku);
-    rows.push(tr([`<th>${esc(sku.name)}</th>`, td(esc(sku.vendor)),
+    rows.push(tr([`<th><a href="${esc(base + pageHref(sku))}">${esc(sku.name)}</a></th>`, td(esc(sku.vendor)),
       td(esc(sku.compare["Memory"] || "—")), td(esc(b.scope)),
       td(esc(fmtNum(b.value) + " " + BANDWIDTH_UNIT)), td(srcHtml(b.src, sku, base))]));
     rows.push(tr([td(esc(b.basis), ' colspan="6"')]));
@@ -277,7 +302,7 @@ function unstatedHtml(base) {
   const rows = [];
   for (const u of UNSTATED) {
     const sku = byId.get(u.sku);
-    rows.push(tr([`<th>${esc(sku.name)}</th>`, td(esc(u.quoted)),
+    rows.push(tr([`<th><a href="${esc(base + pageHref(sku))}">${esc(sku.name)}</a></th>`, td(esc(u.quoted)),
       td(esc(fmtNum(u.value) + " " + u.unit)), td(srcHtml(u.src, sku, base))]));
     rows.push(tr([td(esc(u.why), ' colspan="4"')]));
   }

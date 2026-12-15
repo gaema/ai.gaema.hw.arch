@@ -173,7 +173,8 @@ function render() {
 // ---------------------------------------------------------------- head matter
 
 function renderHeadline() {
-  document.title = SKU.name + " — GPU architecture explorer";
+  // The <title> is the page's own (vendor, part, and what kind of part it is);
+  // it is not rewritten here.
   const h = document.getElementById("sku-head");
   if (h) {
     h.textContent = "";
@@ -233,12 +234,13 @@ load(id).then((sku) => {
   // explorer into view so the click visibly lands somewhere.
   renderDieMap(sku, (path) => {
     goto(path.split("/").filter(Boolean));
-    document.getElementById("stage").scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("stage").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   });
   render();
   window.addEventListener("hashchange", render);
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (e.target.closest && e.target.closest("select, input, textarea, button[role=radio]")) return;
       const ids = pathFromHash();
       if (ids.length) goto(ids.slice(0, -1));
     }

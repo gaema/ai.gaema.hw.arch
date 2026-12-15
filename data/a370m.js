@@ -84,7 +84,7 @@ export default {
     ["Execution units", "128 (8 Xe-cores × 16 units each)"],
     ["Sub-group (DPAS)", "SIMD8 — matrix ops require sub-group size 8 on this generation"],
     ["Graphics clock", "1,550 MHz"],
-    ["Peak INT8 (vendor)", "56 TOPS"],
+    ["INT8", "56 TOPS"],
     ["Memory speed", "14 Gbps"],
     ["Host link bandwidth", "~16 GB/s per direction (PCIe 4.0 ×8 nominal)"],
     ["Launch price", "—"],

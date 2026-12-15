@@ -242,6 +242,7 @@ table.matrix tbody tr:hover td, table.matrix tbody tr:hover th { background: var
 .tile .t-label { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
 .tile .t-note { font-size: 11.5px; color: var(--ink-dim); line-height: 1.35; }
 .tile .t-count { font-size: 11px; font-weight: 700; color: var(--tile-ink); letter-spacing: 0.03em; }
+.tile.has-children { padding-bottom: 22px; }
 .tile .t-more { position: absolute; right: 8px; bottom: 6px; font-size: 11px; color: var(--tile-ink); opacity: 0.8; }
 
 .tile.is-off { border-style: dashed; opacity: 0.6; }
@@ -498,7 +499,8 @@ h2.section-h.sub + dl.spec-grid { margin-top: 8px; }
 .dtile.dimmed { opacity: 0.18; }
 
 .dtile .d-label { font-size: 10.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
-.dtile .d-sub { font-size: 8.5px; color: var(--ink-dim); line-height: 1.15; white-space: nowrap; }
+.diegrid[data-dense] .dtile .d-sub { font-size: 8.5px; }
+.dtile .d-sub { font-size: 10px; color: var(--ink-dim); line-height: 1.15; white-space: nowrap; }
 
 .map-tip {
   margin-top: 12px;
@@ -700,9 +702,20 @@ ol.bars li { display: contents; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* Narrow: each row is its own small grid -- name and value on one line, the
+   bar under them -- so a value can never drift beside the next part's name. */
 @media (max-width: 560px) {
-  ol.bars { grid-template-columns: minmax(0, 1fr) max-content; }
-  .bar-track { grid-column: 1 / -1; }
+  ol.bars { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  ol.bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: "label value" "track track";
+    gap: 4px 12px;
+    align-items: end;
+  }
+  .bar-label { grid-area: label; }
+  .bar-value { grid-area: value; }
+  .bar-track { grid-area: track; }
 }
 
 /* A basis line belongs under its own row, not in a cell: it is a sentence, and
@@ -721,7 +734,7 @@ table.matrix td.scope { color: var(--ink-dim); }
 table.matrix td.basis-dense { color: var(--ink-mid); }
 table.matrix td.basis-sparse { color: var(--k-fixed-ink); font-weight: 600; }
 table.matrix td.basis-unstated { color: var(--ink-dim); font-style: italic; }
-table.matrix tr.is-empty th, table.matrix tr.is-empty td { color: var(--n6); }
+table.matrix tr.is-empty th, table.matrix tr.is-empty td { color: var(--n7); }
 table.matrix td.src { white-space: normal; max-width: 34ch; font-size: 12px; }
 table.matrix td.src small.src-cls { color: var(--ink-dim); }
 

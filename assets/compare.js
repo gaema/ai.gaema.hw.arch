@@ -46,6 +46,15 @@ function fail(err) {
   box.append(p);
 }
 
+// The row's part name, linked to the part's own page.
+function nameCell(sku) {
+  const th = el("th");
+  const a = el("a", null, sku.name);
+  a.href = base + pageHref(sku);
+  th.append(a);
+  return th;
+}
+
 // A source cell. `site` points at the part's own page here, which lists where
 // the figure came from; `vendor` points at the vendor; `derived` shows its
 // arithmetic and points at the page the inputs are on.
@@ -75,6 +84,7 @@ function srcCell(src, sku) {
 function chart(caption, rows) {
   const fig = el("figure", "chart");
   fig.append(el("figcaption", null, caption));
+  rows = [...rows].sort((x, y) => y.value - x.value);   // every chart reads largest first
   const max = Math.max(...rows.map((r) => r.value));
   const ol = el("ol", "bars");
   ol.setAttribute("aria-hidden", "true");
@@ -162,7 +172,7 @@ function throughputBlock(skus, cls, formats, headingPrefix) {
       const acc = accFor(sku.id, fk);
       if (mine.length === 0) {
         const tr = el("tr", "is-empty");
-        tr.append(el("th", null, sku.name));
+        tr.append(nameCell(sku));
         tr.append(el("td", null, sku.vendor));
         const td = el("td", "gap", gapText(cls, lvl));
         td.colSpan = 5;
@@ -172,7 +182,7 @@ function throughputBlock(skus, cls, formats, headingPrefix) {
       }
       for (const f of mine) {
         const tr = el("tr");
-        tr.append(el("th", null, sku.name));
+        tr.append(nameCell(sku));
         tr.append(el("td", null, sku.vendor));
         tr.append(el("td", null, f.quoted || FORMATS[fk].label));
         tr.append(el("td", "acc", f.acc || acc || (cls === "vector" ? "vector lanes" : "—")));
@@ -217,7 +227,7 @@ function bandwidthView(skus) {
   for (const b of BANDWIDTH) {
     const sku = byId.get(b.sku);
     const tr = el("tr");
-    tr.append(el("th", null, sku.name));
+    tr.append(nameCell(sku));
     tr.append(el("td", null, sku.vendor));
     tr.append(el("td", null, sku.compare["Memory"] || "—"));
     tr.append(el("td", "scope", b.scope));
@@ -243,7 +253,7 @@ function unstatedBlock(skus) {
   for (const u of UNSTATED) {
     const sku = byId.get(u.sku);
     const tr = el("tr");
-    tr.append(el("th", null, sku.name));
+    tr.append(nameCell(sku));
     tr.append(el("td", null, u.quoted));
     tr.append(el("td", "num", fmtNum(u.value) + " " + u.unit));
     tr.append(srcCell(u.src, sku));
