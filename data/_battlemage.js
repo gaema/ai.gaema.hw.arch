@@ -69,7 +69,7 @@ export function renderSlice(opts) {
       { ...xc, id: "xc2", label: "Xe-core 2", count: null },
       { ...xc, id: "xc3", label: "Xe-core 3", count: null },
       { id: "rtu", label: "Ray Tracing Unit ×4", kind: "fixed", span: 2,
-        note: "hardware BVH traversal and intersection, one per Xe-core. Xe2 runs THREE traversal pipelines per unit against Alchemist's two — 6 box tests each, 18 box intersections per clock — plus two triangle tests per clock at the bottom of the tree",
+        note: "hardware BVH traversal and intersection, one per Xe-core. Three traversal pipelines per unit — 6 box tests each, 18 box intersections per clock — plus two triangle tests per clock at the bottom of the tree",
         specs: [["Per render slice", "4"], ["Traversal pipelines", "3 per unit"], ["Box tests", "18 per clock"], ["Triangle tests", "2 per clock"]] },
       { id: "geo", label: "Geometry + rasterizer", kind: "fixed", span: 2,
         note: "the render slice's fixed-function graphics front end — geometry setup and rasterization. One per slice, which is what makes it a RENDER slice rather than just a group of Xe-cores" },
@@ -127,7 +127,7 @@ export function dieMap(opts) {
       kind: "stops",
       stops: [[Math.floor(cols / 2) - 2, 5], [Math.floor(cols / 2) - 2, 3],
               [Math.floor(cols / 2) - 2, 2], [Math.floor(cols / 2) - 2, 1]],
-      note: `An Xe-core that misses in its own 256 KB of L1/SLM crosses the fabric to L2, and a miss there goes to a memory controller. Three stops, not a route — the hierarchy decides where a read lands, and the only lever a kernel has is whether the data was already in L2.`,
+      note: `An Xe-core that misses in its own 256 KB of L1/SLM crosses the fabric to L2, and a miss there goes to a memory controller. Four stops, not a route — the hierarchy decides where a read lands, and the only lever a kernel has is whether the data was already in L2.`,
     },
     interconnect: "Drawn as the two Xe fabric bands the compute field sits between — a labelled band rather than a shape, since the claim is only that every Xe-core reaches L2 and memory through it.",
     tiles: [

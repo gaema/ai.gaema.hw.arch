@@ -29,7 +29,7 @@ function xeCore(i) {
       },
       {
         id: "xmx", label: "XMX Engine ×8", kind: "matrix", span: 2,
-        note: "Xe Matrix eXtensions: the systolic array that takes a whole small matrix multiply-accumulate as one DPAS instruction. The integrated part runs the same matrix surface as the discrete Xe2 cards — fp16, bf16 and tf32, int8 down to int2, at sub-group size 16 — the only Xe2 thing about it is how many cores carry it",
+        note: "Xe Matrix eXtensions: the systolic array that takes a whole small matrix multiply-accumulate as one DPAS instruction. The integrated part runs the same matrix surface as the discrete Xe2 cards — fp16, bf16 and tf32, int8 and int4, at sub-group size 16 — the only difference is how many cores carry it",
         specs: [
           ["Per Xe-core", "8"],
           ["On the block", "64"],
@@ -101,15 +101,15 @@ export default {
 
   dieMap: {
     title: "Die map — Lunar Lake GPU block (Xe2-LPG)",
-    cols: 8, rows: 6, cell: 58, cellH: 42,
+    cols: 8, rows: 7, cell: 58, cellH: 42,
     lede: "All 8 Xe2 cores of the 140V configuration, in a four-by-two field. Each core carries 8 vector engines and 8 XMX engines, so the field below is where all 64 XMX engines live — behind 8 MiB of L2 and the on-package LPDDR5X the whole tile shares.",
     hint: "Hover a block for detail. Every Xe-core opens at its own place in the hierarchy below.",
     dataflow: {
       label: "Traced read",
-      title: "One read: Xe-core → fabric → L2 → on-package LPDDR5X",
+      title: "One read: Xe-core → fabric → L2 → memory-side cache → on-package LPDDR5X",
       kind: "stops",
-      stops: [[3, 4], [3, 3], [3, 2], [3, 1]],
-      note: "An Xe-core that misses in its own 192 KB of L1/SLM crosses the fabric to the 8 MiB L2, and a miss there goes to the LPDDR5X on the package — the same memory the CPU cores on the tile are reading. The last stop is not a frame buffer: capacity and bandwidth are shared with the processor, so a kernel competes with the operating system for both.",
+      stops: [[3, 5], [3, 4], [3, 3], [3, 2], [3, 1]],
+      note: "An Xe-core that misses in its own 192 KB of L1/SLM crosses the fabric to the 8 MiB L2; a miss there goes to the package's memory-side cache, and a miss in that to the LPDDR5X on the package — the same memory the CPU cores on the tile are reading. The last stop is not a frame buffer: capacity and bandwidth are shared with the processor, so a kernel competes with the operating system for both.",
     },
     interconnect: "Drawn as labelled bands rather than a topology: the claim is only that every Xe-core reaches L2 and the package memory through the fabric, and that the memory itself is reached through the same path the CPU uses.",
     tiles: [
@@ -126,14 +126,17 @@ export default {
         [["This block", "1 of 2 drawn — not a controller count"],
          ["Whole memory subsystem", "on-package LPDDR5X, up to 8533 MT/s"],
          ["Owned by", "the package — GPU, CPU and NPU share it; capacity is the processor SKU's"]], "lpddr"),
-      ...band(2, [{ w: 8, kind: "cache", label: "L2 cache — 8 MiB", sub: "shared across the GPU block · banked", path: "l2",
-        detail: "8 MiB of shared last level — the GPU's own, and the last stop before the on-package memory the rest of the tile also reads. What fits here decides how often a kernel is memory-bound.",
+      ...band(2, [{ w: 8, kind: "cache", label: "Memory-side cache", sub: "package level · in front of the LPDDR5X", path: "msc",
+        detail: "The package's memory-side cache, between the engines on the tile and the on-package LPDDR5X.",
+        specs: [["Capacity", "—"]] }]),
+      ...band(3, [{ w: 8, kind: "cache", label: "L2 cache — 8 MiB", sub: "shared across the GPU block · banked", path: "l2",
+        detail: "8 MiB of shared last level — the GPU's own. What fits here decides how often a kernel is memory-bound.",
         specs: [["Capacity", "8 MiB"], ["Physically", "banked, not one slab"]] }]),
-      ...band(3, [{ w: 8, kind: "link", label: "Xe fabric", sub: "Xe-cores ⇄ L2 ⇄ package memory",
+      ...band(4, [{ w: 8, kind: "link", label: "Xe fabric", sub: "Xe-cores ⇄ L2 ⇄ package memory",
         detail: "The on-block interconnect. Every Xe-core reaches L2 and the package-memory path across it. Drawn as a band rather than a specific topology.",
         specs: [["Reaches", "all 8 Xe-cores"]] }]),
       ...field({
-        y0: 4, perRow: 4, rows: 2, w: 2,
+        y0: 5, perRow: 4, rows: 2, w: 2,
         make: (i) => ({
           kind: "compute", label: "Xe-core", sub: `#${i}`,
           path: "xc" + i,
@@ -156,12 +159,17 @@ export default {
       {
         id: "l2", label: "L2 cache — 8 MiB", kind: "cache", span: 2,
         specs: [["Capacity", "8 MiB"]],
-        note: "the shared last level of the GPU block, banked rather than sitting as one slab. Anything that misses here goes to the on-package LPDDR5X, which the CPU is using too, so an L2 miss on a unified part costs more than the same miss on a discrete card",
+        note: "the shared last level of the GPU block, banked rather than sitting as one slab. A miss here goes to the package's memory-side cache and then to the LPDDR5X the CPU is using too",
+      },
+      {
+        id: "msc", label: "Memory-side cache", kind: "cache", span: 2,
+        specs: [["Capacity", "—"]],
+        note: "the package-level cache in front of the on-package LPDDR5X",
       },
       {
         id: "lpddr", label: "LPDDR5X on the package", kind: "memory", span: 2,
         specs: [["Rate", "Up to LPDDR5X 8533 MT/s"], ["Bus width", "—"], ["Owned by", "GPU + CPU + NPU, coherently"]],
-        note: "memory soldered into the same package, addressed by the CPU cores beside this GPU as naturally as by the GPU itself — no device allocation, no transfer, no second copy of the weights, and no private pool to budget either: capacity is the laptop's, shared with the operating system. Intel prints the rate as up to LPDDR5X 8533 MT/s and does not print a GB/s",
+        note: "memory soldered into the same package, addressed by the CPU cores beside this GPU as naturally as by the GPU itself — no device allocation, no transfer, no second copy of the weights, and no private pool to budget either: capacity is the laptop's, shared with the operating system.",
       },
       {
         id: "pkg", label: "CPU cores + NPU (same tile)", kind: "sched",

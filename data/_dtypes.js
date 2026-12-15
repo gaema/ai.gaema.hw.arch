@@ -68,9 +68,11 @@ export const ARCH = {
       + "with one scale factor per block — an 8-bit exponent for the MX formats, "
       + "an E4M3 scale for NVFP4. The plain 4-, 6- and 8-bit floats and FP16 add "
       + "into FP16 or FP32; the block-scaled forms, BF16 and TF32 into FP32. The "
-      + "sub-byte INTEGER operand its two predecessors had has no tensor-core "
-      + "entry for this generation — the 4-bit path it added is float — so INT4 "
-      + "and INT1 read as convert.",
+      + "4-bit path this generation added is float: INT4 and INT1 remain legal "
+      + "matrix operands in the PTX ISA but are not listed as Tensor Core input "
+      + "types for compute capability 12.x, so their rate is unknown. FP64 runs "
+      + "on the CUDA cores; the whitepapers note a very small number of FP64 "
+      + "Tensor Cores kept for program correctness.",
     source: [
       ["NVIDIA — CUDA C++ Programming Guide, tensor-core input types by compute capability",
        "https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html"],
@@ -80,7 +82,7 @@ export const ARCH = {
        "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf"],
     ],
     dtypes: {
-      int1: c, int2: c, int4: c,
+      int1: u, int2: c, int4: u,
       fp4e2m1: m("FP16 / FP32"), nvfp4: m("FP32"), mxfp4: m("FP32"), bfp2: n, bfp4: n,
       fp6e3m2: m("FP16 / FP32"), fp6e2m3: m("FP16 / FP32"), mxfp6: m("FP32"),
       int8: m("INT32"), uint8: m("INT32"),
@@ -157,9 +159,8 @@ export const ARCH = {
       + "rather than 16: half the output columns per instruction, so the same "
       + "GEMM needs twice the dispatches. The published extension list at SIMD8 "
       + "covers 8-bit and 4-bit integers in signed, unsigned and mixed pairings "
-      + "plus fp16 and bf16 into FP32, and Intel's architecture introduction "
-      + "adds 2-bit integers and 16-bit accumulation. What Xe2 later added — "
-      + "tf32, and FP16 / BF16 accumulating into their own width at SIMD16 — "
+      + "plus fp16 and bf16 into FP32; Intel's architecture introduction adds "
+      + "2-bit integers and a 16-bit accumulator for the 16-bit floats. TF32 "
       + "is not here, and neither is any 8-bit float. FP64 has no native "
       + "path on this generation.",
     source: [
@@ -176,7 +177,7 @@ export const ARCH = {
       fp6e3m2: n, fp6e2m3: n, mxfp6: n,
       int8: m("INT32"), uint8: m("INT32"),
       fp8e4m3: n, fp8e5m2: n, mxfp8: n, bfp8: n,
-      fp16: m("FP16 / FP32"), bf16: m("FP32"), tf32: n,
+      fp16: m("FP16 / FP32"), bf16: m("BF16 / FP32"), tf32: n,
       fp32: v, fp64: n,
     },
   },
@@ -185,10 +186,9 @@ export const ARCH = {
     label: "Xe2 (Battlemage)",
     engine: "XMX systolic array",
     note:
-      "The integer specialist: 4- and 8-bit matrix operands in an unusually "
-      + "wide set of unsigned and mixed-sign pairings — signed against "
-      + "unsigned, 8-bit against 4-bit — as separate instructions rather than "
-      + "as a single signed form. At sub-group 16, FP16 and BF16 can also "
+      "The integer specialist: 4- and 8-bit matrix operands in signed, "
+      + "unsigned and mixed-sign pairings — signed against unsigned at the same "
+      + "width — as separate instructions rather than as a single signed form. At sub-group 16, FP16 and BF16 can also "
       + "accumulate into their own width. Against that, it has no 8-bit float "
       + "matrix path at all, a limit it shares with its predecessor: low "
       + "precision on these parts means integer.",
@@ -201,11 +201,11 @@ export const ARCH = {
        "https://www.intel.com/content/www/us/en/docs/oneapi/optimization-guide-gpu/2025-2/intel-xe-gpu-architecture.html"],
     ],
     dtypes: {
-      int1: c, int2: c, int4: m("INT32"),
-      fp4e2m1: c, nvfp4: n, mxfp4: n, bfp2: n, bfp4: n,
-      fp6e3m2: c, fp6e2m3: c, mxfp6: n,
+      int1: c, int2: u, int4: m("INT32"),
+      fp4e2m1: u, nvfp4: n, mxfp4: n, bfp2: n, bfp4: n,
+      fp6e3m2: u, fp6e2m3: u, mxfp6: n,
       int8: m("INT32"), uint8: m("INT32"),
-      fp8e4m3: c, fp8e5m2: c, mxfp8: n, bfp8: n,
+      fp8e4m3: u, fp8e5m2: u, mxfp8: n, bfp8: n,
       fp16: m("FP16 / FP32"), bf16: m("BF16 / FP32"), tf32: m("FP32"),
       fp32: v, fp64: v,
     },

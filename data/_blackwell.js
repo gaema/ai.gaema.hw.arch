@@ -24,15 +24,14 @@ export const processingBlock = {
     },
     { id: "warp", label: "Warp scheduler", kind: "sched",
       note: "picks one ready warp per cycle from the slots it tracks and issues a single instruction. Latency is hidden by having other warps ready, not by reordering — there is no out-of-order execution here, so occupancy IS the latency-hiding mechanism",
-      specs: [["Wave slots tracked", "12 per partition"], ["Issue rate", "1 instruction/cycle"]] },
+      specs: [["Resident warps", "12 per partition (48 per SM)"], ["Issue rate", "1 instruction/cycle"]] },
     { id: "rf", label: "Register file", kind: "cache",
       note: "64 KB per processing block, 256 KB per SM — unchanged since Ampere. It is the budget that decides occupancy: the more registers a kernel needs per thread, the fewer warps fit, and the less latency the scheduler can hide",
-      specs: [["Per processing block", "64 KB"], ["Per SM", "256 KB"], ["Shared across", "12 wave slots"]] },
+      specs: [["Per processing block", "64 KB"], ["Per SM", "256 KB"], ["Shared across", "up to 12 resident warps"]] },
     { id: "l0i", label: "L0 instruction cache", kind: "cache",
-      note: "the private instruction feed for this partition, backed by a 128 KB L1 instruction cache at SM level (roughly 8K instructions). Unrolled or heavily inlined kernels can miss here, which costs issue slots even when the data path is idle" },
+      note: "the private instruction feed for this partition, backed by an instruction cache at SM level. Unrolled or heavily inlined kernels can miss here, which costs issue slots even when the data path is idle" },
     { id: "lsu", label: "LD/ST + SFU", kind: "io",
-      note: "load/store units address the L1 and shared memory below, and the special function units handle transcendentals — reciprocal, square root, sine, exponential — at an eighth of the FP32 lane count, so transcendental-heavy code runs at a fraction of peak",
-      specs: [["SFUs", "4 per partition"], ["vs FP32 lanes", "32 — an 8:1 ratio"]] },
+      note: "load/store units address the L1 and shared memory below, and the special function units handle transcendentals — reciprocal, square root, sine, exponential — on fewer units than there are FP32 lanes, so transcendental-heavy code runs at a fraction of peak" },
   ],
 };
 
@@ -57,7 +56,7 @@ export function sm(total) {
         note: "one 128 KB block per SM, partitioned between the hardware-managed L1 and programmer-managed shared memory. A CUDA block's shared memory is carved from here, so asking for more of it directly reduces how many blocks fit on the SM",
         specs: [["Per SM", "128 KB"], ["Split", "L1 / shared, configurable"]] },
       { id: "rt", label: "RT Core", kind: "fixed",
-        note: "fourth-generation fixed-function ray tracing, one per SM. It walks the bounding-volume hierarchy and tests rays against boxes and triangles in hardware — a pointer-chasing, divergent search that maps badly onto SIMT lanes, which is why it was given dedicated silicon instead of being left to the CUDA cores. Wholly idle during inference: on an AI workload this is area and power the card spends on nothing" },
+        note: "fourth-generation fixed-function ray tracing, one per SM. It walks the bounding-volume hierarchy and tests rays against boxes and triangles in hardware — a pointer-chasing, divergent search that maps badly onto SIMT lanes, which is why it was given dedicated silicon instead of being left to the CUDA cores. Idle during inference" },
       { id: "tex", label: "Texture units ×4", kind: "fixed",
         note: "filtered, interpolated sampling with addressing modes in hardware. Idle in most compute work, but the path is still there and CUDA can reach it through texture objects" },
     ],
@@ -105,7 +104,7 @@ export function die(opts) {
     {
       id: "l2", label: `L2 cache — ${opts.l2}`, kind: "cache", span: 2,
       specs: [["Capacity", opts.l2], ["On the full die", "128 MB"]],
-      note: "the last level before DRAM, shared by every GPC and cut into slices — one per memory partition — reached through the GPC⇄L2 crossbar. Any GPC can hit any slice, so the cache behaves as one pool even though it is physically distributed along both memory edges. Blackwell's L2 is large enough that keeping a working set resident here, rather than re-streaming it from GDDR7, is the single biggest lever on a bandwidth-bound kernel",
+      note: "the last level before DRAM, shared by every GPC and cut into slices — one per memory partition — reached through the GPC⇄L2 crossbar. Any GPC can hit any slice, so the cache behaves as one pool even though it is physically distributed. Blackwell's L2 is large enough that keeping a working set resident here, rather than re-streaming it from GDDR7, is the single biggest lever on a bandwidth-bound kernel",
     },
     {
       id: "mem", label: opts.memLabel, kind: "memory", span: 2,
@@ -137,7 +136,7 @@ export function dieMap(opts) {
     cols: 12, rows: 14, cell: 62, cellH: 40,
     lede: `Each column below is one graphics processing cluster, each cell one texture processing cluster — an SM pair. Twelve GPCs of eight TPCs is the full GB202: 96 TPCs, 192 SMs, 24,576 CUDA cores. This card gets ${opts.activeSMs} of those SMs, so ${(192 - opts.activeSMs) / 2} TPCs are drawn dark.`,
     hint: "Hover a block for detail. Every TPC opens at its own place in the hierarchy below.",
-    interconnect: "Drawn as the two crossbar bands the TPC field sits between. The L2 is sliced per memory partition, so a GPC's traffic can land in any slice — the crossbar is what makes 96 or 128 MB spread along both memory edges behave as one shared cache. No NVLink on either of these cards: off-card, the only path is PCIe 5.0 ×16.",
+    interconnect: "Drawn as the two crossbar bands the TPC field sits between. The L2 is sliced per memory partition, so a GPC's traffic can land in any slice — the crossbar is what makes 96 or 128 MB of slices behave as one shared cache. No NVLink on either of these cards: off-card, the only path is PCIe 5.0 ×16.",
     // A read on a GPU has no per-tile hops to trace: it is a walk down the
     // hierarchy. The stops are the real ones -- SM, crossbar, L2 slice, memory
     // controller -- and the whole point is how few there are next to Blackhole.
@@ -146,7 +145,7 @@ export function dieMap(opts) {
       title: "One read: TPC → crossbar → L2 → GDDR7",
       kind: "stops",
       stops: [[5, 8], [5, 3], [5, 2], [5, 1]],
-      note: "Nothing here hops tile to tile. An SM that misses in its own L1 goes out across the GPC⇄L2 crossbar to whichever L2 slice owns that address, and only on a miss there does it reach a memory controller. That is the whole path: four stops, not a route. It is the opposite of the Blackhole page, where distance is measured in NOC hops and the program chooses them — here the hierarchy decides, and the only lever a programmer has is whether the data was already in L2.",
+      note: "Nothing here hops tile to tile. An SM that misses in its own L1 goes out across the GPC⇄L2 crossbar to whichever L2 slice owns that address, and only on a miss there does it reach a memory controller. That is the whole path: four stops, not a route. It is the opposite of the Blackhole page, where distance is measured in NOC hops and the program chooses them — here the hierarchy decides, and the programmer's lever is whether the data was already in L1, shared memory or L2.",
     },
     tiles: [
       ...band(0, [
@@ -162,7 +161,7 @@ export function dieMap(opts) {
         [["This block", "2 of 16 · 32-bit each"], ["Its share of bandwidth", "224 GB/s"],
          ["Whole memory subsystem", `sixteen 32-bit controllers, 512-bit, ${opts.bw}`], ["DRAM on the board", `${opts.mem} GDDR7`]], "mem"),
       ...band(2, [{ w: 12, kind: "cache", label: `L2 cache — ${opts.l2}`, sub: "shared across every GPC · sliced per memory partition", path: "l2",
-        detail: `${opts.l2} of L2, ${opts.l2Note} Blackwell's L2 is partitioned into slices attached to the memory controllers, so it is physically split along both memory edges rather than being the single central band drawn here.`,
+        detail: `${opts.l2} of L2, ${opts.l2Note} The L2 is partitioned into slices; drawn as one band.`,
         specs: [["Capacity", opts.l2], ["On the full die", "128 MB"], ["Physically", "sliced per memory partition"]] }]),
       ...band(3, [{ w: 12, kind: "link", label: "GPC ⇄ L2 crossbar", sub: "every GPC reaches every L2 slice",
         detail: "The crossbar between the GPCs and the L2 slices. Because the L2 is sliced per memory partition, a GPC's traffic can land in any slice, so this crossbar — not a bus — is what makes the L2 look like one shared cache to all twelve GPCs.",
@@ -202,7 +201,7 @@ export function dieMap(opts) {
         },
       }),
       ...band(12, [{ w: 12, kind: "link", label: "GPC ⇄ L2 crossbar", sub: "the same crossbar, reaching the other memory edge",
-        detail: "The TPC field is drawn between two runs of the same crossbar because the L2 slices sit on both memory edges — the two bands are one interconnect, not two.",
+        detail: "The same crossbar, drawn again so the TPC field reaches the memory controllers on this edge — the two bands are one interconnect, not two.",
         specs: [["Connects", "12 GPCs"], ["To", "the L2 slices, one per memory partition"]] }]),
       ...memBand(13, 4, 12, "GDDR7", (i) => `2 × 32-bit ctrl`,
         `Two of the sixteen 32-bit memory controllers that make the 512-bit GDDR7 interface — 16 × 32, not 8 × 64.`,

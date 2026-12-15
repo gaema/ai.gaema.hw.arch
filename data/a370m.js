@@ -32,7 +32,7 @@ function xeCore(i) {
         note: "the Xe-HPG matrix engine — the block that executes DPAS, the sub-group matrix multiply-accumulate instruction. This is where the card's INT8 and FP16 matrix work runs: fp16 over K=16, int8 over K=32, int4 over K=64, each as an 8×8 output tile per sub-group. Sixteen per Xe-core, 128 on the die",
         specs: [
           ["Per Xe-core", "16"],
-          ["On the die", "64"],
+          ["On the die", "128"],
           ["fp16 tile", "8×8×16"],
           ["int8 tile", "8×8×32"],
           ["int4 tile", "8×8×64"],
@@ -41,7 +41,7 @@ function xeCore(i) {
       {
         id: "slm", label: "Shared L1 cache / SLM", kind: "cache", span: 2,
         specs: [["Capacity", "192 KB per Xe-core"]],
-        note: "one pool serving both the L1 and the shared-local-memory role for the Xe-core's units — the Xe-HPG amount, 192 KB against the 256 KB the Xe2 generation moved to",
+        note: "one pool serving both the L1 and the shared-local-memory role for the Xe-core's units — the Xe-HPG amount, 192 KB against the 256 KB of discrete Xe2 (Battlemage)",
       },
       { id: "ls", label: "Load / store", kind: "io",
         note: "the Xe-core's path to memory: it resolves addresses for the vector engines and moves data between them and the 192 KB L1/SLM block, coalescing lanes into as few transactions as it can" },
@@ -93,7 +93,7 @@ export default {
   compare: {
     "Execution unit": "Xe-core",
     "Units on die": "8 Xe-cores / 128 execution units",
-    "SIMD width": "SIMD8 sub-groups; 8 threads per EU",
+    "SIMD width": "SIMD8-native; sub-groups of 8, 16 or 32 (DPAS needs 8)",
     "Matrix engine": "Xe-HPG XMX engine (DPAS), 16 per Xe-core",
     "Matrix engines total": "128",
     "Last-level cache": "4 MB L2",
@@ -113,7 +113,7 @@ export default {
       title: "One read: Xe-core → fabric → L2 → GDDR6",
       kind: "stops",
       stops: [[3, 4], [3, 3], [3, 2], [3, 1]],
-      note: "A core that misses in its own 192 KB of L1/SLM crosses the fabric to L2, and a miss there goes to a memory controller. Three stops, not a route — the hierarchy decides where a read lands, and the only lever a kernel has is whether the data was already in cache.",
+      note: "A core that misses in its own 192 KB of L1/SLM crosses the fabric to L2, and a miss there goes to a memory controller. Four stops, not a route — the hierarchy decides where a read lands, and the only lever a kernel has is whether the data was already in cache.",
     },
     interconnect: "Drawn as a labelled fabric band between the compute field and the cache, because the claim is only that every Xe-core reaches L2 and memory through it. Xe-HPG has no per-tile router to draw.",
     tiles: [
@@ -149,7 +149,7 @@ export default {
       ...band(6, [{ w: 8, kind: "fixed", label: "Geometry + rasterization front ends", sub: "the graphics path of each Xe-core group",
         detail: "The fixed-function graphics front end. It carries this part from an AI accelerator back to being a laptop GPU — screens, video, games. Idle during inference." }]),
     ],
-    note: "Nothing here is drawn as disabled: 8 Xe-cores in 2 render slices is the whole ACM-G11 die. " + MAP_NOTE,
+    note: "No Xe-core is drawn as disabled: 8 Xe-cores in 2 render slices is the whole ACM-G11 die. The memory interface is cut: 64 bits of the die's 96. " + MAP_NOTE,
     source: "Intel's Arc A370M product specifications and its Xe-HPG DPAS extension documentation",
   },
 

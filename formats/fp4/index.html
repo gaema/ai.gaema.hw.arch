@@ -35,7 +35,7 @@
     <p class="load-error"><strong>The charts need JavaScript.</strong> The bars are drawn in the browser from the same data module as the tables below, so with scripting off only the tables are shown. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
   </noscript>
   <div class="static-page" id="static-page">
-    <p>Only one architecture here has a 4-bit FLOAT matrix path, and its published rates are the largest numbers on this site. They are also the most easily misread: NVIDIA's headline 4-bit figures are 2:4-SPARSE, twice the dense rate it prints beside them for the two RTX cards, and the GB10's petaFLOP is sparse with no dense rate printed at all. The two charts below keep them apart. NVIDIA quotes a single 4-bit-float rate and does not break it out by encoding, so both the FP4 E2M1 and the NVFP4 rows of the format table point here.</p>
+    <p>Only one architecture here has a 4-bit FLOAT matrix path, and its published rates are the largest numbers on this site. They are also the most easily misread: the headline 4-bit figures are 2:4-SPARSE — twice the dense rate on the two RTX cards — and GB10's petaFLOP is sparse. The two charts below keep them apart. One 4-bit rate covers both encodings, so the FP4 E2M1 and NVFP4 rows of the format table both point here.</p>
     <section class="block">
     <h2>Vector throughput — 4-bit float</h2>
     <p class="lede">No part on this site publishes a 4-bit float rate for this class.</p>
@@ -44,10 +44,10 @@
       <tbody>
         <tr><th>Radeon AI PRO R9700</th><td>AMD</td><td colspan="5">∅  no hardware path</td></tr>
         <tr><th>Radeon 610M (gfx1036)</th><td>AMD</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th>Arc Pro B50</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th>Arc Pro B70</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
+        <tr><th>Arc Pro B50</th><td>Intel</td><td colspan="5">—  support not published</td></tr>
+        <tr><th>Arc Pro B70</th><td>Intel</td><td colspan="5">—  support not published</td></tr>
         <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
+        <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  support not published</td></tr>
         <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
@@ -61,27 +61,27 @@
     </table></div>
     </section>
     <section class="block">
-    <h2>Systolic throughput — 4-bit float</h2>
-    <p class="lede">Peak 4-bit float rate on the matrix engine. A unit of work here is one multiply-add per cell of the matrix array per clock, on a matrix multiply only.</p>
+    <h2>Matrix-engine throughput — 4-bit float</h2>
+    <p class="lede">Peak 4-bit float rate on the matrix engine. A unit of work here is multiply-adds (2 FLOPs each) in the matrix engine, on a matrix multiply only.</p>
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
         <tr><th>Radeon AI PRO R9700</th><td>AMD</td><td colspan="5">∅  no hardware path</td></tr>
         <tr><th>Radeon 610M (gfx1036)</th><td>AMD</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th>Arc Pro B50</th><td>Intel</td><td colspan="5">∅  not a matrix operand — convert</td></tr>
-        <tr><th>Arc Pro B70</th><td>Intel</td><td colspan="5">∅  not a matrix operand — convert</td></tr>
+        <tr><th>Arc Pro B50</th><td>Intel</td><td colspan="5">—  support not published</td></tr>
+        <tr><th>Arc Pro B70</th><td>Intel</td><td colspan="5">—  support not published</td></tr>
         <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">∅  not a matrix operand — convert</td></tr>
+        <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  support not published</td></tr>
         <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>dense</td><td>2,015 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">Dense. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><td colspan="7">Dense. 752 Tensor Cores × 1,024 FLOP per clock × 2.617 GHz = 2,015.2.</td></tr>
         <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>2:4 sparse</td><td>4,030 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 Tensor Cores × 1,024 FLOP per clock × 2.617 GHz = 2,015.2.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>dense</td><td>1,676 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
+        <tr><td colspan="7">Dense. 680 Tensor Cores × 1,024 FLOP per clock × 2.407 GHz = 1,676.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>2:4 sparse</td><td>3,352 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
-        <tr><th>DGX Spark</th><td>NVIDIA</td><td>AI TOPS performance — 1 PFLOP NVFP4 Sparse</td><td>FP16 / FP32</td><td>2:4 sparse</td><td>1,000 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf" rel="noopener">NVIDIA — GB10 Superchip whitepaper (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse, NVFP4, as NVIDIA states it. No dense FP4 rate is printed for GB10.</td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores × 1,024 FLOP per clock × 2.407 GHz = 1,676.</td></tr>
+        <tr><th>DGX Spark</th><td>NVIDIA</td><td>AI TOPS performance — 1 PFLOP NVFP4 Sparse</td><td>FP32</td><td>2:4 sparse</td><td>1,000 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf" rel="noopener">NVIDIA — GB10 Superchip whitepaper (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">2:4 sparse, NVFP4. Dense: —.</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
         <tr><th>Blackhole p150a</th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>

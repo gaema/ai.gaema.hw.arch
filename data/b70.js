@@ -22,7 +22,7 @@ const SHAPE = {
 };
 
 const L2_NOTE =
-  "24 MiB, shared across every render slice";
+  "Shared across every render slice";
 
 export default {
   id: "b70",
@@ -43,12 +43,12 @@ export default {
     "Execution unit": "Xe-core",
     "Units enabled": "32 of 32 — full die",
     "Matrix engines": "256 XMX engines (8 per Xe-core)",
-    "On-chip memory": "24 MiB L2",
+    "On-chip memory": "L2 (size —)",
     "Memory": "32 GB GDDR6",
     "Memory bus": "256-bit",
     "Memory bandwidth": "608 GB/s",
     "Board power": "230 W reference (160–290 W partner)",
-    "Cooling": "Active or passive — partner designs vary (ASRock and Sparkle both ship fanless 32 GB models)",
+    "Cooling": "Varies by partner design",
     "Host interface": "PCIe 5.0 ×16",
     "Scale-out link": "None — PCIe only",
   },
@@ -71,7 +71,7 @@ export default {
     "SIMD width": "8 × 512-bit vector engines, SIMD16 native",
     "Matrix engine": "XMX, 8 per Xe-core",
     "Matrix engines total": "256",
-    "Last-level cache": "24 MiB L2",
+    "Last-level cache": "L2 (—)",
     "Memory": "32 GB GDDR6",
     "Bandwidth": "608 GB/s",
     "Board power": "230 W reference",
@@ -80,10 +80,10 @@ export default {
 
   dieMap: dieMap({
     ...SHAPE,
-    l2Sub: "24 MiB shared across all render slices",
+    l2Sub: "shared across all render slices",
     l2Detail:
-      "24 MiB of shared last level between the render slices and the 256-bit memory interface.",
-    l2Specs: [["Capacity", "24 MiB"]],
+      "The shared last level between the render slices and the 256-bit memory interface.",
+    l2Specs: [["Capacity", "—"]],
     frontEnd: () => [
       { w: 5, kind: "io", label: "PCIe 5.0 ×16", path: "pcie",
         detail: "The host link: 16 lanes of PCIe 5.0, about 63 GB/s each way — roughly a tenth of the 608 GB/s the card reaches its own GDDR6 at. Model weights cross here once at load; anything that has to keep crossing it during inference is in a fundamentally slower regime." },
@@ -103,9 +103,9 @@ export default {
     children: [
       ...sliceList(SHAPE),
       {
-        id: "l2", label: "L2 cache — 24 MiB", kind: "cache", span: 2,
-        specs: [["Capacity", "24 MiB"], ["vs BMG-G21 (B50)", "18 MiB"]],
-        note: L2_NOTE + ". Anything that misses here goes to GDDR6 at 608 GB/s, so what fits in L2 sets how close a bandwidth-bound kernel gets to peak — and the 33% more of it than the B50 carries (24 MiB against 18) is one of the two things, with bandwidth, that separates the two parts. Their clocks differ: 2,280 MHz graphics and 2,800 MHz max dynamic here, 1,700 MHz and 2,600 MHz on the B50",
+        id: "l2", label: "L2 cache", kind: "cache", span: 2,
+        specs: [["Capacity", "—"]],
+        note: L2_NOTE + ". Anything that misses here goes to GDDR6 at 608 GB/s, so what fits in L2 sets how close a bandwidth-bound kernel gets to peak. Clocks: 2,280 MHz graphics and 2,800 MHz max dynamic here, 1,700 MHz and 2,600 MHz on the B50",
       },
       {
         id: "gddr", label: "GDDR6 memory controllers", kind: "memory", span: 2,

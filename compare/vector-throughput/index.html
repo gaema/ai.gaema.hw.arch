@@ -44,7 +44,7 @@
   <div class="static-page" id="static-page">
     <section class="block">
     <h2>Vector throughput — FP16</h2>
-    <p class="lede">Peak FP16 rate on the general-purpose lanes. A unit of work here is one multiply-add per lane per clock, on any shape of problem.</p>
+    <p class="lede">Peak FP16 rate on the general-purpose lanes. A unit of work here is one multiply-add (2 FLOPs) per lane per clock, on any shape of problem.</p>
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
@@ -55,8 +55,10 @@
         <tr><th>Arc Pro B70</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>FP16</td><td>FP16 / FP32</td><td>dense</td><td>126 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Non-tensor FP16, the same rate as FP32: 24,064 × 2 × 2.617 GHz = 126.0.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP16 / FP32</td><td>dense</td><td>104.8 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Non-tensor FP16, the same rate as FP32: 21,760 × 2 × 2.407 GHz = 104.8.</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
@@ -69,7 +71,7 @@
     </section>
     <section class="block">
     <h2>Vector throughput — FP32</h2>
-    <p class="lede">Peak FP32 rate on the general-purpose lanes. A unit of work here is one multiply-add per lane per clock, on any shape of problem.</p>
+    <p class="lede">Peak FP32 rate on the general-purpose lanes. A unit of work here is one multiply-add (2 FLOPs) per lane per clock, on any shape of problem.</p>
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
@@ -83,11 +85,11 @@
         <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>FP32</td><td>vector lanes</td><td>dense</td><td>126 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">24,064 CUDA cores × 2 × 2.617 GHz = 125.9 TFLOPS, at the 2,617 MHz boost clock. NVIDIA's table prints 126.0; its product page rounds to 125.</td></tr>
+        <tr><td colspan="7">24,064 CUDA cores × 2 × 2.617 GHz = 126.0 TFLOPS, at the 2,617 MHz boost clock.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP32</td><td>vector lanes</td><td>dense</td><td>104.8 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">21,760 CUDA cores × 2 × 2.407 GHz = 104.8 TFLOPS, at the 2,407 MHz boost clock.</td></tr>
-        <tr><th>DGX Spark</th><td>NVIDIA</td><td>FP32</td><td>vector lanes</td><td>dense</td><td>29.5 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf" rel="noopener">NVIDIA — GB10 Superchip whitepaper (PDF)</a> <small>· 6,144 × 2 × 2.4 GHz = 29.5 TFLOPS — derived from vendor figures, arithmetic shown</small></td></tr>
-        <tr><td colspan="7">6,144 CUDA cores × 2 × 2.4 GHz = 29.5 TFLOPS, at the 2.4 GHz GPU boost clock in NVIDIA's GB10 whitepaper.</td></tr>
+        <tr><th>DGX Spark</th><td>NVIDIA</td><td>FP32</td><td>vector lanes</td><td>dense</td><td>31 TFLOPS</td><td><a href="https://hc2025.hotchips.org/assets/program/conference/day2/21_nvidia_skende_final.pdf" rel="noopener">NVIDIA — GB10, Hot Chips 2025 (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">NVIDIA prints 31 TFLOPS FP32 for GB10's CUDA cores. 6,144 × 2 × 2.4 GHz (the whitepaper's boost clock) = 29.5; 31 corresponds to 2.52 GHz.</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Blackhole p150a</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>

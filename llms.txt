@@ -6,8 +6,8 @@ The diagrams need JavaScript; every page also carries its spec rows or tables as
 
 ## Accelerators
 
-- [AMD Radeon AI PRO R9700](https://arch.hw.gaema.ai/amd/r9700/): AMD's first RDNA 4 professional card: 64 compute units, 128 second-generation AI accelerators, and 32 GB of GDDR6 behind a 64 MB Infinity Cache.
-- [AMD Radeon 610M (gfx1036)](https://arch.hw.gaema.ai/amd/gfx1036/): The two-compute-unit RDNA 2 block inside the Ryzen Raphael / Granite Ridge packages: 128 stream processors, 256 KiB of L2, no matrix engine at all — RDNA 2 predates WMMA, so the closest thing to one is the vector dot4 instruction.
+- [AMD Radeon AI PRO R9700](https://arch.hw.gaema.ai/amd/r9700/): AMD's first RDNA 4 professional card: 64 compute units, 128 AI accelerators, and 32 GB of GDDR6 behind a 64 MB Infinity Cache.
+- [AMD Radeon 610M (gfx1036)](https://arch.hw.gaema.ai/amd/gfx1036/): The two-compute-unit RDNA 2 block inside the Ryzen Raphael / Granite Ridge packages: 128 stream processors, no matrix engine at all — RDNA 2 predates WMMA, so the closest thing to one is the vector dot4 instruction.
 - [Intel Arc Pro B50](https://arch.hw.gaema.ai/intel/b50/): The small half of the Battlemage professional line: 16 Xe-cores and 16 GB of GDDR6 inside 70 W, on a half-height card with no power connector at all — the same Xe-core as the B70, at half the width.
 - [Intel Arc Pro B70](https://arch.hw.gaema.ai/intel/b70/): The largest discrete Xe2 part: 32 Xe-cores, 256 XMX engines and 32 GB of GDDR6, at 367 INT8 TOPS.
 - [Intel Arc A370M](https://arch.hw.gaema.ai/intel/a370m/): The smallest first-generation Arc: 8 Xe-cores and 4 GB of GDDR6 across a 64-bit bus — the same DPAS matrix path as the bigger Alchemist cards, at half the B50's memory width and a quarter of the B70's.

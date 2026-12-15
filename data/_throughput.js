@@ -18,7 +18,7 @@
 //   3. THE OPERAND IS NOT THE ACCUMULATOR. The rate is quoted for an operand
 //      format; what the engine adds into is a separate axis, and it lives in
 //      `_dtypes.js` keyed by architecture. The pages join the two rather than
-//      collapsing them, because on RDNA 4, Blackwell and Tensix one operand
+//      collapsing them, because on most of these architectures one operand
 //      has two accumulate widths. Where the vendor prints one rate per
 //      accumulator (NVIDIA does) the record carries `acc`; otherwise the
 //      quoted rate does not say which it is for.
@@ -60,6 +60,8 @@ const NV_PRO_WP = ["NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Ap
   "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf"];
 const NV_GF_WP = ["NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)",
   "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf"];
+const NV_GB10_HC = ["NVIDIA — GB10, Hot Chips 2025 (PDF)",
+  "https://hc2025.hotchips.org/assets/program/conference/day2/21_nvidia_skende_final.pdf"];
 const NV_GB10_WP = ["NVIDIA — GB10 Superchip whitepaper (PDF)",
   "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf"];
 
@@ -87,13 +89,13 @@ export const SPARSITY = {
 };
 
 // The two throughput classes. They measure different work and never share an
-// axis: a vector FLOP is one lane's multiply-add, a systolic FLOP is one cell
-// of a matrix engine's array, and the second only counts if the problem is a
-// matrix multiply in the first place.
+// axis: the vector rate counts the lanes' multiply-adds, the matrix rate the
+// matrix engine's, and the second only counts if the problem is a matrix
+// multiply in the first place. Every rate counts a multiply-add as 2 FLOPs.
 export const CLASSES = {
   vector: {
     label: "Vector throughput",
-    unitWork: "one multiply-add per lane per clock, on any shape of problem",
+    unitWork: "one multiply-add (2 FLOPs) per lane per clock, on any shape of problem",
     lede:
       "What the general-purpose lanes do — the rate that applies to elementwise "
       + "work, normalisation, activation and anything that is not a matrix "
@@ -102,8 +104,8 @@ export const CLASSES = {
       + "engine.",
   },
   systolic: {
-    label: "Systolic throughput",
-    unitWork: "one multiply-add per cell of the matrix array per clock, on a matrix multiply only",
+    label: "Matrix-engine throughput",
+    unitWork: "multiply-adds (2 FLOPs each) in the matrix engine, on a matrix multiply only",
     lede:
       "What the matrix engine does — a tensor core, an XMX array, an AI "
       + "accelerator, a Tensix FPU. It is several times the vector rate — about "
@@ -125,17 +127,17 @@ export const FORMATS = {
       "The widest operand here, and on every one of these architectures it is a "
       + "VECTOR type rather than a matrix one. That is the whole shape of this "
       + "page: six parts have a published FP32 rate and none of them has a "
-      + "systolic FP32 rate, because none of these matrix engines takes FP32 as "
+      + "matrix-engine FP32 rate, because none of these matrix engines takes FP32 as "
       + "an operand — it is what several of them accumulate INTO.",
   },
   fp16: {
     label: "FP16",
     rows: ["fp16"],
     lede:
-      "The one operand on this site with both a published vector rate and a "
-      + "published matrix rate on the same part, which is what makes it the "
-      + "clearest illustration of the gap between the two classes. It is also "
-      + "where the accumulate axis bites hardest: three of the six architectures "
+      "The operand with both a published vector rate and a published matrix "
+      + "rate on the same part — three parts here print both — which makes it "
+      + "the clearest illustration of the gap between the two classes. It is also "
+      + "where the accumulate axis bites hardest: five of the six architectures "
       + "here that own a matrix engine will add an FP16 product into either "
       + "FP16 or FP32. NVIDIA prints a rate for each, and on the GeForce part "
       + "the FP32-accumulate rate is half the FP16 one; the other published "
@@ -165,12 +167,11 @@ export const FORMATS = {
     lede:
       "Only one architecture here has a 4-bit FLOAT matrix path, and its "
       + "published rates are the largest numbers on this site. They are also the "
-      + "most easily misread: NVIDIA's headline 4-bit figures are 2:4-SPARSE, "
-      + "twice the dense rate it prints beside them for the two RTX cards, and "
-      + "the GB10's petaFLOP is sparse with no dense rate printed at all. The "
-      + "two charts below keep them apart. NVIDIA quotes a single 4-bit-float "
-      + "rate and does not break it out by encoding, so both the FP4 E2M1 and "
-      + "the NVFP4 rows of the format table point here.",
+      + "most easily misread: the headline 4-bit figures are 2:4-SPARSE — twice "
+      + "the dense rate on the two RTX cards — and GB10's petaFLOP is sparse. "
+      + "The two charts below keep them apart. One 4-bit rate covers both "
+      + "encodings, so the FP4 E2M1 and NVFP4 rows of the format table both "
+      + "point here.",
   },
   bfp8: {
     label: "block float 8",
@@ -181,9 +182,8 @@ export const FORMATS = {
       + "format from FP8, which has its own page. It is also the only format "
       + "on this site where the empty cells mean something stronger than "
       + "“unpublished”. Of the six architectures that own a matrix engine, "
-      + "only Tensix takes it, so this page compares three Tenstorrent cards "
-      + "against the rest of the parts' genuine absences rather than three "
-      + "unknowns.",
+      + "only Tensix takes it and four have no path for it; the Rockchip NPU's "
+      + "support is unpublished.",
   },
 };
 
@@ -281,30 +281,38 @@ export const FIGURES = [
   // accumulator, so those records carry their own `acc`.
   { sku: "rtx-pro-6000", cls: "vector", format: "fp32", sparsity: "dense",
     value: 126.0, unit: "TFLOPS",
-    basis: "24,064 CUDA cores × 2 × 2.617 GHz = 125.9 TFLOPS, at the 2,617 MHz boost clock. NVIDIA's table prints 126.0; its product page rounds to 125.",
+    basis: "24,064 CUDA cores × 2 × 2.617 GHz = 126.0 TFLOPS, at the 2,617 MHz boost clock.",
     src: vendor(NV_PRO_WP) },
-  ...nvPair("rtx-pro-6000", "fp4", 2015.2, "TFLOPS", "FP32", NV_PRO_WP, "752 Tensor Cores at the 2,617 MHz boost clock."),
-  ...nvPair("rtx-pro-6000", "fp8", 1007.6, "TFLOPS", "FP16 / FP32", NV_PRO_WP, "752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate."),
-  ...nvPair("rtx-pro-6000", "fp16", 503.8, "TFLOPS", "FP16 / FP32", NV_PRO_WP, "752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate."),
-  ...nvPair("rtx-pro-6000", "int8", 1007.6, "TOPS", "INT32", NV_PRO_WP, "752 Tensor Cores at the 2,617 MHz boost clock."),
+  ...nvPair("rtx-pro-6000", "fp4", 2015.2, "TFLOPS", "FP32", NV_PRO_WP, "752 Tensor Cores × 1,024 FLOP per clock × 2.617 GHz = 2,015.2."),
+  ...nvPair("rtx-pro-6000", "fp8", 1007.6, "TFLOPS", "FP16 / FP32", NV_PRO_WP, "752 × 512 FLOP per clock × 2.617 GHz = 1,007.6. The same rate is printed for FP16 and for FP32 accumulate."),
+  ...nvPair("rtx-pro-6000", "fp16", 503.8, "TFLOPS", "FP16 / FP32", NV_PRO_WP, "752 × 256 FLOP per clock × 2.617 GHz = 503.8. The same rate is printed for FP16 and for FP32 accumulate."),
+  ...nvPair("rtx-pro-6000", "int8", 1007.6, "TOPS", "INT32", NV_PRO_WP, "752 × 512 ops per clock × 2.617 GHz = 1,007.6."),
+  { sku: "rtx-pro-6000", cls: "vector", format: "fp16", sparsity: "dense",
+    value: 126.0, unit: "TFLOPS",
+    basis: "Non-tensor FP16, the same rate as FP32: 24,064 × 2 × 2.617 GHz = 126.0.",
+    src: vendor(NV_PRO_WP) },
   { sku: "rtx-5090", cls: "vector", format: "fp32", sparsity: "dense",
     value: 104.8, unit: "TFLOPS",
     basis: "21,760 CUDA cores × 2 × 2.407 GHz = 104.8 TFLOPS, at the 2,407 MHz boost clock.",
     src: vendor(NV_GF_WP) },
-  ...nvPair("rtx-5090", "fp4", 1676, "TFLOPS", "FP32", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock."),
-  ...nvPair("rtx-5090", "fp8", 838, "TFLOPS", "FP16", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate."),
-  ...nvPair("rtx-5090", "fp8", 419, "TFLOPS", "FP32", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part."),
-  ...nvPair("rtx-5090", "fp16", 419, "TFLOPS", "FP16", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate."),
-  ...nvPair("rtx-5090", "fp16", 209.5, "TFLOPS", "FP32", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part."),
-  ...nvPair("rtx-5090", "int8", 838, "TOPS", "INT32", NV_GF_WP, "680 Tensor Cores at the 2,407 MHz boost clock."),
+  ...nvPair("rtx-5090", "fp4", 1676, "TFLOPS", "FP32", NV_GF_WP, "680 Tensor Cores × 1,024 FLOP per clock × 2.407 GHz = 1,676."),
+  ...nvPair("rtx-5090", "fp8", 838, "TFLOPS", "FP16", NV_GF_WP, "680 × 512 FLOP per clock × 2.407 GHz = 838, FP16 accumulate."),
+  ...nvPair("rtx-5090", "fp8", 419, "TFLOPS", "FP32", NV_GF_WP, "680 × 256 FLOP per clock × 2.407 GHz = 419, FP32 accumulate — half the FP16-accumulate rate on this part."),
+  ...nvPair("rtx-5090", "fp16", 419, "TFLOPS", "FP16", NV_GF_WP, "680 × 256 FLOP per clock × 2.407 GHz = 419, FP16 accumulate."),
+  ...nvPair("rtx-5090", "fp16", 209.5, "TFLOPS", "FP32", NV_GF_WP, "680 × 128 FLOP per clock × 2.407 GHz = 209.5, FP32 accumulate — half the FP16-accumulate rate on this part."),
+  ...nvPair("rtx-5090", "int8", 838, "TOPS", "INT32", NV_GF_WP, "680 × 512 ops per clock × 2.407 GHz = 838."),
+  { sku: "rtx-5090", cls: "vector", format: "fp16", sparsity: "dense",
+    value: 104.8, unit: "TFLOPS",
+    basis: "Non-tensor FP16, the same rate as FP32: 21,760 × 2 × 2.407 GHz = 104.8.",
+    src: vendor(NV_GF_WP) },
   { sku: "dgx-spark", cls: "vector", format: "fp32", sparsity: "dense",
-    value: 29.5, unit: "TFLOPS",
-    basis: "6,144 CUDA cores × 2 × 2.4 GHz = 29.5 TFLOPS, at the 2.4 GHz GPU boost clock in NVIDIA's GB10 whitepaper.",
-    src: derived("6,144 × 2 × 2.4 GHz = 29.5 TFLOPS", NV_GB10_WP) },
+    value: 31, unit: "TFLOPS",
+    basis: "NVIDIA prints 31 TFLOPS FP32 for GB10's CUDA cores. 6,144 × 2 × 2.4 GHz (the whitepaper's boost clock) = 29.5; 31 corresponds to 2.52 GHz.",
+    src: vendor(NV_GB10_HC) },
   { sku: "dgx-spark", cls: "systolic", format: "fp4", sparsity: "sparse",
     value: 1000, unit: "TFLOPS",
-    quoted: "AI TOPS performance — 1 PFLOP NVFP4 Sparse",
-    basis: "2:4 sparse, NVFP4, as NVIDIA states it. No dense FP4 rate is printed for GB10.",
+    quoted: "AI TOPS performance — 1 PFLOP NVFP4 Sparse", acc: "FP32",
+    basis: "2:4 sparse, NVFP4. Dense: —.",
     src: vendor(NV_GB10_WP) },
 
   // --- Tenstorrent, Tensix ----------------------------------------------
@@ -375,13 +383,13 @@ export const BANDWIDTH = [
   { sku: "b70", value: 608, scope: "whole card", src: vendor(INTEL_B70),
     basis: "Intel prints a 256-bit interface and 608 GB/s. That pair is 19 Gbps exactly: 608 × 8 / 256 = 19." },
   { sku: "a370m", value: 112, scope: "whole card", src: vendor(INTEL_A370M),
-    basis: "64 × 14 / 8 = 112. The narrow bus is the point of this part: an eighth of the width the discrete Xe2 cards on this site run." },
+    basis: "64 × 14 / 8 = 112. Half the B50's bus width and a quarter of the B70's." },
   { sku: "rtx-pro-6000", value: 1792, scope: "whole card", src: vendor(NV_PRO_6000),
-    basis: "512-bit GDDR7 with ECC." },
+    basis: "512-bit GDDR7 at 28 Gbps: 512 × 28 / 8 = 1,792." },
   { sku: "rtx-5090", value: 1792, scope: "whole card", src: vendor(NV_GF_WP),
-    basis: "512-bit GDDR7." },
+    basis: "512-bit GDDR7 at 28 Gbps: 512 × 28 / 8 = 1,792." },
   { sku: "dgx-spark", value: 273, scope: "shared with the CPU", src: site,
-    basis: "256-bit LPDDR5X. This is system memory, not a frame buffer: the twenty Arm cores on the package are drawing from the same figure." },
+    basis: "256-bit LPDDR5X at 8,533 MT/s: 256 × 8.533 / 8 = 273. This is system memory, not a frame buffer: the twenty Arm cores on the package are drawing from the same figure." },
   { sku: "n150d", value: 288, scope: "whole card", src: site, basis: "GDDR6, one ASIC on the card." },
   { sku: "n300d", value: 288, scope: "per ASIC", src: site,
     basis: "GDDR6. Tenstorrent quotes this per ASIC and the card carries two, each with its own pool — it is not one 576 GB/s pool and is not drawn as one." },

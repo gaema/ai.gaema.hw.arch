@@ -57,13 +57,13 @@
         <tr><th>Arc Pro B70</th><td>Intel</td><td>32 GB GDDR6</td><td>whole card</td><td>608 GB/s</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html" rel="noopener">Intel — Arc Pro B70 specifications (SKU 245797)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="6">Intel prints a 256-bit interface and 608 GB/s. That pair is 19 Gbps exactly: 608 × 8 / 256 = 19.</td></tr>
         <tr><th>Arc A370M</th><td>Intel</td><td>4 GB GDDR6</td><td>whole card</td><td>112 GB/s</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/228342/specifications.html" rel="noopener">Intel — Arc A370M product specifications (SKU 228342)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="6">64 × 14 / 8 = 112. The narrow bus is the point of this part: an eighth of the width the discrete Xe2 cards on this site run.</td></tr>
+        <tr><td colspan="6">64 × 14 / 8 = 112. Half the B50's bus width and a quarter of the B70's.</td></tr>
         <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>96 GB GDDR7 ECC</td><td>whole card</td><td>1,792 GB/s</td><td><a href="https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/" rel="noopener">NVIDIA — RTX PRO 6000 Blackwell Workstation Edition</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="6">512-bit GDDR7 with ECC.</td></tr>
+        <tr><td colspan="6">512-bit GDDR7 at 28 Gbps: 512 × 28 / 8 = 1,792.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>32 GB GDDR7</td><td>whole card</td><td>1,792 GB/s</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="6">512-bit GDDR7.</td></tr>
+        <tr><td colspan="6">512-bit GDDR7 at 28 Gbps: 512 × 28 / 8 = 1,792.</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td>128 GB LPDDR5X, unified with the CPU</td><td>shared with the CPU</td><td>273 GB/s</td><td><a href="../../nvidia/dgx-spark/">on this site</a> <small>· already on this site's page for the part</small></td></tr>
-        <tr><td colspan="6">256-bit LPDDR5X. This is system memory, not a frame buffer: the twenty Arm cores on the package are drawing from the same figure.</td></tr>
+        <tr><td colspan="6">256-bit LPDDR5X at 8,533 MT/s: 256 × 8.533 / 8 = 273. This is system memory, not a frame buffer: the twenty Arm cores on the package are drawing from the same figure.</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td>12 GB GDDR6</td><td>whole card</td><td>288 GB/s</td><td><a href="../../tenstorrent/n150d/">on this site</a> <small>· already on this site's page for the part</small></td></tr>
         <tr><td colspan="6">GDDR6, one ASIC on the card.</td></tr>
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td>24 GB GDDR6</td><td>per ASIC</td><td>288 GB/s</td><td><a href="../../tenstorrent/n300d/">on this site</a> <small>· already on this site's page for the part</small></td></tr>

@@ -35,7 +35,7 @@
     <p class="load-error"><strong>The charts need JavaScript.</strong> The bars are drawn in the browser from the same data module as the tables below, so with scripting off only the tables are shown. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
   </noscript>
   <div class="static-page" id="static-page">
-    <p>Block float, abbreviated BFP. A block of values shares one exponent, and Tenstorrent prints the 8-bit form as BLOCKFP8. It is a different format from FP8, which has its own page. It is also the only format on this site where the empty cells mean something stronger than “unpublished”. Of the six architectures that own a matrix engine, only Tensix takes it, so this page compares three Tenstorrent cards against the rest of the parts' genuine absences rather than three unknowns.</p>
+    <p>Block float, abbreviated BFP. A block of values shares one exponent, and Tenstorrent prints the 8-bit form as BLOCKFP8. It is a different format from FP8, which has its own page. It is also the only format on this site where the empty cells mean something stronger than “unpublished”. Of the six architectures that own a matrix engine, only Tensix takes it and four have no path for it; the Rockchip NPU's support is unpublished.</p>
     <section class="block">
     <h2>Vector throughput — block float 8</h2>
     <p class="lede">No part on this site publishes a block float 8 rate for this class.</p>
@@ -61,8 +61,8 @@
     </table></div>
     </section>
     <section class="block">
-    <h2>Systolic throughput — block float 8</h2>
-    <p class="lede">Peak block float 8 rate on the matrix engine. A unit of work here is one multiply-add per cell of the matrix array per clock, on a matrix multiply only.</p>
+    <h2>Matrix-engine throughput — block float 8</h2>
+    <p class="lede">Peak block float 8 rate on the matrix engine. A unit of work here is multiply-adds (2 FLOPs each) in the matrix engine, on a matrix multiply only.</p>
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>

@@ -27,7 +27,7 @@ export default {
     "Memory bus": "512-bit",
     "Memory bandwidth": "1,792 GB/s",
     "Board power": "575 W",
-    "Cooling": "Active — dual flow-through on the Founders Edition",
+    "Cooling": "Active — 3D vapor chamber, double flow-through (Founders Edition)",
     "Host interface": "PCIe 5.0 ×16",
     "Scale-out link": "None — PCIe only",
   },
@@ -77,7 +77,7 @@ export default {
   },
 
   dieNote:
-    "The GPC array below is drawn as the full 12-GPC GB202. This card enables 170 of the die's 192 SMs; no particular SM here is marked off.",
+    "The GPC array below is drawn as the full 12-GPC GB202. This card enables 170 of the die's 192 SMs; the hierarchy marks no particular SM off, and the die map's dark TPCs are illustrative.",
 
   sources: [
     ["NVIDIA — GeForce RTX 5090", "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/"],

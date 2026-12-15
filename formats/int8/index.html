@@ -61,8 +61,8 @@
     </table></div>
     </section>
     <section class="block">
-    <h2>Systolic throughput — INT8</h2>
-    <p class="lede">Peak INT8 rate on the matrix engine. A unit of work here is one multiply-add per cell of the matrix array per clock, on a matrix multiply only.</p>
+    <h2>Matrix-engine throughput — INT8</h2>
+    <p class="lede">Peak INT8 rate on the matrix engine. A unit of work here is multiply-adds (2 FLOPs each) in the matrix engine, on a matrix multiply only.</p>
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
@@ -80,13 +80,13 @@
         <tr><th>Arc Graphics 140V</th><td>Intel</td><td>INT8</td><td>INT32</td><td>dense</td><td>67 TOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/240961/intel-core-ultra-9-processor-288v-12m-cache-up-to-5-10-ghz/specifications.html" rel="noopener">Intel — Core Ultra 9 288V specifications (Arc 140V)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Intel prints 67 GPU peak TOPS (INT8) for the top bin, with a 2.05 GHz graphics max dynamic frequency. 8 × 4,096 × 2.05 GHz = 67.2 TOPS.</td></tr>
         <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>dense</td><td>1,008 TOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">Dense. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><td colspan="7">Dense. 752 × 512 ops per clock × 2.617 GHz = 1,007.6.</td></tr>
         <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>2:4 sparse</td><td>2,015 TOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 Tensor Cores at the 2,617 MHz boost clock.</td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 × 512 ops per clock × 2.617 GHz = 1,007.6.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>dense</td><td>838 TOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
+        <tr><td colspan="7">Dense. 680 × 512 ops per clock × 2.407 GHz = 838.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>2:4 sparse</td><td>1,676 TOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock.</td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 × 512 ops per clock × 2.407 GHz = 838.</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>

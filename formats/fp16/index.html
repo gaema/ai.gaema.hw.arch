@@ -35,10 +35,10 @@
     <p class="load-error"><strong>The charts need JavaScript.</strong> The bars are drawn in the browser from the same data module as the tables below, so with scripting off only the tables are shown. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
   </noscript>
   <div class="static-page" id="static-page">
-    <p>The one operand on this site with both a published vector rate and a published matrix rate on the same part, which is what makes it the clearest illustration of the gap between the two classes. It is also where the accumulate axis bites hardest: three of the six architectures here that own a matrix engine will add an FP16 product into either FP16 or FP32. NVIDIA prints a rate for each, and on the GeForce part the FP32-accumulate rate is half the FP16 one; the other published rates do not say which accumulator they are for.</p>
+    <p>The operand with both a published vector rate and a published matrix rate on the same part — three parts here print both — which makes it the clearest illustration of the gap between the two classes. It is also where the accumulate axis bites hardest: five of the six architectures here that own a matrix engine will add an FP16 product into either FP16 or FP32. NVIDIA prints a rate for each, and on the GeForce part the FP32-accumulate rate is half the FP16 one; the other published rates do not say which accumulator they are for.</p>
     <section class="block">
     <h2>Vector throughput — FP16</h2>
-    <p class="lede">Peak FP16 rate on the general-purpose lanes. A unit of work here is one multiply-add per lane per clock, on any shape of problem.</p>
+    <p class="lede">Peak FP16 rate on the general-purpose lanes. A unit of work here is one multiply-add (2 FLOPs) per lane per clock, on any shape of problem.</p>
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
@@ -49,8 +49,10 @@
         <tr><th>Arc Pro B70</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
+        <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>FP16</td><td>FP16 / FP32</td><td>dense</td><td>126 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Non-tensor FP16, the same rate as FP32: 24,064 × 2 × 2.617 GHz = 126.0.</td></tr>
+        <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP16 / FP32</td><td>dense</td><td>104.8 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
+        <tr><td colspan="7">Non-tensor FP16, the same rate as FP32: 21,760 × 2 × 2.407 GHz = 104.8.</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th>Wormhole n300d</th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
@@ -62,8 +64,8 @@
     </table></div>
     </section>
     <section class="block">
-    <h2>Systolic throughput — FP16</h2>
-    <p class="lede">Peak FP16 rate on the matrix engine. A unit of work here is one multiply-add per cell of the matrix array per clock, on a matrix multiply only.</p>
+    <h2>Matrix-engine throughput — FP16</h2>
+    <p class="lede">Peak FP16 rate on the matrix engine. A unit of work here is multiply-adds (2 FLOPs each) in the matrix engine, on a matrix multiply only.</p>
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
@@ -77,17 +79,17 @@
         <tr><th>Arc A370M</th><td>Intel</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Arc Graphics 140V</th><td>Intel</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>FP16</td><td>FP16 / FP32</td><td>dense</td><td>503.8 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">Dense. 752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate.</td></tr>
+        <tr><td colspan="7">Dense. 752 × 256 FLOP per clock × 2.617 GHz = 503.8. The same rate is printed for FP16 and for FP32 accumulate.</td></tr>
         <tr><th>RTX PRO 6000 Blackwell</th><td>NVIDIA</td><td>FP16</td><td>FP16 / FP32</td><td>2:4 sparse</td><td>1,008 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 Tensor Cores at the 2,617 MHz boost clock. The same rate is printed for FP16 and for FP32 accumulate.</td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 752 × 256 FLOP per clock × 2.617 GHz = 503.8. The same rate is printed for FP16 and for FP32 accumulate.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP16</td><td>dense</td><td>419 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate.</td></tr>
+        <tr><td colspan="7">Dense. 680 × 256 FLOP per clock × 2.407 GHz = 419, FP16 accumulate.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP16</td><td>2:4 sparse</td><td>838 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock, FP16 accumulate.</td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 × 256 FLOP per clock × 2.407 GHz = 419, FP16 accumulate.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP32</td><td>dense</td><td>209.5 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">Dense. 680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part.</td></tr>
+        <tr><td colspan="7">Dense. 680 × 128 FLOP per clock × 2.407 GHz = 209.5, FP32 accumulate — half the FP16-accumulate rate on this part.</td></tr>
         <tr><th>GeForce RTX 5090</th><td>NVIDIA</td><td>FP16</td><td>FP32</td><td>2:4 sparse</td><td>419 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
-        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores at the 2,407 MHz boost clock, FP32 accumulate — half the FP16-accumulate rate on this part.</td></tr>
+        <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 × 128 FLOP per clock × 2.407 GHz = 209.5, FP32 accumulate — half the FP16-accumulate rate on this part.</td></tr>
         <tr><th>DGX Spark</th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th>Wormhole n150d</th><td>Tenstorrent</td><td>FP16</td><td>FP16 / FP32</td><td>dense</td><td>74 TFLOPS</td><td><a href="../../tenstorrent/n150d/">on this site</a> <small>· already on this site's page for the part</small></td></tr>
         <tr><td colspan="7">72 Tensix at the 1 GHz AI clock — half the block-float rate on the same engines.</td></tr>

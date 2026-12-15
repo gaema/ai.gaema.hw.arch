@@ -166,8 +166,8 @@ python3 -m http.server 8080
 - **The operand and the accumulator are two axes.** A rate is quoted for what
   goes in; what the engine adds into lives in `data/_dtypes.js`, keyed by
   architecture, and the comparison pages join the two rather than picking one.
-  On RDNA 4, Blackwell and Tensix a 16-bit float product can land in 16 bits
-  or in 32. Where a vendor prints one rate per accumulator — NVIDIA does — the
+  On five of the six matrix-engine architectures a 16-bit float product can
+  land in 16 bits or in 32. Where a vendor prints one rate per accumulator — NVIDIA does — the
   record carries its own `acc`; where the rate does not say, that is a fact
   worth showing rather than one to resolve by guessing.
 - **Two kinds of empty cell, two symbols.** `∅` is a format the silicon has no
