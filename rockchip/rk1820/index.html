@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>RK1820</h1>
@@ -108,6 +108,7 @@
     </ul>
     <p class="note">Not drawn: no on-chip topology is asserted — no fabric band, no mesh, no routers. The blocks share one logic die and reach the stacked DRAM through it.</p>
     <p class="note">Nothing is drawn as disabled: eight NPU cores is the published configuration. A logical floorplan, not a die photo. The three columns and the grouping inside them are the vendor's block diagram; the geometry is not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Frk1820.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Frk1820.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>RK1820</strong> <small>Compute</small>: an NPU coprocessor: eight RKNN cores and three RISC-V cores on one logic die, with 2.5 GB of DRAM stacked on top of it, driven by a host processor over PCIe or USB</p>
     <ul>

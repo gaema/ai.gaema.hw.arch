@@ -1,0 +1,125 @@
+{
+  "cadtour": 2,
+  "title": "Arc Graphics 140V — the logical floorplan in 3D",
+  "model": "lnl-arc140v.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Arc Graphics 140V",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "shared-memory",
+      "title": "One memory, two masters",
+      "text": "LPDDR5X soldered into the package, up to 8533 MT/s, shared with the CPU.",
+      "frame": [
+        "LPDDR5X (on package · shared with the CPU)",
+        "LPDDR5X (on package · shared with the CPU) #2",
+        "CPU + NPU (same tile, same memory)"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "ghost",
+      "colour": {
+        "LPDDR5X (on package · shared with the CPU)": "#ff6a00",
+        "LPDDR5X (on package · shared with the CPU) #2": "#ff6a00",
+        "CPU + NPU (same tile, same memory)": "#ff6a00"
+      }
+    },
+    {
+      "id": "h-xc0",
+      "title": "Xe-core 0 … Xe-core 7 (8)",
+      "text": "the Xe2 execution block a thread group is scheduled onto: eight vector engines, eight XMX matrix engines and 192 KB of L1 and shared-local memory they all sit behind.",
+      "frame": [
+        "Xe-core 0",
+        "Xe-core 1",
+        "Xe-core 2",
+        "Xe-core 3",
+        "Xe-core 4",
+        "Xe-core 5",
+        "Xe-core 6",
+        "Xe-core 7"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-l2",
+      "title": "L2 cache — 8 MiB",
+      "text": "the shared last level of the GPU block, banked rather than sitting as one slab.",
+      "frame": [
+        "L2 cache — 8 MiB"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-msc",
+      "title": "Memory-side cache",
+      "text": "the package-level cache in front of the on-package LPDDR5X",
+      "frame": [
+        "Memory-side cache"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-lpddr",
+      "title": "LPDDR5X on the package",
+      "text": "memory soldered into the same package, addressed by the CPU cores beside this GPU as naturally as by the GPU itself — no device allocation, no transfer, no second copy of the weights, and no private pool to budget either: capacity is the laptop's, shared with the operating system.",
+      "frame": [
+        "LPDDR5X on the package"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-pkg",
+      "title": "CPU cores + NPU (same tile)",
+      "text": "the rest of the compute tile: the P- and E-cores and the NPU 4 neural engine, reaching the same memory coherently.",
+      "frame": [
+        "CPU cores + NPU (same tile)"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-cs",
+      "title": "Command streamer",
+      "text": "the GPU's front end.",
+      "frame": [
+        "Command streamer"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-media",
+      "title": "Media engine",
+      "text": "Lunar Lake's redesigned fixed-function encode and decode, independent of the Xe-cores.",
+      "frame": [
+        "Media engine"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

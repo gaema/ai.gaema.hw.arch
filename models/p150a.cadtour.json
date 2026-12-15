@@ -1,0 +1,118 @@
+{
+  "cadtour": 2,
+  "title": "Blackhole p150a — the logical floorplan in 3D",
+  "model": "p150a.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Blackhole p150a",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "ethernet",
+      "title": "The Ethernet tiles",
+      "text": "Ethernet channel 0, 400 GbE bidirectional.",
+      "frame": [
+        "ETH (ch 0 · idle)",
+        "ETH (ch 2 · idle)",
+        "ETH (ch 4 · QSFP4)",
+        "ETH (ch 6 · QSFP4)",
+        "ETH (ch 8 · QSFP2)",
+        "ETH (ch 10 · QSFP2)",
+        "ETH (ch 12 · idle)",
+        "ETH (ch 13 · idle)",
+        "ETH (ch 11 · QSFP1)",
+        "ETH (ch 9 · QSFP1)",
+        "ETH (ch 7 · QSFP3)",
+        "ETH (ch 5 · QSFP3)",
+        "ETH (ch 3 · idle)",
+        "ETH (ch 1 · idle)"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "ghost",
+      "colour": {
+        "ETH (ch 0 · idle)": "#ff6a00",
+        "ETH (ch 2 · idle)": "#ff6a00",
+        "ETH (ch 4 · QSFP4)": "#ff6a00",
+        "ETH (ch 6 · QSFP4)": "#ff6a00",
+        "ETH (ch 8 · QSFP2)": "#ff6a00",
+        "ETH (ch 10 · QSFP2)": "#ff6a00",
+        "ETH (ch 12 · idle)": "#ff6a00",
+        "ETH (ch 13 · idle)": "#ff6a00",
+        "ETH (ch 11 · QSFP1)": "#ff6a00",
+        "ETH (ch 9 · QSFP1)": "#ff6a00",
+        "ETH (ch 7 · QSFP3)": "#ff6a00",
+        "ETH (ch 5 · QSFP3)": "#ff6a00",
+        "ETH (ch 3 · idle)": "#ff6a00",
+        "ETH (ch 1 · idle)": "#ff6a00"
+      }
+    },
+    {
+      "id": "leaves",
+      "title": "What leaves the card",
+      "text": "The connectors at the card's edge: where a link stops being a trace and becomes a cable or a slot.",
+      "frame": [
+        "PCIe ×16 edge (card connector)",
+        "QSFP-DD 1 (800G cage)",
+        "QSFP-DD 2 (800G cage)",
+        "QSFP-DD 3 (800G cage)",
+        "QSFP-DD 4 (800G cage)"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "ghost",
+      "colour": {
+        "PCIe ×16 edge (card connector)": "#ff6a00",
+        "QSFP-DD 1 (800G cage)": "#ff6a00",
+        "QSFP-DD 2 (800G cage)": "#ff6a00",
+        "QSFP-DD 3 (800G cage)": "#ff6a00",
+        "QSFP-DD 4 (800G cage)": "#ff6a00"
+      }
+    },
+    {
+      "id": "h-asic",
+      "title": "Blackhole ASIC",
+      "text": "120 Tensix tiles enabled of the 140 on the die, plus the big RISC-V complex, GDDR6 and Ethernet",
+      "frame": [
+        "Blackhole ASIC"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-qsfp",
+      "title": "4 × QSFP-DD 800G",
+      "text": "four passive QSFP-DD cages on the board's bracket, carrying 800 GbE each — the card's scale-out path.",
+      "frame": [
+        "4 × QSFP-DD 800G"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-slot",
+      "title": "PCIe 5.0 ×16 edge",
+      "text": "the card's edge connector — a board part, not a tile on the die.",
+      "frame": [
+        "PCIe 5.0 ×16 edge"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

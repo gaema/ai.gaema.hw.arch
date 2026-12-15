@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Wormhole n150d</h1>
@@ -113,6 +113,7 @@
     </ul>
     <p class="note">The lines between tiles are the NOC — this die has no bus and no cache hierarchy, so the mesh IS the memory system. Every tile carries two NOC routers, links to its four orthogonal neighbours, and the dashed stubs at the borders are the wrap: the mesh closes into a torus, so an edge tile is not a dead end. The links run straight THROUGH the disabled Tensix rows: harvesting turns off a tile's compute, and a row that stopped routing would sever the die, so the routers must survive. Tenstorrent does not say so explicitly — it is the only reading the topology allows, not a quoted fact. The two planes are not the same route: NoC 0 travels rightwards as needed, turns at most once, then downwards; NoC 1 goes upwards then leftwards. The runs to the bottom row leave the die entirely: a QSFP-DD cage is a connector on the card, wired to two specific Ethernet channels, a Warp 100 connector takes another pair, and the PCIe edge connector carries the die's one PCIe tile to the host slot.</p>
     <p class="note">Drawn in NOC0 coordinates with Y = 11 at the top and Y = 0 at the bottom, the vendor's own convention, so a tile's label cross-references the SoC descriptor directly. Positions are real; the cells are drawn at uniform size, so a Tensix tile and a GDDR tile are not the same area on silicon. The board row underneath has no NOC coordinates and is not part of the mesh.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fn150d.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fn150d.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>Wormhole n150d</strong> <small>Compute</small>: one Wormhole ASIC, actively cooled, with two QSFP-DD 200G ports and two Warp 100 bridges for card-to-card scale-out</p>
     <ul>

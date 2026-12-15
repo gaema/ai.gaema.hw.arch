@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Arc Pro B50</h1>
@@ -105,6 +105,7 @@
     </ul>
     <p class="note">Drawn as the two Xe fabric bands the compute field sits between — a labelled band rather than a shape, since the claim is only that every Xe-core reaches L2 and memory through it.</p>
     <p class="note">The B50 enables 4 of BMG-G21's 5 render slices — 16 of its 20 Xe-cores — so one slice is drawn disabled. The count is real; which slice is dark is illustrative. A logical floorplan, not a die photo. The grouping and the edge/centre arrangement follow the vendor's own block diagram where one is published; the geometry does not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon. In particular the cache bands are drawn as single blocks for legibility: on the GPUs here the last-level cache is BANKED into slices, so it is physically distributed rather than being one slab in the middle.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fb50.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fb50.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>Arc Pro B50</strong> <small>Compute</small>: one BMG-G21 die on a half-height, half-length card that draws 70 W entirely from the slot — no power connector. 16 Xe-cores and 16 GB of GDDR6, aimed at workstations and small-form-factor machines where the constraint is the chassis and the power budget rather than the die</p>
     <ul>

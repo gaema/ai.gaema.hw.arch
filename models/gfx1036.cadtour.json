@@ -1,0 +1,103 @@
+{
+  "cadtour": 2,
+  "title": "Radeon 610M (gfx1036) — the logical floorplan in 3D",
+  "model": "gfx1036.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Radeon 610M (gfx1036)",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "shared-memory",
+      "title": "One memory, two masters",
+      "text": "There is no frame buffer on this part.",
+      "frame": [
+        "Host memory path — DDR5 (shared) (the CPU's memory controllers · off this block)"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "ghost",
+      "colour": {
+        "Host memory path — DDR5 (shared) (the CPU's memory controllers · off this block)": "#ff6a00"
+      }
+    },
+    {
+      "id": "h-array",
+      "title": "Shader array",
+      "text": "the compute units sit behind one shared read cache at the level RDNA 2 replicates — the shader array — and this part carries a single array's worth of it",
+      "frame": [
+        "Shader array"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-l2",
+      "title": "L2 cache",
+      "text": "the last level the block owns.",
+      "frame": [
+        "L2 cache"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-mem",
+      "title": "Host memory path",
+      "text": "not a block on this die: the route into the CPU's memory controllers and the machine's DDR5.",
+      "frame": [
+        "Host memory path"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-cp",
+      "title": "Command processor",
+      "text": "the front end — it reads the command buffers the driver writes and dispatches waves onto the two compute units.",
+      "frame": [
+        "Command processor"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-media",
+      "title": "Media engine",
+      "text": "fixed-function video encode and decode, independent of the compute units.",
+      "frame": [
+        "Media engine"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-display",
+      "title": "Display engine",
+      "text": "scanout — drives the physical outputs.",
+      "frame": [
+        "Display engine"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "cadtour": 2,
+  "title": "Wormhole n300d — the logical floorplan in 3D",
+  "model": "n300d.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Wormhole n300d",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon. A grey plate is one circuit board.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "board",
+      "title": "One board",
+      "text": "Everything on this plate is one card, both dies included; the links between them are traces on this board.",
+      "frame": [
+        "Board — One n300d card — one PCB"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "none"
+    },
+    {
+      "id": "ethernet",
+      "title": "The Ethernet tiles",
+      "text": "Ethernet channel 1.",
+      "frame": [
+        "ETH (ch 1)",
+        "ETH (ch 3)",
+        "ETH (ch 5)",
+        "ETH (ch 7)",
+        "ETH (ch 6)",
+        "ETH (ch 4)",
+        "ETH (ch 2)",
+        "ETH (ch 0)",
+        "ETH (ch 9)",
+        "ETH (ch 11)",
+        "ETH (ch 13)",
+        "ETH (ch 15)",
+        "ETH (ch 14)",
+        "ETH (ch 12)",
+        "ETH (ch 10)",
+        "ETH (ch 8)",
+        "ETH (ch 1) #2",
+        "ETH (ch 3) #2",
+        "ETH (ch 5) #2",
+        "ETH (ch 7) #2",
+        "ETH (ch 6) #2",
+        "ETH (ch 4) #2",
+        "ETH (ch 2) #2",
+        "ETH (ch 0) #2",
+        "ETH (ch 9) #2",
+        "ETH (ch 11) #2",
+        "ETH (ch 13) #2",
+        "ETH (ch 15) #2",
+        "ETH (ch 14) #2",
+        "ETH (ch 12) #2",
+        "ETH (ch 10) #2",
+        "ETH (ch 8) #2"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "ghost",
+      "colour": {
+        "ETH (ch 1)": "#ff6a00",
+        "ETH (ch 3)": "#ff6a00",
+        "ETH (ch 5)": "#ff6a00",
+        "ETH (ch 7)": "#ff6a00",
+        "ETH (ch 6)": "#ff6a00",
+        "ETH (ch 4)": "#ff6a00",
+        "ETH (ch 2)": "#ff6a00",
+        "ETH (ch 0)": "#ff6a00",
+        "ETH (ch 9)": "#ff6a00",
+        "ETH (ch 11)": "#ff6a00",
+        "ETH (ch 13)": "#ff6a00",
+        "ETH (ch 15)": "#ff6a00",
+        "ETH (ch 14)": "#ff6a00",
+        "ETH (ch 12)": "#ff6a00",
+        "ETH (ch 10)": "#ff6a00",
+        "ETH (ch 8)": "#ff6a00",
+        "ETH (ch 1) #2": "#ff6a00",
+        "ETH (ch 3) #2": "#ff6a00",
+        "ETH (ch 5) #2": "#ff6a00",
+        "ETH (ch 7) #2": "#ff6a00",
+        "ETH (ch 6) #2": "#ff6a00",
+        "ETH (ch 4) #2": "#ff6a00",
+        "ETH (ch 2) #2": "#ff6a00",
+        "ETH (ch 0) #2": "#ff6a00",
+        "ETH (ch 9) #2": "#ff6a00",
+        "ETH (ch 11) #2": "#ff6a00",
+        "ETH (ch 13) #2": "#ff6a00",
+        "ETH (ch 15) #2": "#ff6a00",
+        "ETH (ch 14) #2": "#ff6a00",
+        "ETH (ch 12) #2": "#ff6a00",
+        "ETH (ch 10) #2": "#ff6a00",
+        "ETH (ch 8) #2": "#ff6a00"
+      }
+    },
+    {
+      "id": "leaves",
+      "title": "What leaves the card",
+      "text": "The connectors at the card's edge: where a link stops being a trace and becomes a cable or a slot.",
+      "frame": [
+        "QSFP-DD 1 (200G cage · ASIC 0)",
+        "QSFP-DD 2 (200G cage · ASIC 0)",
+        "PCIe ×16 (card edge · one function)",
+        "Warp 100 · 1 (ASIC 0 ch 14/15)",
+        "Warp 100 · 2 (ASIC 1 ch 6/7)"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "ghost",
+      "colour": {
+        "QSFP-DD 1 (200G cage · ASIC 0)": "#ff6a00",
+        "QSFP-DD 2 (200G cage · ASIC 0)": "#ff6a00",
+        "PCIe ×16 (card edge · one function)": "#ff6a00",
+        "Warp 100 · 1 (ASIC 0 ch 14/15)": "#ff6a00",
+        "Warp 100 · 2 (ASIC 1 ch 6/7)": "#ff6a00"
+      }
+    },
+    {
+      "id": "h-asic0",
+      "title": "Wormhole ASIC 0",
+      "text": "the die the host enumerates.",
+      "frame": [
+        "Wormhole ASIC 0"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-asic1",
+      "title": "Wormhole ASIC 1",
+      "text": "reached over the two on-board Ethernet links, not as a second PCIe function.",
+      "frame": [
+        "Wormhole ASIC 1"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-link",
+      "title": "On-board die-to-die link",
+      "text": "the two ASICs are joined by TWO independent Ethernet links — the same fabric that runs card to card, but routed as differential pairs on the PCB instead of through a connector. tt-metal types them separately for that reason: a TRACE port, not a Warp or QSFP-DD one.",
+      "frame": [
+        "On-board die-to-die link"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-qsfp",
+      "title": "2 × QSFP-DD 200G",
+      "text": "both cages are wired to ASIC 0.",
+      "frame": [
+        "2 × QSFP-DD 200G"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-warp",
+      "title": "2 × Warp 100",
+      "text": "one connector per die, not a pair that mixes both.",
+      "frame": [
+        "2 × Warp 100"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-slot",
+      "title": "PCIe 4.0 ×16 edge",
+      "text": "the card's edge connector — a board part.",
+      "frame": [
+        "PCIe 4.0 ×16 edge"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

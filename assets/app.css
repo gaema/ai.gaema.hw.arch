@@ -619,6 +619,11 @@ dl.spec-grid dd { margin: 2px 0 0; font-weight: 600; }
 .static-page li small { color: var(--ink-dim); }
 .static-page .fold { margin: 2px 0 0; color: var(--ink-dim); font-size: 12.5px; }
 .static-page h3 { font-size: 15px; margin: 18px 0 6px; }
+/* The 3D panel under the die map: closed, and empty until asked. */
+.view3d { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.view3d summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.view3d-note { font-size: 12.5px; color: var(--ink-dim); max-width: 80ch; margin: 8px 0 10px; }
+.view3d-frame { display: block; width: 100%; height: min(70vh, 560px); border: 1px solid var(--line); border-radius: 8px; background: #111; }
 .see-also { padding: 0 0 40px; font-size: 12.5px; color: var(--ink-dim); }
 .see-also h2 { font-size: 14px; color: var(--ink); margin: 0 0 6px; }
 .see-also ul { margin: 0; padding-left: 18px; columns: 2 260px; column-gap: 24px; }

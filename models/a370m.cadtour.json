@@ -1,0 +1,96 @@
+{
+  "cadtour": 2,
+  "title": "Arc A370M — the logical floorplan in 3D",
+  "model": "a370m.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Arc A370M",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "h-xc0",
+      "title": "Xe-core 0 … Xe-core 7 (8)",
+      "text": "the block a thread group is scheduled onto: sixteen vector engines, sixteen XMX matrix engines, and 192 KB of L1 and shared-local memory behind them.",
+      "frame": [
+        "Xe-core 0",
+        "Xe-core 1",
+        "Xe-core 2",
+        "Xe-core 3",
+        "Xe-core 4",
+        "Xe-core 5",
+        "Xe-core 6",
+        "Xe-core 7"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-l2",
+      "title": "L2 cache — 4 MB",
+      "text": "the shared last level between the Xe-cores and the memory controllers, 4 MB on the ACM-G11 die",
+      "frame": [
+        "L2 cache — 4 MB"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-gddr",
+      "title": "GDDR6 memory controllers",
+      "text": "the controllers driving the 4 GB of GDDR6 across a 64-bit bus at 14 Gbps, for 112 GB/s.",
+      "frame": [
+        "GDDR6 memory controllers"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-cs",
+      "title": "Command streamer",
+      "text": "the die-wide front end.",
+      "frame": [
+        "Command streamer"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-pcie",
+      "title": "PCIe 4.0 ×8",
+      "text": "the host link.",
+      "frame": [
+        "PCIe 4.0 ×8"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-media",
+      "title": "Media engine",
+      "text": "fixed-function video encode and decode, independent of the Xe-cores, so a transcode runs at full rate without spending any compute.",
+      "frame": [
+        "Media engine"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

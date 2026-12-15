@@ -286,6 +286,49 @@ export function renderDieMap(sku, onOpenPath) {
   host.append(skip);
 
   maps.forEach((map, mi) => renderOneMap(host, map, onOpenPath, mi));
+  view3d(host, sku);
+}
+
+// ---------------------------------------------------------------------------
+// The optional 3D view: the same logical floorplan as a model in cad.place
+// (models/<id>.gltf and its tour, written by tools/gen-3d.mjs). Nothing is
+// requested from cad.place until the reader asks: the panel starts closed, and
+// opening it only explains; the frame is made by the button inside.
+export const VIEWER = "https://cad.place/";
+export function viewerUrl(base, id, embed) {
+  const abs = (p) => new URL(base + p, location.href).href;
+  const q = new URLSearchParams();
+  if (embed) q.set("embed", "1");
+  q.set("src", abs(`models/${id}.gltf`));
+  q.set("tour", abs(`models/${id}.cadtour.json`));
+  return VIEWER + "?" + q.toString();
+}
+function view3d(host, sku) {
+  const base = document.body.dataset.base || "";
+  const d = el("details", "view3d");
+  d.append(el("summary", null, "3D view (logical)"));
+  const p = el("p", "view3d-note");
+  p.append("The die map as a model you can turn, with a guided tour. It is the same logical "
+    + "floorplan, not a die photo: every block is a flat tile at its place on the map, and only a "
+    + "separate board or a die stacked on another is raised. It opens in cad.place, a 3D viewer on "
+    + "another site, so nothing is loaded from there until you press the button. ");
+  const open = el("a", null, "Open in cad.place ↗");
+  open.href = viewerUrl(base, sku.id, false);
+  open.target = "_blank";
+  open.rel = "noopener";
+  p.append(open);
+  const load = el("button", "chip view3d-load", "Load the 3D view here");
+  load.type = "button";
+  load.addEventListener("click", () => {
+    const f = el("iframe", "view3d-frame");
+    f.src = viewerUrl(base, sku.id, true);
+    f.title = `${sku.name} — logical floorplan in 3D (cad.place)`;
+    f.allow = "fullscreen";
+    f.referrerPolicy = "strict-origin";
+    load.replaceWith(f);
+  });
+  d.append(p, load);
+  host.append(d);
 }
 
 // ---------------------------------------------------------------------------

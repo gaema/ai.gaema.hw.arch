@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Arc Graphics 140V</h1>
@@ -90,6 +90,7 @@
     </ul>
     <p class="note">Drawn as labelled bands rather than a topology: the claim is only that every Xe-core reaches L2 and the package memory through the fabric, and that the memory itself is reached through the same path the CPU uses.</p>
     <p class="note">Nothing here is drawn as disabled: 8 Xe-cores. The map draws the GPU block; the CPU cores and NPU it shares the tile with are represented by the one edge they meet at, the package memory. A logical floorplan, not a die photo. The grouping and the edge/centre arrangement follow the vendor's own block diagram where one is published; the geometry does not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon. In particular the cache bands are drawn as single blocks for legibility: on the GPUs here the last-level cache is BANKED into slices, so it is physically distributed rather than being one slab in the middle.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Flnl-arc140v.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Flnl-arc140v.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>Arc Graphics 140V</strong> <small>Compute</small>: the Xe2 graphics block on the Lunar Lake compute tile — 8 Xe-cores, 64 XMX engines and 8 MiB of L2 in front of LPDDR5X soldered into the package. The interesting difference from the discrete cards is what is not here: no frame buffer, no PCIe endpoint, no power socket. The CPU beside it is its host and shares the same package memory</p>
     <ul>

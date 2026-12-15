@@ -1,0 +1,103 @@
+{
+  "cadtour": 2,
+  "title": "Radeon AI PRO R9700 — the logical floorplan in 3D",
+  "model": "r9700.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Radeon AI PRO R9700",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "h-se0",
+      "title": "Shader Engine 0 … Shader Engine 3 (4)",
+      "text": "sixteen compute units in two arrays, with their own geometry and rasterization front end.",
+      "frame": [
+        "Shader Engine 0",
+        "Shader Engine 1",
+        "Shader Engine 2",
+        "Shader Engine 3"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-l2",
+      "title": "L2 cache",
+      "text": "8 MB shared by all four shader engines — the last level that is a cache in the ordinary sense, backing the per-array L1s.",
+      "frame": [
+        "L2 cache"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-mall",
+      "title": "Infinity Cache",
+      "text": "64 MB attached to the memory side rather than the core side, so a hit never reaches the GDDR6 bus at all.",
+      "frame": [
+        "Infinity Cache"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-gddr",
+      "title": "GDDR6 memory controllers",
+      "text": "the four controllers driving the card's GDDR6.",
+      "frame": [
+        "GDDR6 memory controllers"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-cp",
+      "title": "Command processor",
+      "text": "the front end.",
+      "frame": [
+        "Command processor"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-pcie",
+      "title": "PCIe 5.0 ×16",
+      "text": "the host link. 16 lanes of PCIe 5.0, about 63 GB/s each way — roughly a tenth of this card's own 640 GB/s, so anything that has to cross it is a different performance regime from anything that stays in VRAM",
+      "frame": [
+        "PCIe 5.0 ×16"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-media",
+      "title": "Media engine",
+      "text": "fixed-function video encode and decode, independent of the shader array, so transcoding runs without consuming compute.",
+      "frame": [
+        "Media engine"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

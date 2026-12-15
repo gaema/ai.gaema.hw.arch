@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Arc A370M</h1>
@@ -92,6 +92,7 @@
     </ul>
     <p class="note">Drawn as a labelled fabric band between the compute field and the cache, because the claim is only that every Xe-core reaches L2 and memory through it. Xe-HPG has no per-tile router to draw.</p>
     <p class="note">No Xe-core is drawn as disabled: 8 Xe-cores in 2 render slices is the whole ACM-G11 die. The memory interface is cut: 64 bits of the die's 96. A logical floorplan, not a die photo. The grouping and the edge/centre arrangement follow the vendor's own block diagram where one is published; the geometry does not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon. In particular the cache bands are drawn as single blocks for legibility: on the GPUs here the last-level cache is BANKED into slices, so it is physically distributed rather than being one slab in the middle.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fa370m.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fa370m.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>Arc A370M</strong> <small>Compute</small>: one DG2-128 configuration of the Xe-HPG die on a laptop mainboard — 8 Xe-cores, 128 execution units and 128 XMX matrix engines behind a 64-bit GDDR6 interface at 112 GB/s. The AI-relevant line of first-generation Arc cut to its smallest: the matrix path is the same instruction family as the desktop cards, and the 4 GB × 112 GB/s behind it is what a workload actually runs against</p>
     <ul>

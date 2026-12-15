@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Radeon 610M (gfx1036)</h1>
@@ -82,6 +82,7 @@
     </ul>
     <p class="note">Drawn as a labelled band: the two units reach L1, L2 and the host-memory path through the array fabric. This is not a mesh; there is no router-per-tile geometry to draw.</p>
     <p class="note">This map draws the graphics block, not the processor package: the CPU cores and DDR5 controllers this iGPU lives beside are represented only by the host-memory edge, because they are not on the block being drawn. A logical floorplan, not a die photo. The grouping and the edge/centre arrangement follow the vendor's own block diagram where one is published; the geometry does not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon. In particular the cache bands are drawn as single blocks for legibility: on the GPUs here the last-level cache is BANKED into slices, so it is physically distributed rather than being one slab in the middle.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fgfx1036.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fgfx1036.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>Radeon 610M (gfx1036)</strong> <small>Compute</small>: a two-compute-unit RDNA 2 graphics block inside the processor package — 128 stream processors, with no matrix engine, no frame buffer and no PCIe of its own. The CPU it sits beside is its host, and the machine's DDR5 is its memory; everything a discrete card owns privately, this part shares</p>
     <ul>

@@ -1,0 +1,171 @@
+{
+  "cadtour": 2,
+  "title": "DGX Spark — the logical floorplan in 3D",
+  "model": "dgx-spark.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "DGX Spark",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "shared-memory",
+      "title": "One memory, two masters",
+      "text": "Two of the eight 32-bit LPDDR5X interfaces that make the 256-bit bus.",
+      "frame": [
+        "LPDDR5X (2 × 32-bit)",
+        "LPDDR5X (2 × 32-bit) #2",
+        "LPDDR5X (2 × 32-bit) #3",
+        "LPDDR5X (2 × 32-bit) #4",
+        "X925 (core 0)",
+        "X925 (core 1)",
+        "X925 (core 2)",
+        "X925 (core 3)",
+        "X925 (core 4)",
+        "A725 (core 5)",
+        "A725 (core 6)",
+        "A725 (core 7)",
+        "A725 (core 8)",
+        "A725 (core 9)",
+        "X925 (core 0) #2",
+        "X925 (core 1) #2",
+        "X925 (core 2) #2",
+        "X925 (core 3) #2",
+        "X925 (core 4) #2",
+        "A725 (core 5) #2",
+        "A725 (core 6) #2",
+        "A725 (core 7) #2",
+        "A725 (core 8) #2",
+        "A725 (core 9) #2"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "ghost",
+      "colour": {
+        "LPDDR5X (2 × 32-bit)": "#ff6a00",
+        "LPDDR5X (2 × 32-bit) #2": "#ff6a00",
+        "LPDDR5X (2 × 32-bit) #3": "#ff6a00",
+        "LPDDR5X (2 × 32-bit) #4": "#ff6a00",
+        "X925 (core 0)": "#ff6a00",
+        "X925 (core 1)": "#ff6a00",
+        "X925 (core 2)": "#ff6a00",
+        "X925 (core 3)": "#ff6a00",
+        "X925 (core 4)": "#ff6a00",
+        "A725 (core 5)": "#ff6a00",
+        "A725 (core 6)": "#ff6a00",
+        "A725 (core 7)": "#ff6a00",
+        "A725 (core 8)": "#ff6a00",
+        "A725 (core 9)": "#ff6a00",
+        "X925 (core 0) #2": "#ff6a00",
+        "X925 (core 1) #2": "#ff6a00",
+        "X925 (core 2) #2": "#ff6a00",
+        "X925 (core 3) #2": "#ff6a00",
+        "X925 (core 4) #2": "#ff6a00",
+        "A725 (core 5) #2": "#ff6a00",
+        "A725 (core 6) #2": "#ff6a00",
+        "A725 (core 7) #2": "#ff6a00",
+        "A725 (core 8) #2": "#ff6a00",
+        "A725 (core 9) #2": "#ff6a00"
+      }
+    },
+    {
+      "id": "h-gpu",
+      "title": "Blackwell GPU die",
+      "text": "the GPU half of the package: 48 streaming multiprocessors in 4 GPCs — 6,144 CUDA cores and 48 fifth-generation Tensor Cores — behind 24 MB of L2, at a 2.4 GHz boost clock.",
+      "frame": [
+        "Blackwell GPU die"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-cpu",
+      "title": "Arm CPU die",
+      "text": "twenty Arm v9.2 cores in two clusters, each of five Cortex-X925 and five Cortex-A725, with 16 MB of L3 in one cluster and 8 MB in the other.",
+      "frame": [
+        "Arm CPU die"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-c2c",
+      "title": "NVLink-C2C",
+      "text": "the die-to-die interconnect inside the package, and the reason the two dies behave as one coherent machine.",
+      "frame": [
+        "NVLink-C2C"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-fabric",
+      "title": "Coherent memory fabric",
+      "text": "one address space over the LPDDR5X, seen the same way by both dies.",
+      "frame": [
+        "Coherent memory fabric"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-mem",
+      "title": "128 GB LPDDR5X",
+      "text": "the system memory, and the GPU's memory, and the same bytes. 256 bits wide for 273 GB/s.",
+      "frame": [
+        "128 GB LPDDR5X"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-nic",
+      "title": "ConnectX-7 NIC — 200 Gb/s, 2 × QSFP",
+      "text": "the scale-out link, and the only high-rate path off the box.",
+      "frame": [
+        "ConnectX-7 NIC — 200 Gb/s, 2 × QSFP"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-nvme",
+      "title": "NVMe — up to 4 TB",
+      "text": "up to 4 TB of self-encrypting NVMe storage",
+      "frame": [
+        "NVMe — up to 4 TB"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-display",
+      "title": "Display outputs",
+      "text": "HDMI 2.1a plus up to three DisplayPort streams over USB-C; idle on a box doing only inference",
+      "frame": [
+        "Display outputs"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

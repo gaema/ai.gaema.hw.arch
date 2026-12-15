@@ -1,0 +1,191 @@
+{
+  "cadtour": 2,
+  "title": "Blackhole p300c — the logical floorplan in 3D",
+  "model": "p300c.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Blackhole p300c",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon. A grey plate is one circuit board.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "board",
+      "title": "Two boards",
+      "text": "Each plate is one card. Between the two there is only a cable: nothing on one card is part of the other's fabric.",
+      "frame": [
+        "Board — One p300c card — one PCB",
+        "Board — Card A — one p300c, one PCB",
+        "Board — Card B — one p300c, one PCB"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "none"
+    },
+    {
+      "id": "ethernet",
+      "title": "The Ethernet tiles",
+      "text": "Ethernet channel 0.",
+      "frame": [
+        "ETH (ch 0)",
+        "ETH (ch 2)",
+        "ETH (ch 4)",
+        "ETH (ch 6)",
+        "ETH (ch 8)",
+        "ETH (ch 10)",
+        "ETH (ch 12)",
+        "ETH (ch 13)",
+        "ETH (ch 11)",
+        "ETH (ch 9)",
+        "ETH (ch 7)",
+        "ETH (ch 5)",
+        "ETH (ch 3)",
+        "ETH (ch 1)",
+        "ETH (ch 0) #2",
+        "ETH (ch 2) #2",
+        "ETH (ch 4) #2",
+        "ETH (ch 6) #2",
+        "ETH (ch 8) #2",
+        "ETH (ch 10) #2",
+        "ETH (ch 12) #2",
+        "ETH (ch 13) #2",
+        "ETH (ch 11) #2",
+        "ETH (ch 9) #2",
+        "ETH (ch 7) #2",
+        "ETH (ch 5) #2",
+        "ETH (ch 3) #2",
+        "ETH (ch 1) #2"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "ghost",
+      "colour": {
+        "ETH (ch 0)": "#ff6a00",
+        "ETH (ch 2)": "#ff6a00",
+        "ETH (ch 4)": "#ff6a00",
+        "ETH (ch 6)": "#ff6a00",
+        "ETH (ch 8)": "#ff6a00",
+        "ETH (ch 10)": "#ff6a00",
+        "ETH (ch 12)": "#ff6a00",
+        "ETH (ch 13)": "#ff6a00",
+        "ETH (ch 11)": "#ff6a00",
+        "ETH (ch 9)": "#ff6a00",
+        "ETH (ch 7)": "#ff6a00",
+        "ETH (ch 5)": "#ff6a00",
+        "ETH (ch 3)": "#ff6a00",
+        "ETH (ch 1)": "#ff6a00",
+        "ETH (ch 0) #2": "#ff6a00",
+        "ETH (ch 2) #2": "#ff6a00",
+        "ETH (ch 4) #2": "#ff6a00",
+        "ETH (ch 6) #2": "#ff6a00",
+        "ETH (ch 8) #2": "#ff6a00",
+        "ETH (ch 10) #2": "#ff6a00",
+        "ETH (ch 12) #2": "#ff6a00",
+        "ETH (ch 13) #2": "#ff6a00",
+        "ETH (ch 11) #2": "#ff6a00",
+        "ETH (ch 9) #2": "#ff6a00",
+        "ETH (ch 7) #2": "#ff6a00",
+        "ETH (ch 5) #2": "#ff6a00",
+        "ETH (ch 3) #2": "#ff6a00",
+        "ETH (ch 1) #2": "#ff6a00"
+      }
+    },
+    {
+      "id": "leaves",
+      "title": "What leaves the card",
+      "text": "The connectors at the card's edge: where a link stops being a trace and becomes a cable or a slot.",
+      "frame": [
+        "Warp 400 · port 1 (fitted here · A0 ch 7/9 · A1 ch 3/6)",
+        "Warp 400 · port 2 (empty here · A0 ch 5/4 · A1 ch 2/4)",
+        "PCIe 5.0 ×16 (card edge · to the host)",
+        "Warp 1 (fitted)",
+        "Warp 2 (empty)",
+        "ARP6 (cable)",
+        "Warp 2 (fitted)",
+        "Warp 1 (empty)",
+        "PCIe 5.0 ×16 (card A edge · to the host)",
+        "PCIe 5.0 ×16 (card B edge · to the host)"
+      ],
+      "from": "iso",
+      "margin": 1.6,
+      "dim": "ghost",
+      "colour": {
+        "Warp 400 · port 1 (fitted here · A0 ch 7/9 · A1 ch 3/6)": "#ff6a00",
+        "Warp 400 · port 2 (empty here · A0 ch 5/4 · A1 ch 2/4)": "#ff6a00",
+        "PCIe 5.0 ×16 (card edge · to the host)": "#ff6a00",
+        "Warp 1 (fitted)": "#ff6a00",
+        "Warp 2 (empty)": "#ff6a00",
+        "ARP6 (cable)": "#ff6a00",
+        "Warp 2 (fitted)": "#ff6a00",
+        "Warp 1 (empty)": "#ff6a00",
+        "PCIe 5.0 ×16 (card A edge · to the host)": "#ff6a00",
+        "PCIe 5.0 ×16 (card B edge · to the host)": "#ff6a00"
+      }
+    },
+    {
+      "id": "h-asic0",
+      "title": "Blackhole ASIC 0",
+      "text": "PCIe core (11,0) is fused off here, so this die's live host interface is (2,0) — the mirror of ASIC 1",
+      "frame": [
+        "Blackhole ASIC 0"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-asic1",
+      "title": "Blackhole ASIC 1",
+      "text": "PCIe core (2,0) is fused off here, so this die's live host interface is (11,0) — the mirror of ASIC 0",
+      "frame": [
+        "Blackhole ASIC 1"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-link",
+      "title": "On-board die-to-die link",
+      "text": "the two ASICs are joined by TWO independent Ethernet links — the same fabric that runs card to card, but routed as differential pairs on the PCB instead of through a connector. tt-metal types them separately for that reason: a TRACE port, not a Warp or QSFP-DD one.",
+      "frame": [
+        "On-board die-to-die link"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-warp",
+      "title": "Warp 400 card-to-card ports",
+      "text": "the only way OFF the card, and a single connector takes channels from BOTH dies rather than one per die.",
+      "frame": [
+        "Warp 400 card-to-card ports"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-slot",
+      "title": "PCIe 5.0 ×16 edge",
+      "text": "the card's edge connector — a board part.",
+      "frame": [
+        "PCIe 5.0 ×16 edge"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

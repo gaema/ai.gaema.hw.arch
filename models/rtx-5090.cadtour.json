@@ -1,0 +1,99 @@
+{
+  "cadtour": 2,
+  "title": "GeForce RTX 5090 — the logical floorplan in 3D",
+  "model": "rtx-5090.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "GeForce RTX 5090",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "h-gpc0",
+      "title": "GPC 0 … GPC 10 (11)",
+      "text": "a graphics processing cluster: eight TPCs — sixteen SMs — behind their own raster engine.",
+      "frame": [
+        "GPC 0",
+        "GPC 1",
+        "GPC 2",
+        "GPC 3",
+        "GPC 4",
+        "GPC 5",
+        "GPC 6",
+        "GPC 7",
+        "GPC 8",
+        "GPC 9",
+        "GPC 10"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-l2",
+      "title": "L2 cache — undefined",
+      "text": "the last level before DRAM, shared by every GPC and cut into slices — one per memory partition — reached through the GPC⇄L2 crossbar.",
+      "frame": [
+        "L2 cache — undefined"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-mem",
+      "title": "GDDR7 memory controllers",
+      "text": "sixteen 32-bit controllers making a 512-bit interface onto 32 GB of GDDR7, for 1,792 GB/s.",
+      "frame": [
+        "GDDR7 memory controllers"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-gigathread",
+      "title": "GigaThread engine",
+      "text": "the die-level scheduler.",
+      "frame": [
+        "GigaThread engine"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-pcie",
+      "title": "PCIe 5.0 ×16",
+      "text": "the host link. 16 lanes of PCIe 5.0, about 63 GB/s each way — roughly 3.5% of this card's own memory bandwidth, which is why a working set that has to stream from host memory performs nothing like one that fits in VRAM",
+      "frame": [
+        "PCIe 5.0 ×16"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-nvenc",
+      "title": "NVENC / NVDEC",
+      "text": "dedicated video encode (NVENC) and decode (NVDEC) blocks, entirely separate from the SMs — so a transcode runs at full rate while the shader array is busy with something else, and consumes no CUDA cores doing it.",
+      "frame": [
+        "NVENC / NVDEC"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

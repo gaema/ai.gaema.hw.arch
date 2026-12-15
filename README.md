@@ -74,11 +74,42 @@ data/_throughput.js   every published peak rate, with the basis it was quoted
                       at — the one home for the numbers behind both the
                       comparison tables and the bars drawn from them
 robots.txt            open to every crawler, AI crawlers included; names the sitemap
-sitemap.xml, llms.txt written by tools/gen-static.mjs, as is the card list in
-                      index.html that a reader without JavaScript sees
-tools/gen-static.mjs  writes those three from data/index.js; `--check` fails
+sitemap.xml, llms.txt, llms-full.txt, data/nav.js
+                      written by tools/gen-static.mjs, as are the card list
+                      in index.html and each page's no-script text (a part's
+                      spec card, blocks and hierarchy; a comparison's tables)
+models/<slug>.gltf, models/<slug>.cadtour.json
+                      each part's 3D model (text glTF, the buffer a data: URI)
+                      and its cad.place tour, written by tools/gen-3d.mjs
+                      through gen-static.mjs
+tools/gen-static.mjs  writes all of the above from data/; `--check` fails
                       when any of them is out of date
+tools/gen-3d.mjs      a part's die maps as a flat-tile model nested by the
+                      hierarchy, and its tour
 ```
+
+### The 3D view
+
+Each part page has a closed "3D view (logical)" panel under its die map. It
+loads nothing until the reader presses its button; then it frames cad.place
+(`https://cad.place/?embed=1&src=…&tour=…`) over this site's own
+`models/<slug>.gltf`, which GitHub Pages serves with
+`Access-Control-Allow-Origin: *`. That is the one thing on the site loaded
+from another origin, and only on request; the no-script text links to the
+same view instead.
+
+The model is the same logical floorplan as the 2D map, not silicon. Every
+block is a flat tile of one thickness at its grid position. The third axis
+carries only what the 2D map has to fake: a board group becomes a plate under
+its tiles, and a map's `planes` (`{ id, label, level, at }`, with `plane: id`
+on a tile) raise a die bonded on another — RK182x's stacked DRAM, drawn over
+the whole logic die because its footprint is not published. Tours are
+generated: an overview, the part's own section where 3D carries a fact
+(Tenstorrent boards and connectors, the stacked DRAM, a GPU's memory shared
+with its CPU), the hierarchy's top level with runs of identical blocks folded
+into one stop, and an exploded view. Before release, every tour must pass
+cad-viewer's `tests/check-tour.mjs` with no unknown part, and every model
+must reach `ready` in the viewer.
 
 After changing `data/` or adding a page, run `node tools/gen-static.mjs` (Node
 22 or later) and commit what it writes. Serving the site needs none of that.

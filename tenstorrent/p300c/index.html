@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Blackhole p300c</h1>
@@ -143,6 +143,7 @@
     </ul>
     <p class="note">Three kinds of connection, and the whole point of the map is that they are not the same. INSIDE a die, the NOC mesh — not drawn here; the map above draws it. BETWEEN the two dies OF ONE CARD, two Ethernet links routed as differential pairs on that card's own PCB, with no connector anywhere on the path. BETWEEN THE TWO CARDS, a Samtec ARP6 cable — the only hop here that leaves a PCB, and the reason the two cards are drawn as two outlines rather than one. Nothing is shared across it: no NOC, no memory, no address space. Four dies in a box are four devices that talk.</p>
     <p class="note">Board scale, so a die is one block: the 17 × 12 NOC grid inside each of these is the map above. THE TWO CARDS ARE THE SAME PART, which is what the two Warp 400 positions are for — each card populates the one its twin leaves empty, so the fitted connectors are offset and the cable crosses diagonally instead of running straight across. A and B are labels for this drawing; which physical position a given card populates is a property of how it is built for its place in the box, and tt-metal's board definition declares both positions without distinguishing them, so software describes a board with two where any one card has one.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fp300c.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fp300c.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>Blackhole p300c</strong> <small>Compute</small>: two Blackhole ASICs on one liquid-cooled board, behind a single PCIe 5.0 ×16 edge connector — but each die keeps its OWN live PCIe interface, so they do not share one. How the board fans two endpoints onto one connector is not drawn</p>
     <ul>

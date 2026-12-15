@@ -1,0 +1,92 @@
+{
+  "cadtour": 2,
+  "title": "Arc Pro B50 — the logical floorplan in 3D",
+  "model": "b50.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Arc Pro B50",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon.",
+      "view": "iso",
+      "frame": "all"
+    },
+    {
+      "id": "h-slice0",
+      "title": "Render Slice 0 … Render Slice 3 (4)",
+      "text": "the level Intel scales the product line by: four Xe-cores, four ray tracing units, and the geometry and rasterization front end that makes it a RENDER slice rather than just a group of cores. 4 slices make the B50, and a bigger or smaller part in this family is a different number of the same slice, not a different design",
+      "frame": [
+        "Render Slice 0",
+        "Render Slice 1",
+        "Render Slice 2",
+        "Render Slice 3"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-l2",
+      "title": "L2 cache",
+      "text": "shared across every render slice.",
+      "frame": [
+        "L2 cache"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-gddr",
+      "title": "GDDR6 memory controllers",
+      "text": "the controllers driving the card's 16 GB of GDDR6 across a 128-bit bus, for 224 GB/s.",
+      "frame": [
+        "GDDR6 memory controllers"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-cs",
+      "title": "Command streamer",
+      "text": "the die-wide front end.",
+      "frame": [
+        "Command streamer"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-pcie",
+      "title": "PCIe 5.0 ×8",
+      "text": "the host link, and the clearest sign of where this card sits: a mechanical ×16 connector with eight lanes wired, so about 31 GB/s each way instead of 63.",
+      "frame": [
+        "PCIe 5.0 ×8"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "h-media",
+      "title": "Media engine",
+      "text": "full fixed-function encode and decode for AV1, HEVC, H.264 and VP9, independent of the Xe-cores.",
+      "frame": [
+        "Media engine"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost"
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

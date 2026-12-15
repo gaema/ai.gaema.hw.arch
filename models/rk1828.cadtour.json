@@ -1,0 +1,121 @@
+{
+  "cadtour": 2,
+  "title": "RK1828 — the logical floorplan in 3D",
+  "model": "rk1828.gltf",
+  "steps": [
+    {
+      "id": "overview",
+      "title": "RK1828",
+      "text": "The die map in 3D. Every block is a flat tile at its place on the 2D map, all one thickness: height and size here are not silicon. One block sits physically on top of the others (DRAM — 5 GB); it is hidden here so the die shows, and lifted into view in the next step.",
+      "view": "iso",
+      "frame": "all",
+      "hide": [
+        "DRAM — 5 GB (3D-stacked · TSV / hybrid bonding)"
+      ]
+    },
+    {
+      "id": "stacked",
+      "title": "DRAM — 5 GB",
+      "text": "5 GB of DRAM stacked on the logic die (TSV / hybrid bonding). Drawn over the whole logic die because the stacked die's size and place are not published: not to scale.",
+      "frame": "all",
+      "dim": "none",
+      "colour": {
+        "DRAM — 5 GB (3D-stacked · TSV / hybrid bonding)": "#ff6a00"
+      },
+      "view": "iso"
+    },
+    {
+      "id": "h-cluster",
+      "title": "CPU / NPU cluster",
+      "text": "three 64-bit RISC-V cores, each with a private 128 KB L2, beside the eight RKNN NPU cores the chip's 20 TOPS INT8 is quoted across",
+      "frame": [
+        "CPU / NPU cluster"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost",
+      "hide": [
+        "DRAM — 5 GB (3D-stacked · TSV / hybrid bonding)"
+      ]
+    },
+    {
+      "id": "h-embedded",
+      "title": "Embedded memory",
+      "text": "everything the chip stores on the package: 512 KB of SRAM, the boot ROM, the fuses, and 5 GB of stacked DRAM",
+      "frame": [
+        "Embedded memory"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost",
+      "hide": [
+        "DRAM — 5 GB (3D-stacked · TSV / hybrid bonding)"
+      ]
+    },
+    {
+      "id": "h-media",
+      "title": "Multi-media processor",
+      "text": "fixed-function image blocks that run alongside the NPU",
+      "frame": [
+        "Multi-media processor"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost",
+      "hide": [
+        "DRAM — 5 GB (3D-stacked · TSV / hybrid bonding)"
+      ]
+    },
+    {
+      "id": "h-extmem",
+      "title": "External memory interface",
+      "text": "boot and storage only — SPI NOR and SD/eMMC.",
+      "frame": [
+        "External memory interface"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost",
+      "hide": [
+        "DRAM — 5 GB (3D-stacked · TSV / hybrid bonding)"
+      ]
+    },
+    {
+      "id": "h-conn",
+      "title": "Connectivity",
+      "text": "two combo PHYs, each one lane of PCIe 2.1 or USB 3.0, a separate USB 2.0 port, gigabit Ethernet and the low-speed buses.",
+      "frame": [
+        "Connectivity"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost",
+      "hide": [
+        "DRAM — 5 GB (3D-stacked · TSV / hybrid bonding)"
+      ]
+    },
+    {
+      "id": "h-sys",
+      "title": "System peripheral",
+      "text": "clocks, power, timers, DMA, crypto, mailboxes and the analogue monitors",
+      "frame": [
+        "System peripheral"
+      ],
+      "from": "top",
+      "margin": 1.4,
+      "dim": "ghost",
+      "hide": [
+        "DRAM — 5 GB (3D-stacked · TSV / hybrid bonding)"
+      ]
+    },
+    {
+      "id": "explode",
+      "title": "Exploded by the hierarchy",
+      "text": "Each block of the hierarchy pulled away from the rest, then its parts within it: the parts tree is the explorer's hierarchy.",
+      "view": "iso",
+      "frame": "all",
+      "explode": 0.5,
+      "explodeAlong": "assembly"
+    }
+  ]
+}

@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>DGX Spark</h1>
@@ -144,6 +144,7 @@
     </ul>
     <p class="note">NVLink-C2C joins the two dies, and the memory controllers are on the CPU die, so a GPU read of the LPDDR5X crosses the link. Off the box, the only path is the ConnectX-7 NIC, joined to the SoC by two independent PCIe 5.0 ×4 links rather than one ×8.</p>
     <p class="note">The two dies are drawn stacked with NVLink-C2C between them; the SM field is the GPU die's 48 SMs and the two rows above the link are the CPU die's twenty cores, one row per cluster. No harvest is drawn: 48 SMs in 4 GPCs. A logical floorplan, not a die photo. The grouping and the edge/centre arrangement follow the vendor's own block diagram where one is published; the geometry does not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon. In particular the cache bands are drawn as single blocks for legibility: on the GPUs here the last-level cache is BANKED into slices, so it is physically distributed rather than being one slab in the middle.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fdgx-spark.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fdgx-spark.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>DGX Spark</strong> <small>Compute</small>: one GB10 Superchip — an Arm CPU die and a Blackwell GPU die joined by NVLink-C2C — with 128 GB of LPDDR5X that both dies address coherently. The architectural fact worth carrying away is the one that has no analogue on the discrete cards here: there is no separate GPU memory. Capacity is shared with the operating system rather than reserved, and the 273 GB/s is the whole machine's, not the GPU's</p>
     <ul>

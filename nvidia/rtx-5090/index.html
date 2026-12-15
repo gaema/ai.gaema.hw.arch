@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>GeForce RTX 5090</h1>
@@ -174,6 +174,7 @@
     </ul>
     <p class="note">Drawn as the two crossbar bands the TPC field sits between. The L2 is sliced per memory partition, so a GPC's traffic can land in any slice — the crossbar is what makes 96 or 128 MB of slices behave as one shared cache. No NVLink on either of these cards: off-card, the only path is PCIe 5.0 ×16.</p>
     <p class="note">The full 12-GPC die is drawn, with this card's 11 dark TPCs greyed out — 1 whole GPC plus 3 single TPCs. The GPC, TPC and SM totals are real, so the SHAPE of the harvest is right; the positions drawn are illustrative. A logical floorplan, not a die photo. The grouping and the edge/centre arrangement follow the vendor's own block diagram where one is published; the geometry does not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon. In particular the cache bands are drawn as single blocks for legibility: on the GPUs here the last-level cache is BANKED into slices, so it is physically distributed rather than being one slab in the middle.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Frtx-5090.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Frtx-5090.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>GeForce RTX 5090</strong> <small>Compute</small>: one GB202 die on a PCIe 5.0 ×16 card, with 170 of its 192 SMs enabled — the consumer flagship of the Blackwell generation. Same silicon as the RTX PRO 6000, harvested harder and paired with 32 GB of GDDR7 instead of 96 GB, which is the difference that decides which models fit rather than how fast they run</p>
     <ul>

@@ -143,6 +143,10 @@ export function rk182x(o) {
         note: `An NPU core's weights and activations live in the ${o.dram} of stacked DRAM. A read leaves the core and lands in a DRAM die bonded directly above the logic — two named stops, and the second never leaves the package. The on-chip path between the two is not drawn.`,
       },
       interconnect: "Not drawn: no on-chip topology is asserted — no fabric band, no mesh, no routers. The blocks share one logic die and reach the stacked DRAM through it.",
+      // The 3D view (tools/gen-3d.mjs) lifts the DRAM onto its own plane over
+      // the logic die. Its footprint there is the whole die, because the
+      // stacked die's size and place are not published -- not to scale.
+      planes: [{ id: "stack", label: "DRAM stacked on the logic die", level: 1, at: [0, 0, 14, 6] }],
       tiles: [
         // --- left: system peripherals -------------------------------------
         { x: L, y: 0, w: 3, h: 1, kind: "sched", label: "Clock & reset · PMU", sub: "PLL · PVTPLL", path: "sys/clk",
@@ -204,7 +208,7 @@ export function rk182x(o) {
         { x: R, y: 4, w: 3, h: 1, kind: "fixed", label: "ROM · OTP", sub: "32 KB · 8 Kbit", path: "embedded/rom",
           detail: "32 KB of boot ROM, and 8 Kbit of one-time-programmable fuses, 6.5 Kbit of them for secure use.",
           specs: [["ROM", "32 KB"], ["OTP", "8 Kbit (6.5 Kbit secure)"]] },
-        { x: R, y: 5, w: 3, h: 1, kind: "memory", label: `DRAM — ${o.dram}`, sub: "3D-stacked · TSV / hybrid bonding", path: "embedded/dram",
+        { x: R, y: 5, w: 3, h: 1, kind: "memory", label: `DRAM — ${o.dram}`, sub: "3D-stacked · TSV / hybrid bonding", path: "embedded/dram", plane: "stack",
           detail: `${o.dram} of DRAM stacked on the logic die (TSV / hybrid bonding). There is no external DRAM interface, and capacity — ${o.dram} — is the line between this chip and its sibling. Drawn in the embedded-memory group; physically it is above the logic, not beside it.`,
           specs: [["Capacity", o.dram], ["Integration", "stacked on the logic die"], ["Bus width", "—"], ["Bandwidth", "—"]] },
       ],

@@ -36,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here, and nothing is loaded from another site unless you open the 3D view, which is cad.place.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Wormhole n300d</h1>
@@ -122,6 +122,7 @@
     </ul>
     <p class="note">The lines between tiles are the NOC — this die has no bus and no cache hierarchy, so the mesh IS the memory system. Every tile carries two NOC routers, links to its four orthogonal neighbours, and the dashed stubs at the borders are the wrap: the mesh closes into a torus, so an edge tile is not a dead end. The links run straight THROUGH the disabled Tensix rows: harvesting turns off a tile's compute, and a row that stopped routing would sever the die, so the routers must survive. Tenstorrent does not say so explicitly — it is the only reading the topology allows, not a quoted fact. The two planes are not the same route: NoC 0 travels rightwards as needed, turns at most once, then downwards; NoC 1 goes upwards then leftwards. The band between the dies is BOARD, not silicon: the TWO die-to-die links, drawn as two columns because that is what they are. Read a column downwards and you have the whole path — ASIC 0's MAC/PCS, the pairs crossing the PCB, and the same stack in reverse on ASIC 1. Neither link leaves the card, and there is no connector anywhere on that path; tt-metal types them as TRACE ports for exactly that reason. They are also the host's only path onto ASIC 1. The QSFP-DD cages sit on the top edge, both wired to ASIC 0. Each Warp 100 connector belongs to one die: port 1 to ASIC 0, port 2 to ASIC 1. The two dies share no NOC, so every byte between them takes the PCB path.</p>
     <p class="note">Both dies are drawn in the DEFAULT configuration: two Tensix rows disabled on each, and ASIC 1's PCIe tile not on the host path. Each die is its own 10 × 12 coordinate space, so both grids run x = 0…9 and y = 0…11 independently, with Y = 0 at the top of each die on this map so the Ethernet rows that leave the die face the board parts they are wired to.</p>
+    <p><a href="https://cad.place/?src=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fn300d.gltf&amp;tour=https%3A%2F%2Farch.hw.gaema.ai%2Fmodels%2Fn300d.cadtour.json" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> <small>(a viewer on another site; logical, not a die photo)</small></p>
     <h2 class="section-h">Hierarchy — what is inside what</h2>
     <p><strong>Wormhole n300d</strong> <small>Compute</small>: two Wormhole ASICs on one actively cooled board, behind a single PCIe 4.0 ×16 function — the second die is not a second PCIe device</p>
     <ul>

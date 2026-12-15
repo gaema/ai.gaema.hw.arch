@@ -5,6 +5,8 @@
 //                replaces it with the full cards once it runs), and the
 //                site's WebSite JSON-LD between the page-meta markers
 //   sitemap.xml  every page with its own URL; redirect stubs are left out
+//   models/      each part's 3D model (<id>.gltf, text) and cad.place tour
+//                (<id>.cadtour.json), from tools/gen-3d.mjs
 //   llms.txt     a short plain-text index of the site
 //   <page>/index.html, for every sitemap page but the home page:
 //                a canonical link (and a description if the shell has none)
@@ -27,7 +29,7 @@
 // gets today's date.
 // Run with Node 22 or later, from anywhere.
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -56,6 +58,7 @@ const {
   THROUGHPUT_HEAD, BANDWIDTH_HEAD, UNSTATED_HEAD, BANDWIDTH_LEDE, UNSTATED_LEDE,
 } = await mod("assets/compare-rows.js");
 const skus = await loadAll();
+const { build3d } = await mod("tools/gen-3d.mjs");
 
 const esc = (s) => String(s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -246,6 +249,12 @@ function llmsFull() {
 const byId = new Map(skus.map((s) => [s.id, s]));
 const NOSCRIPT_TAIL = " There is no tracking here and no third-party code &mdash; everything is "
   + "served from this domain.";
+// A part page has one exception: its optional 3D view, which opens in cad.place.
+const NOSCRIPT_TAIL_PART = " There is no tracking here, and nothing is loaded from another site "
+  + "unless you open the 3D view, which is cad.place.";
+const VIEWER = "https://cad.place/";
+const viewerLink = (s) => `${VIEWER}?src=${encodeURIComponent(`${ORIGIN}models/${s.id}.gltf`)}`
+  + `&tour=${encodeURIComponent(`${ORIGIN}models/${s.id}.cadtour.json`)}`;
 
 const dl = (rows, id) => `    <dl class="spec-grid"${id ? ` id="${id}"` : ""}>\n`
   + rows.map(([k, v]) => `      <div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("\n")
@@ -331,7 +340,9 @@ function skuBlock(s) {
   if (s.dieNote) out.push(`    <p class="note">${esc(s.dieNote)}</p>`);
   const maps = [].concat(s.dieMap || [], s.dieMaps || []);
   if (maps.length) {
-    out.push(`    <h2 class="section-h">${maps.length > 1 ? "Maps" : "Die map"} — the blocks</h2>`, ...maps.map(tilesHtml));
+    out.push(`    <h2 class="section-h">${maps.length > 1 ? "Maps" : "Die map"} — the blocks</h2>`, ...maps.map(tilesHtml),
+      `    <p><a href="${esc(viewerLink(s))}" rel="noopener">The same floorplan in 3D, with a guided tour, in cad.place</a> `
+      + `<small>(a viewer on another site; logical, not a die photo)</small></p>`);
   }
   if (s.root) {
     out.push(`    <h2 class="section-h">Hierarchy — what is inside what</h2>`,
@@ -345,7 +356,7 @@ function skuBlock(s) {
   return {
     noscript: "<strong>The diagrams need JavaScript.</strong> The die map and the hierarchy "
       + "are drawn in the browser from the same data module as the text below; with "
-      + "scripting off, the same blocks are listed instead." + NOSCRIPT_TAIL,
+      + "scripting off, the same blocks are listed instead." + NOSCRIPT_TAIL_PART,
     body: out.join("\n"),
     description: firstSentence(s.tagline),
   };
@@ -650,6 +661,11 @@ const outputs = {
   "llms.txt": llms(),
   "llms-full.txt": llmsFull(),
   "data/nav.js": navJs(),
+  ...Object.fromEntries(skus.flatMap((s) => {
+    const m = build3d(s);
+    return m ? [[`models/${s.id}.gltf`, JSON.stringify(m.gltf) + "\n"],
+      [`models/${s.id}.cadtour.json`, JSON.stringify(m.tour, null, 2) + "\n"]] : [];
+  })),
 };
 
 let stale = 0;
@@ -659,6 +675,7 @@ for (const [f, text] of Object.entries(outputs)) {
     console.error(`out of date: ${f}`);
     stale++;
   } else {
+    mkdirSync(dirname(join(ROOT, f)), { recursive: true });
     writeFileSync(join(ROOT, f), text);
     console.log(`wrote ${f}`);
   }
