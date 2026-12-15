@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#f7f8f9"/>
+<rect x="0" y="0" width="1200" height="10" fill="#0068b5"/>
+<g font-family="Liberation Sans, Arial, Helvetica, DejaVu Sans, sans-serif">
+<text x="60" y="78" font-size="24" font-weight="700" fill="#0068b5" letter-spacing="2">INTEL</text>
+<text x="60" y="140" font-size="60" font-weight="700" fill="#1a1d21">Arc A370M</text>
+<text x="60" y="186" font-size="28" fill="#586069">Xe-HPG (Alchemist) · DG2-128</text>
+<rect x="48" y="208" width="1104" height="354" rx="14" fill="#ffffff" stroke="#e3e6ea"/>
+<rect x="341.3" y="221.7" width="126.8" height="43.8" rx="4.0" fill="#eef0f4" stroke="#4a525e" stroke-width="1.8"/>
+<rect x="471.5" y="221.7" width="191.9" height="43.8" rx="4.0" fill="#eff3dd" stroke="#5a6a1f" stroke-width="1.8"/>
+<rect x="666.8" y="221.7" width="191.9" height="43.8" rx="4.0" fill="#fbe8ee" stroke="#b03a5b" stroke-width="1.8"/>
+<rect x="341.3" y="268.8" width="257.0" height="43.8" rx="4.0" fill="#fbf0dd" stroke="#b06a00" stroke-width="1.8"/>
+<rect x="601.7" y="268.8" width="257.0" height="43.8" rx="4.0" fill="#fbf0dd" stroke="#b06a00" stroke-width="1.8"/>
+<rect x="341.3" y="316.0" width="517.4" height="43.8" rx="4.0" fill="#e2f5f1" stroke="#0f8a7a" stroke-width="1.8"/>
+<rect x="341.3" y="363.1" width="517.4" height="43.8" rx="4.0" fill="#eee9fa" stroke="#6b4bc4" stroke-width="1.8"/>
+<rect x="341.3" y="410.3" width="126.8" height="43.8" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.8"/>
+<rect x="471.5" y="410.3" width="126.8" height="43.8" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.8"/>
+<rect x="601.7" y="410.3" width="126.8" height="43.8" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.8"/>
+<rect x="731.9" y="410.3" width="126.8" height="43.8" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.8"/>
+<rect x="341.3" y="457.4" width="126.8" height="43.8" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.8"/>
+<rect x="471.5" y="457.4" width="126.8" height="43.8" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.8"/>
+<rect x="601.7" y="457.4" width="126.8" height="43.8" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.8"/>
+<rect x="731.9" y="457.4" width="126.8" height="43.8" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.8"/>
+<rect x="341.3" y="504.5" width="517.4" height="43.8" rx="4.0" fill="#fbe8ee" stroke="#b03a5b" stroke-width="1.8"/>
+<text x="60" y="604" font-size="22" fill="#586069">Logical floorplan, not a die photo</text>
+<text x="1140" y="604" font-size="22" font-weight="700" fill="#1a1d21" text-anchor="end">arch.hw.gaema.ai</text>
+</g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#f7f8f9"/>
+<rect x="0" y="0" width="1200" height="10" fill="#0068b5"/>
+<g font-family="Liberation Sans, Arial, Helvetica, DejaVu Sans, sans-serif">
+<text x="60" y="78" font-size="24" font-weight="700" fill="#0068b5" letter-spacing="2">INTEL</text>
+<text x="60" y="140" font-size="60" font-weight="700" fill="#1a1d21">Arc Pro B50</text>
+<text x="60" y="186" font-size="28" fill="#586069">Xe2 (Battlemage) · BMG-G21</text>
+<rect x="48" y="208" width="1104" height="354" rx="14" fill="#ffffff" stroke="#e3e6ea"/>
+<rect x="449.1" y="221.0" width="112.0" height="25.5" rx="4.0" fill="#eef0f4" stroke="#4a525e" stroke-width="1.0"/>
+<rect x="563.0" y="221.0" width="112.0" height="25.5" rx="4.0" fill="#eff3dd" stroke="#5a6a1f" stroke-width="1.0"/>
+<rect x="676.9" y="221.0" width="74.0" height="25.5" rx="4.0" fill="#fbe8ee" stroke="#b03a5b" stroke-width="1.0"/>
+<rect x="449.1" y="248.5" width="149.9" height="25.5" rx="4.0" fill="#fbf0dd" stroke="#b06a00" stroke-width="1.0"/>
+<rect x="601.0" y="248.5" width="149.9" height="25.5" rx="4.0" fill="#fbf0dd" stroke="#b06a00" stroke-width="1.0"/>
+<rect x="449.1" y="276.0" width="301.8" height="25.5" rx="4.0" fill="#e2f5f1" stroke="#0f8a7a" stroke-width="1.0"/>
+<rect x="449.1" y="303.5" width="301.8" height="25.5" rx="4.0" fill="#eee9fa" stroke="#6b4bc4" stroke-width="1.0"/>
+<rect x="449.1" y="331.0" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="525.0" y="331.0" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="601.0" y="331.0" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="676.9" y="331.0" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="449.1" y="358.5" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="525.0" y="358.5" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="601.0" y="358.5" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="676.9" y="358.5" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="449.1" y="386.0" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="525.0" y="386.0" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="601.0" y="386.0" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="676.9" y="386.0" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="449.1" y="413.5" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="525.0" y="413.5" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="601.0" y="413.5" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="676.9" y="413.5" width="74.0" height="25.5" rx="4.0" fill="#eef3ff" stroke="#1f6feb" stroke-width="1.0"/>
+<rect x="449.1" y="441.0" width="74.0" height="25.5" rx="4.0" fill="#f2f3f5" stroke="#656d79" stroke-width="1.0"/>
+<rect x="525.0" y="441.0" width="74.0" height="25.5" rx="4.0" fill="#f2f3f5" stroke="#656d79" stroke-width="1.0"/>
+<rect x="601.0" y="441.0" width="74.0" height="25.5" rx="4.0" fill="#f2f3f5" stroke="#656d79" stroke-width="1.0"/>
+<rect x="676.9" y="441.0" width="74.0" height="25.5" rx="4.0" fill="#f2f3f5" stroke="#656d79" stroke-width="1.0"/>
+<rect x="449.1" y="468.5" width="301.8" height="25.5" rx="4.0" fill="#eee9fa" stroke="#6b4bc4" stroke-width="1.0"/>
+<rect x="449.1" y="496.0" width="149.9" height="25.5" rx="4.0" fill="#fbf0dd" stroke="#b06a00" stroke-width="1.0"/>
+<rect x="601.0" y="496.0" width="149.9" height="25.5" rx="4.0" fill="#fbf0dd" stroke="#b06a00" stroke-width="1.0"/>
+<rect x="449.1" y="523.5" width="301.8" height="25.5" rx="4.0" fill="#fbe8ee" stroke="#b03a5b" stroke-width="1.0"/>
+<text x="60" y="604" font-size="22" fill="#586069">Logical floorplan, not a die photo</text>
+<text x="1140" y="604" font-size="22" font-weight="700" fill="#1a1d21" text-anchor="end">arch.hw.gaema.ai</text>
+</g>
+</svg>

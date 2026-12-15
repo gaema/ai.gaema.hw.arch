@@ -60,6 +60,7 @@ const {
 } = await mod("assets/compare-rows.js");
 const skus = await loadAll();
 const { build3d } = await mod("tools/gen-3d.mjs");
+const { ogSvg, svgHash, OG_W, OG_H } = await mod("tools/gen-og.mjs");
 
 const esc = (s) => String(s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -510,10 +511,10 @@ const ldScript = (obj) => `<script type="application/ld+json">`
   + JSON.stringify({ "@context": "https://schema.org", ...obj }).replace(/</g, "\\u003c")
   + `</script>`;
 
-// Open Graph and Twitter card tags, text only: a link shared in a chat or a
-// feed shows the page's own title and description. (No image: one per part
-// would be a binary in the repository.)
-function ogTags(html, description, url, type) {
+// Open Graph and Twitter card tags: a link shared in a chat or a feed shows the
+// page's own title and description, and a part page also its share image
+// (og/<id>.png, rendered from og/<id>.svg by tools/gen-og.mjs --png).
+function ogTags(html, description, url, type, image) {
   const title = (/<title>(.*?)<\/title>/.exec(html) || [])[1];
   if (!title) throw new Error(`${url}: no <title>`);
   const raw = title.replace(/&amp;/g, "&");
@@ -523,7 +524,13 @@ function ogTags(html, description, url, type) {
     `<meta property="og:title" content="${esc(raw)}">`,
     `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:url" content="${esc(url)}">`,
-    `<meta name="twitter:card" content="summary">`,
+    ...(image ? [
+      `<meta property="og:image" content="${esc(ORIGIN + image.path)}">`,
+      `<meta property="og:image:width" content="${OG_W}">`,
+      `<meta property="og:image:height" content="${OG_H}">`,
+      `<meta property="og:image:alt" content="${esc(image.alt)}">`,
+      `<meta name="twitter:card" content="summary_large_image">`,
+    ] : [`<meta name="twitter:card" content="summary">`]),
   ].join("\n");
 }
 
@@ -585,7 +592,8 @@ function deepPage(page, current) {
     if (!block.description) throw new Error(`${file}: no description in the shell and none in the registry`);
     meta.push(`<meta name="description" content="${esc(block.description)}">`);
   }
-  meta.push(ogTags(unmarked, ownDescription || block.description, ORIGIN + page.path, "article"));
+  meta.push(ogTags(unmarked, ownDescription || block.description, ORIGIN + page.path, "article",
+    sku ? { path: `og/${sku.id}.png`, alt: `${sku.name}: its logical floorplan, as drawn on this page` } : null));
   meta.push(ldScript(pageLd(page, sku, ownDescription || block.description)));
   const metaRegion = `${META_START}\n${meta.join("\n")}\n${META_END}`;
   let html = splice(current, META_START, META_END, metaRegion,
@@ -672,6 +680,7 @@ const outputs = {
   "llms.txt": llms(),
   "llms-full.txt": llmsFull(),
   "data/nav.js": navJs(),
+  ...Object.fromEntries(skus.map((s) => [`og/${s.id}.svg`, ogSvg(s)])),
   ...Object.fromEntries(skus.flatMap((s) => {
     const m = build3d(s);
     return m ? [[`models/${s.id}.gltf`, JSON.stringify(m.gltf) + "\n"],
@@ -690,6 +699,15 @@ for (const [f, text] of Object.entries(outputs)) {
     writeFileSync(join(ROOT, f), text);
     console.log(`wrote ${f}`);
   }
+}
+// The PNGs are rendered, not generated here: --check holds each one to the hash
+// of the SVG it was rendered from (og/rendered.json, written by gen-og --png).
+const rendered = existsSync(join(ROOT, "og/rendered.json")) ? JSON.parse(read("og/rendered.json")) : {};
+for (const s of skus) {
+  const f = `og/${s.id}.svg`;
+  if (rendered[f] === svgHash(outputs[f]) && existsSync(join(ROOT, `og/${s.id}.png`))) continue;
+  console.error(`share image not rendered from the current ${f}: run node tools/gen-og.mjs --png`);
+  if (CHECK) stale++;
 }
 if (CHECK) {
   if (stale) {

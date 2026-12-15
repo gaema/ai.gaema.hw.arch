@@ -82,11 +82,23 @@ models/<slug>.gltf, models/<slug>.cadtour.json
                       each part's 3D model (text glTF, the buffer a data: URI)
                       and its cad.place tour, written by tools/gen-3d.mjs
                       through gen-static.mjs
+og/<slug>.svg         each part's share image (1200 x 630: name, die map),
+                      written by tools/gen-og.mjs through gen-static.mjs
+og/<slug>.png, og/rendered.json
+                      the same rendered for link previews (`node
+                      tools/gen-og.mjs --png`, headless Chromium), and the
+                      hash of the SVG each PNG was rendered from
 tools/gen-static.mjs  writes all of the above from data/; `--check` fails
-                      when any of them is out of date
+                      when any of them is out of date, or a PNG was not
+                      rendered from its current SVG
 tools/gen-3d.mjs      a part's die maps as a flat-tile model nested by the
                       hierarchy, and its tour
+tools/gen-og.mjs      a part's share image as SVG; `--png` renders them
 ```
+
+The PNGs are the one binary in the repository, by operator decision
+(2026-12-15): link previews do not read SVG. They are small (36 to 120 KB each)
+and re-rendered only when their SVG changes.
 
 ### The 3D view
 
@@ -112,7 +124,12 @@ cad-viewer's `tests/check-tour.mjs` with no unknown part, and every model
 must reach `ready` in the viewer.
 
 After changing `data/` or adding a page, run `node tools/gen-static.mjs` (Node
-22 or later) and commit what it writes. Serving the site needs none of that.
+22 or later), then `node tools/gen-og.mjs --png`, and commit what they write.
+Serving the site needs none of that.
+
+Before every push, the public-surface disclosure check and the offline-assets
+check in public mode must both be clean over this tree (the second: nothing
+fetched from another origin when a page opens).
 
 No build step, no dependencies, no bundler — plain ES modules served statically.
 Open `index.html` over any static server (module imports need `http://`, not
