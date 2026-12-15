@@ -172,7 +172,10 @@ python3 -m http.server 8080
 - **Two kinds of empty cell, two symbols.** `∅` is a format the silicon has no
   path for; `—` is one it supports whose rate nobody published. Collapsing them
   would turn "this part cannot do it" and "we do not know how fast" into the
-  same claim.
+  same claim. A third case reads `—` with its own words: a format whose
+  support itself is unpublished (`level: "unknown"` in `data/_dtypes.js`).
+  A vendor list of supported formats is not a statement that the rest are
+  absent, so those cells are not `∅`.
 - **Charts are CSS bars over the site's own data, and the table is the data.**
   No chart library, nothing loaded from another origin, and no second copy of
   the numbers in chart code — a chart and a table that can disagree eventually

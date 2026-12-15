@@ -19,7 +19,8 @@ export const LEVEL = {
   matrix: "matrix operand",
   vector: "vector ALU only",
   convert: "convert to a wider type first",
-  none: "—",
+  none: "∅",
+  unknown: "—",
 };
 
 // [key, label, operand width in bits]. TF32 sits at 19 -- its information
@@ -55,6 +56,7 @@ const m = (acc) => ({ level: "matrix", acc });
 const v = { level: "vector" };
 const c = { level: "convert" };
 const n = { level: "none" };
+const u = { level: "unknown" };
 
 export const ARCH = {
   blackwell: {
@@ -242,13 +244,10 @@ export const ARCH = {
     engine: "RKNN NPU core",
     note:
       "Mixed precision across integer and float: INT4, INT8 and INT16 alongside "
-      + "FP8, FP16 and BF16, all NPU operands. INT16 has no row in this table and "
-      + "is listed here instead. The accumulate width is not published for any "
-      + "of them, so every matrix cell in this column reads “—” after the arrow; "
-      + "the FP8 encoding is not named either, so both FP8 rows are marked. "
-      + "FP32 and FP64 run on the RISC-V cores beside the NPU, whose FPU takes "
-      + "half, single and double precision and two of which carry a 128-bit "
-      + "vector unit.",
+      + "FP8 (E4M3), FP16 and BF16 are NPU operands. INT16 has no row in this "
+      + "table. Beside the NPU, the three RISC-V cores carry a scalar FPU with "
+      + "half, single and double precision, and two of them a 128-bit vector "
+      + "unit; this column is the NPU's.",
     source: [
       ["Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF)",
        "https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf"],
@@ -256,13 +255,13 @@ export const ARCH = {
        "https://github.com/airockchip/rknn3-toolkit"],
     ],
     dtypes: {
-      int1: n, int2: n, int4: m("—"),
-      fp4e2m1: n, nvfp4: n, mxfp4: n, bfp2: n, bfp4: n,
-      fp6e3m2: n, fp6e2m3: n, mxfp6: n,
-      int8: m("—"), uint8: n,
-      fp8e4m3: m("—"), fp8e5m2: m("—"), mxfp8: n, bfp8: n,
-      fp16: m("—"), bf16: m("—"), tf32: n,
-      fp32: v, fp64: v,
+      int1: u, int2: u, int4: m("—"),
+      fp4e2m1: u, nvfp4: u, mxfp4: u, bfp2: u, bfp4: u,
+      fp6e3m2: u, fp6e2m3: u, mxfp6: u,
+      int8: m("—"), uint8: u,
+      fp8e4m3: m("—"), fp8e5m2: u, mxfp8: u, bfp8: u,
+      fp16: m("—"), bf16: m("—"), tf32: u,
+      fp32: u, fp64: u,
     },
   },
 };
@@ -304,7 +303,7 @@ export function privateFormats() {
     const key = row[0];
     const holders = ARCH_ORDER.filter((k) => {
       const d = ARCH[k].dtypes[key] || { level: "none" };
-      return d.level !== "none";
+      return d.level !== "none" && d.level !== "unknown";
     });
     if (holders.length === 1) out[holders[0]].push(row);
   }

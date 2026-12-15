@@ -143,8 +143,10 @@ function buildDtypes() {
         td.textContent = "vector";
       } else if (d.level === "convert") {
         td.textContent = "convert";
-      } else {
+      } else if (d.level === "unknown") {
         td.textContent = "—";
+      } else {
+        td.textContent = "∅";
       }
       tr.append(td);
     }

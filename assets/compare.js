@@ -285,11 +285,12 @@ function basisBlock(cls) {
      "A vector FLOP is one lane's multiply-add on any shape of problem; a "
      + "systolic FLOP is one cell of a matrix array, and only on a matrix "
      + "multiply the engine's shape accepts. They are never on one axis here."],
-    ["Two kinds of empty cell.",
+    ["Three kinds of empty cell.",
      "“∅ no hardware path” means the architecture has no route to that format "
      + "at all. “— supported, no rate published” means the silicon does it and "
-     + "the vendor has not said how fast. They are different facts and they are "
-     + "drawn differently."],
+     + "the vendor has not said how fast. “— support not published” means "
+     + "nobody has said whether it does it at all. They are different facts and "
+     + "they are drawn differently."],
   ];
   for (const [strong, rest] of items) {
     const li = el("li");

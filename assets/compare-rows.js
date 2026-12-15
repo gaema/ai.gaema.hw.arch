@@ -31,7 +31,7 @@ export function accFor(skuId, format) {
 export function levelFor(skuId, format) {
   const arch = ARCH[SKU_ARCH[skuId]];
   if (!arch) return "none";
-  const rank = { none: 0, convert: 1, vector: 2, matrix: 3 };
+  const rank = { none: 0, unknown: 0.5, convert: 1, vector: 2, matrix: 3 };
   let best = "none";
   for (const r of FORMATS[format].rows) {
     const d = arch.dtypes[r] || { level: "none" };
@@ -43,6 +43,7 @@ export function levelFor(skuId, format) {
 // The cell a part gets when it has no figure for this class and format.
 export function gapText(cls, lvl) {
   if (lvl === "none") return "∅  no hardware path";
+  if (lvl === "unknown") return "—  support not published";
   if (cls === "systolic" && lvl !== "matrix") return "∅  not a matrix operand — " + lvl;
   if (cls === "vector") return "—  no vector rate published";
   return "—  matrix operand, no rate published";

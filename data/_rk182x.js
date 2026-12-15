@@ -34,7 +34,7 @@ const L = 0, C = 3, R = 11;
 function rknnCore(i) {
   return {
     id: "rknn" + i, label: "RKNN core " + i, kind: "matrix", count: null,
-    note: "one of the eight NPU cores, and the unit a network's layers are dispatched onto. It takes integer and float operands in mixed precision — " + NPU_DTYPES + " — and the eight together make up the chip's 20 TOPS INT8 headline. Work can be pinned to any subset of the eight",
+    note: "one of the eight NPU cores, and the unit a network's layers are dispatched onto. It takes integer and float operands in mixed precision — " + NPU_DTYPES + " — and the eight together make up the chip's 20 TOPS INT8 headline. Each core is addressable on its own",
     specs: [
       ["Operand formats", NPU_DTYPES],
       ["Share of headline", "1 of 8 cores · 20 TOPS INT8 chip-wide"],
@@ -65,8 +65,8 @@ function riscv(id, label, vector, role) {
   };
 }
 
-const SRV_NOTE = "the system core: a 64-bit RISC-V core without a vector unit (RV64GCB), drawn as control rather than compute because it is the one of the three with no vector path";
-const VRV_NOTE = "an application core: 64-bit RISC-V with the vector extension and a 128-bit vector unit (RV64GCBV). The two of these are where general-purpose and vector work that is not an NPU layer can run on the chip itself, without a round trip to the host";
+const SRV_NOTE = "a 64-bit RISC-V core without a vector unit (RV64GCB), with a scalar FPU (half, single and double precision), 32 + 32 KB of L1 and a private 128 KB L2";
+const VRV_NOTE = "a 64-bit RISC-V core with the vector extension and a 128-bit vector unit (RV64GCBV), a scalar FPU (half, single and double precision), 32 + 32 KB of L1 and a private 128 KB L2";
 
 const RISCV_TILE = (x, y, w, id, label, sub, detail, isa, vec) => ({
   x, y, w, h: 1, kind: vec ? "compute" : "sched", label, sub, path: "cluster/" + id, detail,
@@ -99,7 +99,7 @@ export function rk182x(o) {
       "Board power": "— (a chip, not a card)",
       "Cooling": "— (set by the module or board)",
       "Host interface": "PCIe 2.1 ×1 (×2 controllers) or USB 3.0 · USB 2.0",
-      "Scale-out link": "None",
+      "Scale-out link": "None — host link only",
     },
 
     extra: [
@@ -107,7 +107,7 @@ export function rk182x(o) {
       ["RISC-V vector unit", "128-bit, on the two RV64GCBV cores"],
       ["RISC-V caches", "32 KB L1I + 32 KB L1D + 128 KB L2, per core"],
       ["NPU operand formats", NPU_DTYPES],
-      ["DRAM bandwidth (vendor wording)", "“several hundred GB/s”"],
+      ["DRAM bandwidth", "“several hundred GB/s”"],
       ["Target model size", o.target],
       ["ROM · OTP", "32 KB · 8 Kbit (6.5 Kbit secure)"],
       ["PCIe", "2 × PCIe 2.1 ×1 controllers, RC or EP, 5 GT/s"],
@@ -146,7 +146,7 @@ export function rk182x(o) {
       tiles: [
         // --- left: system peripherals -------------------------------------
         { x: L, y: 0, w: 3, h: 1, kind: "sched", label: "Clock & reset · PMU", sub: "PLL · PVTPLL", path: "sys/clk",
-          detail: "Clock and reset generation, the power-management unit, the PLLs and a PVTPLL — the clock source that tracks process, voltage and temperature.",
+          detail: "Clock and reset generation, the power-management unit, four PLLs and a PVTPLL.",
           specs: [["Blocks", "CRU · PMU · PLL · PVTPLL"]] },
         { x: L, y: 1, w: 3, h: 1, kind: "sched", label: "Timer · watchdog · NPOR", sub: "3 watchdogs", path: "sys/timer",
           detail: "System timers, three watchdogs and the power-on reset.",
@@ -158,7 +158,7 @@ export function rk182x(o) {
           detail: "Symmetric and public-key acceleration with a key ladder: AES, SM2/SM3/SM4, SHA, RSA-4096 and ECC-256.",
           specs: [["RSA", "up to 4096-bit"], ["ECC", "256-bit"]] },
         { x: L, y: 4, w: 3, h: 1, kind: "sched", label: "Mailbox · spinlock", sub: "12 mailboxes", path: "sys/mbox",
-          detail: "The twelve mailboxes and the hardware spinlock the three RISC-V cores signal and synchronise through.",
+          detail: "Twelve mailboxes for communication between the RISC-V cores, and a hardware spinlock.",
           specs: [["Mailboxes", "12"]] },
         { x: L, y: 5, w: 3, h: 1, kind: "io", label: "SARADC · TSADC · PWM", path: "sys/adc",
           detail: "A 13-bit SARADC with two inputs, a three-channel temperature sensor, and 8-channel PWM.",
@@ -175,14 +175,14 @@ export function rk182x(o) {
           x: C + 2 * (i % 4), y: 2 + Math.floor(i / 4), w: 2, h: 1,
           kind: "matrix", label: "RKNN core", sub: `#${i}`,
           path: "cluster/npu/rknn" + i,
-          detail: `NPU core ${i} of 8. Mixed-precision operands — ${NPU_DTYPES} — and one eighth of the chip's 20 TOPS INT8.`,
+          detail: `NPU core ${i} of 8. Mixed-precision operands — ${NPU_DTYPES}. The eight together: 20 TOPS INT8.`,
           specs: [["Operands", NPU_DTYPES], ["Clock", "—"]],
         })),
         { x: C, y: 4, w: 4, h: 1, kind: "fixed", label: "JPEG decoder / encoder", path: "media/jpeg",
           detail: "Fixed-function JPEG encode and decode, up to 65520 × 65520.",
           specs: [["Max size", "65520 × 65520"]] },
         { x: C + 4, y: 4, w: 4, h: 1, kind: "fixed", label: "RGA", sub: "2D engine", path: "media/rga",
-          detail: "The 2D raster engine — scale, rotate, colour-convert — for preparing images before an NPU layer sees them.",
+          detail: "The 2D raster engine: scaling, rotation, BitBLT, alpha blending and BT.601 / BT.709 colour conversion.",
           specs: [["Source", "up to 8192 × 8192"], ["Destination", "up to 4096 × 4096"]] },
         { x: C, y: 5, w: 8, h: 1, kind: "io", label: "External memory interface", sub: "SPI NOR · SDMMC", path: "extmem",
           detail: "Boot and storage only: FSPI for SPI NOR, and one SDMMC controller that runs eMMC 4.51 HS200 or SD 3.0 / SDIO 3.0. There is no external DRAM interface — the DRAM is in the stack.",
@@ -205,7 +205,7 @@ export function rk182x(o) {
           detail: "32 KB of boot ROM, and 8 Kbit of one-time-programmable fuses, 6.5 Kbit of them for secure use.",
           specs: [["ROM", "32 KB"], ["OTP", "8 Kbit (6.5 Kbit secure)"]] },
         { x: R, y: 5, w: 3, h: 1, kind: "memory", label: `DRAM — ${o.dram}`, sub: "3D-stacked · TSV / hybrid bonding", path: "embedded/dram",
-          detail: `${o.dram} of DRAM in dies stacked directly on the logic die and connected through it by high-density through-silicon vias and hybrid bonding. The whole working set of a model lives in this stack, which is why capacity — ${o.dram} — is the line between this chip and its sibling. Drawn in the vendor's embedded-memory group; physically it is above the logic, not beside it.`,
+          detail: `${o.dram} of DRAM stacked on the logic die (TSV / hybrid bonding). There is no external DRAM interface, and capacity — ${o.dram} — is the line between this chip and its sibling. Drawn in the embedded-memory group; physically it is above the logic, not beside it.`,
           specs: [["Capacity", o.dram], ["Integration", "stacked on the logic die"], ["Bus width", "—"], ["Bandwidth", "—"]] },
       ],
       note: "Nothing is drawn as disabled: eight NPU cores is the published configuration. " + RK_MAP_NOTE,
@@ -214,7 +214,7 @@ export function rk182x(o) {
 
     root: {
       id: "chip", label: o.name, kind: "compute",
-      note: `an NPU coprocessor: eight RKNN cores and three RISC-V cores on one logic die, with ${o.dram} of DRAM stacked on top of it, driven by a host processor over PCIe or USB. Everything a model needs at run time — weights, activations, the cache of a language model's past tokens — lives on the package`,
+      note: `an NPU coprocessor: eight RKNN cores and three RISC-V cores on one logic die, with ${o.dram} of DRAM stacked on top of it, driven by a host processor over PCIe or USB`,
       cols: 3,
       children: [
         {
@@ -228,7 +228,7 @@ export function rk182x(o) {
             riscv("srv", "RISC-V · SRV", false, SRV_NOTE),
             {
               id: "npu", label: "RKNN ×8", kind: "matrix",
-              note: "the eight NPU cores. Work is dispatched to any subset of the eight",
+              note: "the eight NPU cores, each addressable on its own",
               specs: [["Cores", "8"], ["Peak", "20 TOPS INT8"], ["Operands", NPU_DTYPES]],
               cols: 4,
               children: Array.from({ length: 8 }, (_, i) => rknnCore(i)),
@@ -242,10 +242,10 @@ export function rk182x(o) {
           cols: 2,
           children: [
             { id: "dram", label: `DRAM — ${o.dram}`, kind: "memory", span: 2,
-              specs: [["Capacity", o.dram], ["Integration", "3D-stacked, TSV / hybrid bonding"], ["Bus width", "—"], ["Bandwidth", "—"]],
-              note: `${o.dram} in dies bonded on top of the logic. The whole model lives here; there is no external DRAM interface to spill to` },
+              specs: [["Capacity", o.dram], ["Integration", "stacked on the logic die, TSV / hybrid bonding"], ["Bus width", "—"], ["Bandwidth", "—"]],
+              note: `${o.dram} stacked on the logic die (TSV / hybrid bonding). There is no external DRAM interface` },
             { id: "sram", label: "System SRAM — 512 KB", kind: "cache",
-              specs: [["Capacity", "512 KB"]], note: "on-die SRAM shared across the chip" },
+              specs: [["Capacity", "512 KB"]], note: "512 KB of system SRAM" },
             { id: "rom", label: "ROM · OTP", kind: "fixed",
               specs: [["ROM", "32 KB"], ["OTP", "8 Kbit (6.5 Kbit secure)"]],
               note: "the boot ROM boots from SPI, eMMC or SD/MMC, or takes its code over USB 2.0, UART or PCIe" },
@@ -257,7 +257,7 @@ export function rk182x(o) {
           cols: 2,
           children: [
             { id: "jpeg", label: "JPEG decoder / encoder", kind: "fixed", note: "encode and decode up to 65520 × 65520" },
-            { id: "rga", label: "RGA 2D engine", kind: "fixed", note: "scale, rotate and colour-convert; 8192² source, 4096² destination" },
+            { id: "rga", label: "RGA 2D engine", kind: "fixed", note: "scaling, rotation, BitBLT, alpha blending and colour conversion; 8192² source, 4096² destination" },
           ],
         },
         { id: "extmem", label: "External memory interface", kind: "io",
@@ -278,15 +278,15 @@ export function rk182x(o) {
         },
         {
           id: "sys", label: "System peripheral", kind: "sched",
-          note: "clocks, power, timers, DMA, crypto, inter-core signalling and the analogue monitors",
+          note: "clocks, power, timers, DMA, crypto, mailboxes and the analogue monitors",
           cols: 3,
           children: [
-            { id: "clk", label: "Clock & reset · PMU · PLL · PVTPLL", kind: "sched", note: "clock and reset generation and power management" },
+            { id: "clk", label: "Clock & reset · PMU · PLL · PVTPLL", kind: "sched", note: "clock and reset generation, power management, four PLLs and a PVTPLL" },
             { id: "timer", label: "Timer · watchdog · NPOR", kind: "sched", specs: [["Watchdogs", "3"]], note: "timers, three watchdogs and power-on reset" },
             { id: "dma", label: "RKDMA", kind: "sched", note: "the system DMA controller" },
             { id: "crypto", label: "RKCE crypto engine", kind: "fixed",
               specs: [["Algorithms", "AES · SM2/3/4 · SHA · RSA-4096 · ECC-256"]], note: "hardware crypto with a key ladder" },
-            { id: "mbox", label: "Mailbox · spinlock", kind: "sched", specs: [["Mailboxes", "12"]], note: "how the three RISC-V cores signal and synchronise" },
+            { id: "mbox", label: "Mailbox · spinlock", kind: "sched", specs: [["Mailboxes", "12"]], note: "twelve mailboxes for communication between the RISC-V cores, and a hardware spinlock" },
             { id: "adc", label: "SARADC · TSADC · PWM", kind: "io", note: "a 13-bit ADC, a three-channel temperature sensor and 8-channel PWM" },
           ],
         },
