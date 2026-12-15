@@ -10,6 +10,27 @@
 // tools/gen-static.mjs) rather than importing every part module to get them.
 import { PARTS, PAGES } from "../data/nav.js";
 
+// The site's mark: favicon.svg (switches with the OS scheme) as the icon, and
+// the light and dark drawings before the site name in the bar, switched in CSS
+// by the same three states as the colours. (The theme itself is the shared
+// gaema.ai script, assets/theme.js, which does nothing but the theme.)
+const ASSETS = new URL("./", import.meta.url).href;
+if (!document.querySelector("link[rel~='icon']")) {
+  const icon = document.createElement("link");
+  Object.assign(icon, { rel: "icon", type: "image/svg+xml", href: ASSETS + "favicon.svg" });
+  document.head.append(icon);
+}
+const brand = document.querySelector(".brand");
+if (brand && !brand.querySelector(".brand-mark")) {
+  const name = brand.firstChild;
+  for (const v of ["light", "dark"]) {
+    const img = document.createElement("img");
+    Object.assign(img, { className: `brand-mark ${v === "light" ? "lt" : "dk"}`, src: `${ASSETS}mark-${v}.svg`, alt: "" });
+    brand.append(img);
+  }
+  brand.append(name);                     // the name text after the two marks
+}
+
 const nav = document.getElementById("nav");
 if (nav) {
   const base = document.body.dataset.base || "";

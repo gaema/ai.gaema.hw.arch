@@ -50,14 +50,16 @@ formats/<key>/        one page per numeric format with more than one published
                       rate: fp4, bfp8, fp8, int8, fp16, fp32. A thin shell that
                       names its format in `data-format`
 assets/theme.css      colour tokens, light / dark / auto
-assets/theme.js       theme boot + toggle
+assets/theme.js       the shared gaema.ai theme script (light / dark / auto),
+                      a verbatim copy: never edit it here
 assets/app.css        layout
 assets/diemap.js      the die-map renderer (grid + filters + hover detail)
 assets/explorer.js    the drill-down renderer; owns both views on a page
 assets/landing.js     cards + the two matrices
 assets/compare.js     the comparison renderer: tables + CSS bars, shared by
                       every compare/ and formats/ page
-assets/nav.js         header nav, built from the registry
+assets/nav.js         header nav, built from the registry; the favicon and the
+                      brand marks
 data/index.js         the SKU registry — the one place a card is added
 data/<slug>.js        one card's die map, hierarchy, specs and sources
 data/_floorplan.js    band/field/memBand helpers for hand-placed GPU die maps
