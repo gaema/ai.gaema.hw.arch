@@ -11,18 +11,25 @@
 // or USB. The rows a card answers with its board — board power, cooling — read
 // “—” here, because a module's power draw is a property of the module, not of
 // the silicon.
-
-import { band, field } from "./_floorplan.js";
-
-// The GPU pages' MAP_NOTE talks about banked last-level caches, which this
-// part does not have; the same disclaimer, worded for it.
-const RK_MAP_NOTE =
-  "A logical floorplan, not a die photo. The blocks are the vendor's block "
-  + "diagram; the geometry is not — block sizes and positions here are chosen "
-  + "so every unit is visible and labelled, not to scale or to physical "
-  + "location on silicon.";
+//
+// The die map follows the vendor's block diagram: three columns, with the
+// system peripherals on the left, the CPU / NPU cluster, multimedia and
+// external-memory interface in the centre, and connectivity and embedded
+// memory on the right. The groups in the hierarchy are the same six groups.
 
 const NPU_DTYPES = "INT4 · INT8 · INT16 · FP8 · FP16 · BF16";
+
+const RK_MAP_NOTE =
+  "A logical floorplan, not a die photo. The three columns and the grouping "
+  + "inside them are the vendor's block diagram; the geometry is not — block "
+  + "sizes and positions here are chosen so every unit is visible and "
+  + "labelled, not to scale or to physical location on silicon.";
+
+// The grid: 3 columns of system peripherals, 8 of CPU / NPU cluster, 3 of
+// connectivity and embedded memory; 6 rows. The centre column runs in the
+// vendor's order: two RISC-V cores with a VPU, the one without, RKNN ×8,
+// multimedia, then the external memory interface.
+const L = 0, C = 3, R = 11;
 
 function rknnCore(i) {
   return {
@@ -60,6 +67,11 @@ function riscv(id, label, vector, role) {
 
 const SRV_NOTE = "the system core: a 64-bit RISC-V core without a vector unit (RV64GCB), drawn as control rather than compute because it is the one of the three with no vector path";
 const VRV_NOTE = "an application core: 64-bit RISC-V with the vector extension and a 128-bit vector unit (RV64GCBV). The two of these are where general-purpose and vector work that is not an NPU layer can run on the chip itself, without a round trip to the host";
+
+const RISCV_TILE = (x, y, w, id, label, sub, detail, isa, vec) => ({
+  x, y, w, h: 1, kind: vec ? "compute" : "sched", label, sub, path: "cluster/" + id, detail,
+  specs: [["ISA", isa], ["Vector", vec ? "128-bit" : "none"], ["L2", "128 KB"]],
+});
 
 export function rk182x(o) {
   return {
@@ -120,138 +132,164 @@ export function rk182x(o) {
 
     dieMap: {
       title: `Die map — ${o.die}`,
-      cols: 8, rows: 7, cell: 62, cellH: 42,
-      lede: `The whole chip: eight RKNN NPU cores in a four-by-two field, three RISC-V cores and 512 KB of system SRAM beside them, and ${o.dram} of DRAM that sits not beside the die but on top of it — stacked on the logic die and bonded through it, so there is no memory bus on the board at all.`,
+      cols: 14, rows: 6, cell: 56, cellH: 46,
+      lede: `The whole chip in the vendor's three columns: system peripherals on the left; in the centre the CPU / NPU cluster — three RISC-V cores over eight RKNN NPU cores — with the multimedia blocks and the boot-storage interface below it; connectivity and embedded memory on the right. The embedded memory includes the ${o.dram} of DRAM, which sits not beside the logic but on top of it — stacked on the die and bonded through it, so there is no memory bus on the board at all.`,
       hint: "Hover a block for detail. Every NPU core and RISC-V core opens at its own place in the hierarchy below.",
       dataflow: {
         label: "Traced read",
-        title: `One read: RKNN core → fabric → stacked DRAM`,
+        title: "One read: RKNN core → stacked DRAM",
         kind: "stops",
-        stops: [[2, 5], [2, 4], [2, 3]],
-        note: `An NPU core's weights and activations live in the ${o.dram} of stacked DRAM. A read leaves the core, crosses the on-chip fabric and lands in a DRAM die directly above the logic — three stops, and the last one never leaves the package. That vertical bond, rather than a PCB trace to a memory chip, is what this part spends its silicon on.`,
+        stops: [[C + 6, 3], [R, 5]],
+        note: `An NPU core's weights and activations live in the ${o.dram} of stacked DRAM. A read leaves the core and lands in a DRAM die bonded directly above the logic — two named stops, and the second never leaves the package. The on-chip path between the two is not drawn.`,
       },
-      interconnect: "Drawn as a labelled fabric band between the NPU field and the memory, because the claim is only that every block reaches the stacked DRAM and the system SRAM through on-chip fabric. No topology is asserted: this is not a mesh, and no per-core router is drawn.",
+      interconnect: "Not drawn: no on-chip topology is asserted — no fabric band, no mesh, no routers. The blocks share one logic die and reach the stacked DRAM through it.",
       tiles: [
-        ...band(0, [
-          { w: 3, kind: "io", label: "Combo PHY ×2", sub: "PCIe 2.1 ×1 or USB 3.0, each", path: "host",
-            detail: "Two multi-protocol PHYs, each running either one lane of PCIe 2.1 at 5 GT/s — root complex or endpoint — or USB 3.0. As an endpoint, this is how a host processor drives the chip.",
-            specs: [["PCIe", "2 × ×1, RC or EP, 5 GT/s"], ["USB 3.0", "1 × DRD controller"]] },
-          { w: 1, kind: "io", label: "USB 2.0", path: "host",
-            detail: "One USB 2.0 dual-role port, separate from the combo PHYs.",
-            specs: [["Ports", "1 × DRD"]] },
-          { w: 1, kind: "io", label: "GbE", sub: "RGMII", path: "periph",
-            detail: "One 10/100/1000 Ethernet MAC on an RGMII interface.",
-            specs: [["MAC", "10/100/1000"], ["Interface", "RGMII"]] },
-          { w: 3, kind: "io", label: "Peripherals", sub: "SAI · SPI · I2C · UART · PWM · ADC", path: "periph",
-            detail: "Low-speed I/O: 8-channel SAI, 2 × SPI, 5 × I2C, an SMBus slave, 3 × UART, 8-channel PWM, a TSADC and a SARADC, plus FSPI and an SD/eMMC controller for boot storage.",
-            specs: [["SAI", "8-channel"], ["SPI / I2C / UART", "2 / 5 / 3"], ["Boot storage", "SPI, eMMC or SD/MMC"]] },
-        ]),
-        ...band(1, [
-          { w: 2, kind: "sched", label: "SRV", sub: "RV64GCB · no vector", path: "cpu/srv",
-            detail: "The system RISC-V core: 64-bit, no vector unit, 32 + 32 KB L1 and a private 128 KB L2.",
-            specs: [["ISA", "RV64GCB"], ["L2", "128 KB"]] },
-          { w: 2, kind: "compute", label: "VRV0", sub: "RV64GCBV · 128-bit vector", path: "cpu/vrv0",
-            detail: "An application RISC-V core with a 128-bit vector unit, 32 + 32 KB L1 and a private 128 KB L2.",
-            specs: [["ISA", "RV64GCBV"], ["Vector", "128-bit"], ["L2", "128 KB"]] },
-          { w: 2, kind: "compute", label: "VRV1", sub: "RV64GCBV · 128-bit vector", path: "cpu/vrv1",
-            detail: "The second application RISC-V core, identical to VRV0.",
-            specs: [["ISA", "RV64GCBV"], ["Vector", "128-bit"], ["L2", "128 KB"]] },
-          { w: 1, kind: "cache", label: "SRAM", sub: "512 KB", path: "sram",
-            detail: "512 KB of system SRAM on the logic die.",
-            specs: [["Capacity", "512 KB"]] },
-          { w: 1, kind: "fixed", label: "ROM · OTP", sub: "32 KB · 8 Kbit", path: "rom",
-            detail: "32 KB of boot ROM, which loads code from SPI, eMMC or SD/MMC or accepts it over USB 2.0, UART or PCIe, and 8 Kbit of one-time-programmable fuses, 6.5 Kbit of them secure.",
-            specs: [["ROM", "32 KB"], ["OTP", "8 Kbit (6.5 Kbit secure)"]] },
-        ]),
-        ...band(2, [
-          { w: 2, kind: "fixed", label: "JPEG codec", path: "media/jpeg",
-            detail: "Fixed-function JPEG encode and decode, up to 65520 × 65520.",
-            specs: [["Max size", "65520 × 65520"]] },
-          { w: 2, kind: "fixed", label: "RGA", sub: "2D engine", path: "media/rga",
-            detail: "The 2D raster engine — scale, rotate, colour-convert — for preparing images before an NPU layer sees them.",
-            specs: [["Source", "up to 8192 × 8192"], ["Destination", "up to 4096 × 4096"]] },
-          { w: 2, kind: "fixed", label: "Crypto engine", sub: "AES · SM2/3/4 · SHA · RSA · ECC", path: "crypto",
-            detail: "Symmetric and public-key acceleration with a key ladder: AES, SM2/SM3/SM4, SHA, RSA-4096 and ECC-256.",
-            specs: [["RSA", "up to 4096-bit"], ["ECC", "256-bit"]] },
-          { w: 2, kind: "sched", label: "DMA · mailbox", sub: "12 mailboxes · 3 watchdogs", path: "sys",
-            detail: "The system DMA controller and the twelve mailboxes the three RISC-V cores signal each other through, plus three watchdogs.",
-            specs: [["Mailboxes", "12"], ["Watchdogs", "3"]] },
-        ]),
-        ...band(3, [{ w: 8, kind: "memory", label: `Stacked DRAM — ${o.dram}`, sub: "3D-stacked on the logic die · TSV / hybrid bonding", path: "dram",
-          detail: `${o.dram} of DRAM in dies stacked directly on the logic die and connected through it by high-density through-silicon vias and hybrid bonding. There is no external memory interface for weights: the whole working set of a model lives in this stack, which is why capacity — ${o.dram} — is the line between this chip and its sibling. Drawn as a band beside the logic for legibility; physically it is above it.`,
-          specs: [["Capacity", o.dram], ["Integration", "stacked on the logic die"], ["Bus width", "—"], ["Bandwidth", "—"]] }]),
-        ...band(4, [{ w: 8, kind: "link", label: "On-chip fabric", sub: "NPU cores · RISC-V cores · SRAM ⇄ stacked DRAM",
-          detail: "The interconnect on the logic die. Every NPU core, the three RISC-V cores, the SRAM and the I/O reach the stacked DRAM across it.",
-          specs: [["Reaches", "every block on the die"]] }]),
-        ...field({
-          y0: 5, perRow: 4, rows: 2, w: 2,
-          make: (i) => ({
-            kind: "matrix", label: "RKNN core", sub: `#${i}`,
-            path: "npu/rknn" + i,
-            detail: `NPU core ${i} of 8. Mixed-precision operands — ${NPU_DTYPES} — and one eighth of the chip's 20 TOPS INT8.`,
-            specs: [["Operands", NPU_DTYPES], ["Clock", "—"]],
-          }),
-        }),
+        // --- left: system peripherals -------------------------------------
+        { x: L, y: 0, w: 3, h: 1, kind: "sched", label: "Clock & reset · PMU", sub: "PLL · PVTPLL", path: "sys/clk",
+          detail: "Clock and reset generation, the power-management unit, the PLLs and a PVTPLL — the clock source that tracks process, voltage and temperature.",
+          specs: [["Blocks", "CRU · PMU · PLL · PVTPLL"]] },
+        { x: L, y: 1, w: 3, h: 1, kind: "sched", label: "Timer · watchdog · NPOR", sub: "3 watchdogs", path: "sys/timer",
+          detail: "System timers, three watchdogs and the power-on reset.",
+          specs: [["Watchdogs", "3"]] },
+        { x: L, y: 2, w: 3, h: 1, kind: "sched", label: "RKDMA", sub: "system DMA", path: "sys/dma",
+          detail: "The system DMA controller.",
+          specs: [["Role", "memory-to-memory and peripheral DMA"]] },
+        { x: L, y: 3, w: 3, h: 1, kind: "fixed", label: "RKCE", sub: "crypto engine", path: "sys/crypto",
+          detail: "Symmetric and public-key acceleration with a key ladder: AES, SM2/SM3/SM4, SHA, RSA-4096 and ECC-256.",
+          specs: [["RSA", "up to 4096-bit"], ["ECC", "256-bit"]] },
+        { x: L, y: 4, w: 3, h: 1, kind: "sched", label: "Mailbox · spinlock", sub: "12 mailboxes", path: "sys/mbox",
+          detail: "The twelve mailboxes and the hardware spinlock the three RISC-V cores signal and synchronise through.",
+          specs: [["Mailboxes", "12"]] },
+        { x: L, y: 5, w: 3, h: 1, kind: "io", label: "SARADC · TSADC · PWM", path: "sys/adc",
+          detail: "A 13-bit SARADC with two inputs, a three-channel temperature sensor, and 8-channel PWM.",
+          specs: [["SARADC", "13-bit, 2 inputs"], ["TSADC", "3 channels"], ["PWM", "8 channels"]] },
+
+        // --- centre: CPU / NPU cluster ------------------------------------
+        RISCV_TILE(C, 0, 4, "vrv0", "RISC-V · VRV0", "128-bit VPU · 128 KB L2",
+          "An application RISC-V core with a 128-bit vector unit, 32 + 32 KB L1 and a private 128 KB L2.", "RV64GCBV", true),
+        RISCV_TILE(C + 4, 0, 4, "vrv1", "RISC-V · VRV1", "128-bit VPU · 128 KB L2",
+          "The second application RISC-V core, identical to VRV0.", "RV64GCBV", true),
+        RISCV_TILE(C, 1, 8, "srv", "RISC-V · SRV", "no VPU · 128 KB L2",
+          "The system RISC-V core: 64-bit, no vector unit, 32 + 32 KB L1 and a private 128 KB L2.", "RV64GCB", false),
+        ...Array.from({ length: 8 }, (_, i) => ({
+          x: C + 2 * (i % 4), y: 2 + Math.floor(i / 4), w: 2, h: 1,
+          kind: "matrix", label: "RKNN core", sub: `#${i}`,
+          path: "cluster/npu/rknn" + i,
+          detail: `NPU core ${i} of 8. Mixed-precision operands — ${NPU_DTYPES} — and one eighth of the chip's 20 TOPS INT8.`,
+          specs: [["Operands", NPU_DTYPES], ["Clock", "—"]],
+        })),
+        { x: C, y: 4, w: 4, h: 1, kind: "fixed", label: "JPEG decoder / encoder", path: "media/jpeg",
+          detail: "Fixed-function JPEG encode and decode, up to 65520 × 65520.",
+          specs: [["Max size", "65520 × 65520"]] },
+        { x: C + 4, y: 4, w: 4, h: 1, kind: "fixed", label: "RGA", sub: "2D engine", path: "media/rga",
+          detail: "The 2D raster engine — scale, rotate, colour-convert — for preparing images before an NPU layer sees them.",
+          specs: [["Source", "up to 8192 × 8192"], ["Destination", "up to 4096 × 4096"]] },
+        { x: C, y: 5, w: 8, h: 1, kind: "io", label: "External memory interface", sub: "SPI NOR · SDMMC", path: "extmem",
+          detail: "Boot and storage only: FSPI for SPI NOR, and one SDMMC controller that runs eMMC 4.51 HS200 or SD 3.0 / SDIO 3.0. There is no external DRAM interface — the DRAM is in the stack.",
+          specs: [["SPI NOR", "FSPI"], ["SDMMC", "eMMC 4.51 HS200 · SD 3.0 / SDIO 3.0"]] },
+
+        // --- right: connectivity, then embedded memory --------------------
+        { x: R, y: 0, w: 3, h: 1, kind: "io", label: "USB 3.0 / 2.0 DRD", path: "conn/usb",
+          detail: "A USB 3.0 dual-role controller on one of the two combo PHYs, and a separate USB 2.0 dual-role port.",
+          specs: [["USB 3.0", "1 × DRD, on a combo PHY"], ["USB 2.0", "1 × DRD"]] },
+        { x: R, y: 1, w: 3, h: 1, kind: "io", label: "PCIe ×1 dual-mode ×2", sub: "RC or EP · 5 GT/s", path: "conn/pcie",
+          detail: "Two PCIe 2.1 controllers, each one lane at 5 GT/s, each a root complex or an endpoint. They share the two combo PHYs with USB 3.0. As an endpoint, this is how a host processor drives the chip.",
+          specs: [["Controllers", "2 × ×1"], ["Mode", "RC or EP"], ["Rate", "5 GT/s"]] },
+        { x: R, y: 2, w: 3, h: 1, kind: "io", label: "UART · I2C · SPI · SAI", sub: "GPIO · SMBus · RGMII", path: "conn/periph",
+          detail: "3 × UART, 5 × I2C, 2 × SPI, an 8-channel SAI, GPIO, an SMBus slave, and one 10/100/1000 Ethernet MAC on RGMII.",
+          specs: [["UART / I2C / SPI", "3 / 5 / 2"], ["SAI", "8-channel"], ["Ethernet", "10/100/1000, RGMII"]] },
+        { x: R, y: 3, w: 3, h: 1, kind: "cache", label: "System SRAM", sub: "512 KB", path: "embedded/sram",
+          detail: "512 KB of system SRAM on the logic die.",
+          specs: [["Capacity", "512 KB"]] },
+        { x: R, y: 4, w: 3, h: 1, kind: "fixed", label: "ROM · OTP", sub: "32 KB · 8 Kbit", path: "embedded/rom",
+          detail: "32 KB of boot ROM, and 8 Kbit of one-time-programmable fuses, 6.5 Kbit of them for secure use.",
+          specs: [["ROM", "32 KB"], ["OTP", "8 Kbit (6.5 Kbit secure)"]] },
+        { x: R, y: 5, w: 3, h: 1, kind: "memory", label: `DRAM — ${o.dram}`, sub: "3D-stacked · TSV / hybrid bonding", path: "embedded/dram",
+          detail: `${o.dram} of DRAM in dies stacked directly on the logic die and connected through it by high-density through-silicon vias and hybrid bonding. The whole working set of a model lives in this stack, which is why capacity — ${o.dram} — is the line between this chip and its sibling. Drawn in the vendor's embedded-memory group; physically it is above the logic, not beside it.`,
+          specs: [["Capacity", o.dram], ["Integration", "stacked on the logic die"], ["Bus width", "—"], ["Bandwidth", "—"]] },
       ],
-      note: "The DRAM is drawn as a band on the same plane as the logic; on the chip it is a stack of dies bonded on top of it. Nothing is drawn as disabled: eight NPU cores is the published configuration. " + RK_MAP_NOTE,
+      note: "Nothing is drawn as disabled: eight NPU cores is the published configuration. " + RK_MAP_NOTE,
       source: "Rockchip's RK1820/RK1828 datasheet block diagram",
     },
 
     root: {
       id: "chip", label: o.name, kind: "compute",
       note: `an NPU coprocessor: eight RKNN cores and three RISC-V cores on one logic die, with ${o.dram} of DRAM stacked on top of it, driven by a host processor over PCIe or USB. Everything a model needs at run time — weights, activations, the cache of a language model's past tokens — lives on the package`,
-      cols: 4,
+      cols: 3,
       children: [
         {
-          id: "npu", label: "NPU — 8 RKNN cores", kind: "matrix", span: 2,
-          note: "the eight NPU cores the chip's 20 TOPS INT8 is quoted across. Work is dispatched to any subset of the eight",
-          specs: [["Cores", "8"], ["Peak", "20 TOPS INT8"], ["Operands", NPU_DTYPES]],
+          id: "cluster", label: "CPU / NPU cluster", kind: "matrix", span: 2,
+          note: "three 64-bit RISC-V cores, each with a private 128 KB L2, beside the eight RKNN NPU cores the chip's 20 TOPS INT8 is quoted across",
+          specs: [["RISC-V cores", "3 (2 with a 128-bit VPU)"], ["NPU cores", "8"], ["Peak", "20 TOPS INT8"]],
           cols: 4,
-          children: Array.from({ length: 8 }, (_, i) => rknnCore(i)),
-        },
-        {
-          id: "cpu", label: "RISC-V complex", kind: "compute", span: 2,
-          note: "three 64-bit RISC-V cores, each with its own L1 and a private 128 KB L2: one system core without a vector unit, two application cores with one",
-          specs: [["Cores", "3"], ["Vector", "128-bit, on 2 of 3"]],
-          cols: 3,
           children: [
-            riscv("srv", "SRV", false, SRV_NOTE),
-            riscv("vrv0", "VRV0", true, VRV_NOTE),
-            riscv("vrv1", "VRV1", true, VRV_NOTE),
+            riscv("vrv0", "RISC-V · VRV0", true, VRV_NOTE),
+            riscv("vrv1", "RISC-V · VRV1", true, VRV_NOTE),
+            riscv("srv", "RISC-V · SRV", false, SRV_NOTE),
+            {
+              id: "npu", label: "RKNN ×8", kind: "matrix",
+              note: "the eight NPU cores. Work is dispatched to any subset of the eight",
+              specs: [["Cores", "8"], ["Peak", "20 TOPS INT8"], ["Operands", NPU_DTYPES]],
+              cols: 4,
+              children: Array.from({ length: 8 }, (_, i) => rknnCore(i)),
+            },
           ],
         },
         {
-          id: "dram", label: `Stacked DRAM — ${o.dram}`, kind: "memory",
-          specs: [["Capacity", o.dram], ["Integration", "3D-stacked, TSV / hybrid bonding"], ["Bus width", "—"], ["Bandwidth", "—"]],
-          note: `${o.dram} in dies bonded on top of the logic. The whole model lives here; there is no external DRAM interface to spill to`,
+          id: "embedded", label: "Embedded memory", kind: "memory",
+          note: `everything the chip stores on the package: 512 KB of SRAM, the boot ROM, the fuses, and ${o.dram} of stacked DRAM`,
+          specs: [["DRAM", `${o.dram}, stacked`], ["SRAM", "512 KB"]],
+          cols: 2,
+          children: [
+            { id: "dram", label: `DRAM — ${o.dram}`, kind: "memory", span: 2,
+              specs: [["Capacity", o.dram], ["Integration", "3D-stacked, TSV / hybrid bonding"], ["Bus width", "—"], ["Bandwidth", "—"]],
+              note: `${o.dram} in dies bonded on top of the logic. The whole model lives here; there is no external DRAM interface to spill to` },
+            { id: "sram", label: "System SRAM — 512 KB", kind: "cache",
+              specs: [["Capacity", "512 KB"]], note: "on-die SRAM shared across the chip" },
+            { id: "rom", label: "ROM · OTP", kind: "fixed",
+              specs: [["ROM", "32 KB"], ["OTP", "8 Kbit (6.5 Kbit secure)"]],
+              note: "the boot ROM boots from SPI, eMMC or SD/MMC, or takes its code over USB 2.0, UART or PCIe" },
+          ],
         },
-        { id: "sram", label: "System SRAM — 512 KB", kind: "cache",
-          specs: [["Capacity", "512 KB"]],
-          note: "on-die SRAM shared across the chip" },
-        { id: "rom", label: "Boot ROM · OTP", kind: "fixed",
-          specs: [["ROM", "32 KB"], ["OTP", "8 Kbit"]],
-          note: "the boot ROM boots from SPI, eMMC or SD/MMC, or takes its code over USB 2.0, UART or PCIe" },
-        { id: "sys", label: "DMA · mailboxes · watchdogs", kind: "sched",
-          specs: [["Mailboxes", "12"], ["Watchdogs", "3"]],
-          note: "the system DMA controller and the mailboxes the RISC-V cores signal each other through" },
         {
-          id: "media", label: "Media", kind: "fixed",
+          id: "media", label: "Multi-media processor", kind: "fixed",
           note: "fixed-function image blocks that run alongside the NPU",
           cols: 2,
           children: [
-            { id: "jpeg", label: "JPEG codec", kind: "fixed", note: "encode and decode up to 65520 × 65520" },
+            { id: "jpeg", label: "JPEG decoder / encoder", kind: "fixed", note: "encode and decode up to 65520 × 65520" },
             { id: "rga", label: "RGA 2D engine", kind: "fixed", note: "scale, rotate and colour-convert; 8192² source, 4096² destination" },
           ],
         },
-        { id: "crypto", label: "Crypto engine", kind: "fixed",
-          specs: [["Algorithms", "AES · SM2/3/4 · SHA · RSA-4096 · ECC-256"]],
-          note: "hardware crypto with a key ladder" },
-        { id: "host", label: "Host interfaces", kind: "io",
-          specs: [["PCIe", "2 × PCIe 2.1 ×1, RC or EP, 5 GT/s"], ["USB", "USB 3.0 DRD (on a combo PHY) · USB 2.0 DRD"]],
-          note: "two combo PHYs, each one lane of PCIe 2.1 or USB 3.0, plus a separate USB 2.0 port. As a PCIe endpoint or a USB device this is the path a host uses to load a model and exchange tensors" },
-        { id: "periph", label: "Peripherals", kind: "io",
-          specs: [["Ethernet", "10/100/1000, RGMII"], ["Other", "SAI · 2 SPI · 5 I2C · SMBus · 3 UART · PWM · TSADC · SARADC"]],
-          note: "low-speed I/O and one gigabit Ethernet MAC" },
+        { id: "extmem", label: "External memory interface", kind: "io",
+          specs: [["SPI NOR", "FSPI"], ["SDMMC", "eMMC 4.51 HS200 · SD 3.0 / SDIO 3.0"]],
+          note: "boot and storage only — SPI NOR and SD/eMMC. No external DRAM interface" },
+        {
+          id: "conn", label: "Connectivity", kind: "io",
+          note: "two combo PHYs, each one lane of PCIe 2.1 or USB 3.0, a separate USB 2.0 port, gigabit Ethernet and the low-speed buses. As a PCIe endpoint or a USB device this is the path a host uses to load a model and exchange tensors",
+          cols: 3,
+          children: [
+            { id: "usb", label: "USB 3.0 / 2.0 DRD", kind: "io",
+              specs: [["USB 3.0", "1 × DRD, on a combo PHY"], ["USB 2.0", "1 × DRD"]], note: "dual-role USB" },
+            { id: "pcie", label: "PCIe ×1 dual-mode ×2", kind: "io",
+              specs: [["Controllers", "2 × ×1, RC or EP"], ["Rate", "5 GT/s"]], note: "two one-lane PCIe 2.1 controllers sharing the combo PHYs with USB 3.0" },
+            { id: "periph", label: "UART · I2C · SPI · SAI · GPIO · SMBus · RGMII", kind: "io",
+              specs: [["UART / I2C / SPI", "3 / 5 / 2"], ["Ethernet", "10/100/1000, RGMII"]], note: "low-speed I/O and one gigabit Ethernet MAC" },
+          ],
+        },
+        {
+          id: "sys", label: "System peripheral", kind: "sched",
+          note: "clocks, power, timers, DMA, crypto, inter-core signalling and the analogue monitors",
+          cols: 3,
+          children: [
+            { id: "clk", label: "Clock & reset · PMU · PLL · PVTPLL", kind: "sched", note: "clock and reset generation and power management" },
+            { id: "timer", label: "Timer · watchdog · NPOR", kind: "sched", specs: [["Watchdogs", "3"]], note: "timers, three watchdogs and power-on reset" },
+            { id: "dma", label: "RKDMA", kind: "sched", note: "the system DMA controller" },
+            { id: "crypto", label: "RKCE crypto engine", kind: "fixed",
+              specs: [["Algorithms", "AES · SM2/3/4 · SHA · RSA-4096 · ECC-256"]], note: "hardware crypto with a key ladder" },
+            { id: "mbox", label: "Mailbox · spinlock", kind: "sched", specs: [["Mailboxes", "12"]], note: "how the three RISC-V cores signal and synchronise" },
+            { id: "adc", label: "SARADC · TSADC · PWM", kind: "io", note: "a 13-bit ADC, a three-channel temperature sensor and 8-channel PWM" },
+          ],
+        },
       ],
     },
 
