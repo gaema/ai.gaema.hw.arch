@@ -7,6 +7,12 @@
 <meta name="description" content="Interactive block diagram of the AMD Radeon 610M integrated GPU: RDNA 2, 2 compute units, 256 KiB L2, no matrix engine, shared host memory.">
 <!-- page-meta:start -->
 <link rel="canonical" href="https://arch.hw.gaema.ai/amd/gfx1036/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="arch.hw.gaema.ai">
+<meta property="og:title" content="AMD Radeon 610M (gfx1036) — GPU architecture explorer">
+<meta property="og:description" content="Interactive block diagram of the AMD Radeon 610M integrated GPU: RDNA 2, 2 compute units, 256 KiB L2, no matrix engine, shared host memory.">
+<meta property="og:url" content="https://arch.hw.gaema.ai/amd/gfx1036/">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/amd/gfx1036/","description":"Interactive block diagram of the AMD Radeon 610M integrated GPU: RDNA 2, 2 compute units, 256 KiB L2, no matrix engine, shared host memory.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"AMD Radeon 610M (gfx1036) architecture","about":{"@type":"Product","name":"AMD Radeon 610M (gfx1036)","brand":{"@type":"Brand","name":"AMD"},"category":"AI accelerator"}}</script>
 <!-- page-meta:end -->
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -30,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are built in the browser from the same data module as the spec card below, so with scripting off only the card is shown. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Radeon 610M (gfx1036)</h1>
@@ -61,6 +67,45 @@
       <div><dt>Sub-groups</dt><dd>32 / 64</dd></div>
       <div><dt>Shader arrays</dt><dd>1</dd></div>
     </dl>
+    <h2 class="section-h">Die map — the blocks</h2>
+    <h3>Die map — gfx1036 graphics block</h3>
+    <p>The entire graphics block: two compute units, behind the array's L1 and the L2. Small on purpose — a discrete card's field of tens of units against this part's two is the difference this map makes visible.</p>
+    <ul class="tile-list">
+      <li><strong>Command processor</strong> · + compute queues <small>Scheduling / control</small>: The front end: it takes work from the host — here, from the CPU cores that share the package rather than across a PCIe slot — and dispatches waves onto the two compute units.</li>
+      <li><strong>Display engine</strong> <small>I/O + interconnect</small>: Scanout for the desktop outputs. On an iGPU this is the block's day job; inference never touches it.</li>
+      <li><strong>Media engine</strong> <small>Fixed function</small>: Fixed-function video encode and decode, independent of the two compute units.</li>
+      <li><strong>Host memory path — DDR5 (shared)</strong> · the CPU's memory controllers · off this block <small>Off-chip memory</small>: There is no frame buffer on this part. Every byte of weight or activation lives in the machine's system memory, reached through the CPU's DDR5 controllers, and the capacity and bandwidth are properties of the host configuration rather than of the graphics block. <small>(Frame buffer: none — shared system memory; Capacity: —; Bandwidth: — (host-dependent))</small></li>
+      <li><strong>L2 cache</strong> · last level before the host path <small>Cache / local store</small>: The last level the graphics block owns before a read goes to system memory. <small>(Capacity: —)</small></li>
+      <li><strong>Shader array fabric</strong> · CUs ⇄ L1 ⇄ L2 ⇄ host-memory path <small>Interconnect / fabric</small>: The interconnect inside the block. Both compute units reach the array's shared L1, the L2 banks and the host-memory path across it. <small>(Reaches: both compute units)</small></li>
+      <li><strong>Compute Unit</strong> · #0 <small>Compute</small>: Compute unit 0: two 32-lane SIMDs, a scalar unit, an L0 cache, and the integer dot-product path (V_DOT4) that stands in for a matrix engine RDNA 2 does not have. <small>(Stream processors: 64; SIMD32 units: 2; Matrix engine: — none)</small></li>
+      <li><strong>Compute Unit</strong> · #1 <small>Compute</small>: Compute unit 1: two 32-lane SIMDs, a scalar unit, an L0 cache, and the integer dot-product path (V_DOT4) that stands in for a matrix engine RDNA 2 does not have. <small>(Stream processors: 64; SIMD32 units: 2; Matrix engine: — none)</small></li>
+    </ul>
+    <p class="note">Drawn as a labelled band: the two units reach L1, L2 and the host-memory path through the array fabric. This is not a mesh; there is no router-per-tile geometry to draw.</p>
+    <p class="note">This map draws the graphics block, not the processor package: the CPU cores and DDR5 controllers this iGPU lives beside are represented only by the host-memory edge, because they are not on the block being drawn. A logical floorplan, not a die photo. The grouping and the edge/centre arrangement follow the vendor's own block diagram where one is published; the geometry does not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon. In particular the cache bands are drawn as single blocks for legibility: on the GPUs here the last-level cache is BANKED into slices, so it is physically distributed rather than being one slab in the middle.</p>
+    <h2 class="section-h">Hierarchy — what is inside what</h2>
+    <p><strong>Radeon 610M (gfx1036)</strong> <small>Compute</small>: a two-compute-unit RDNA 2 graphics block inside the processor package — 128 stream processors, with no matrix engine, no frame buffer and no PCIe of its own. The CPU it sits beside is its host, and the machine's DDR5 is its memory; everything a discrete card owns privately, this part shares</p>
+    <ul>
+      <li><strong>Shader array</strong> <small>Compute</small>: the compute units sit behind one shared read cache at the level RDNA 2 replicates — the shader array — and this part carries a single array's worth of it <small>(Compute units: 2; L1: —)</small>
+        <ul>
+          <li><strong>Compute Unit 0</strong> <small>Compute</small>: the smallest block that independently executes a wave: two 32-lane SIMDs, a scalar unit and its own L0 cache, plus the Local Data Share the pair of units cooperate through. Two of these are the entire compute side of this part <small>(Stream processors: 64; SIMD32 units: 2; L0 vector cache: —)</small>
+            <ul>
+              <li><strong>SIMD32</strong> <small>Compute</small>: 32 lanes of general vector ALU. A wave32 issues on one SIMD in one pass, a wave64 on one SIMD in two; the dot-product instructions — the matrix-analog path on this generation — issue here</li>
+              <li><strong>SIMD32</strong> <small>Compute</small>: the second 32-lane vector unit of the pair. RDNA 2 issues one vector operation per lane per clock on these parts — no dual-issue path until the next generation</li>
+              <li><strong>Transcendental unit</strong> <small>Compute</small>: reciprocal, square root, exponent, logarithm and the trig functions. Narrower than the main ALUs, so activation and normalisation work costs more per lane than plain multiply-add</li>
+              <li><strong>Scalar unit</strong> <small>Scheduling / control</small>: handles values identical across every lane of a wave — loop counters, base addresses, branch conditions, constants. Keeping uniform work here instead of replicating it across lanes is a large part of why GPU code is efficient at all</li>
+              <li><strong>L0 vector cache</strong> <small>Cache / local store</small>: the first thing a vector memory access hits inside the unit <small>(Per CU: —)</small></li>
+              <li><strong>Export / load-store</strong> <small>I/O + interconnect</small>: the unit's path out: results and memory traffic leave through here toward the shader array's L1</li>
+            </ul>
+          <p class="fold">and 1 more like it: Compute Unit 1</p></li>
+          <li><strong>L1 cache</strong> <small>Cache / local store</small>: the array's shared read cache between the units and the L2 <small>(Capacity: —)</small></li>
+        </ul>
+      </li>
+      <li><strong>L2 cache</strong> <small>Cache / local store</small>: the last level the block owns. What misses here leaves for system memory — and on this part there is no memory-side cache between the two events, so L2 residency is the whole difference between on-block and off-block traffic <small>(Capacity: —)</small></li>
+      <li><strong>Host memory path</strong> <small>Off-chip memory</small>: not a block on this die: the route into the CPU's memory controllers and the machine's DDR5. Capacity and bandwidth are host-configuration facts rather than silicon facts; every weight read streams across the same fabric the CPU cores are using <small>(Frame buffer: none — shared system memory; Capacity: —; Bandwidth: — (host-dependent))</small></li>
+      <li><strong>Command processor</strong> <small>Scheduling / control</small>: the front end — it reads the command buffers the driver writes and dispatches waves onto the two compute units. Its host is the CPU on the same package rather than a PCIe peer, which removes the copy but not the queue</li>
+      <li><strong>Media engine</strong> <small>Fixed function</small>: fixed-function video encode and decode, independent of the compute units. The reason iGPUs of this generation still carry media hardware an inference run will never touch</li>
+      <li><strong>Display engine</strong> <small>I/O + interconnect</small>: scanout — drives the physical outputs. On a desktop iGPU this is the part of the block that is never idle</li>
+    </ul>
     <div class="sources"><h2>Sources</h2><ul><li><a href="https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture" rel="noopener">AMD — RDNA 2 “Shader” Instruction Set Architecture Reference Guide</a></li></ul></div>
   </div>
   <!-- page-static:end -->
@@ -81,8 +126,8 @@
   <!-- see-also:start -->
   <nav class="see-also" aria-labelledby="see-also-h"><h2 id="see-also-h">See also</h2>
     <ul>
-      <li><a href="../../#matrix">Cross-vendor matrix</a> <small>· every part, one row each</small></li>
-      <li><a href="../../#formats">Numeric formats</a> <small>· what each matrix engine takes and accumulates into</small></li>
+      <li><a href="../../#cross-vendor">Cross-vendor matrix</a> <small>· every part, one row each</small></li>
+      <li><a href="../../#numeric-formats">Numeric formats</a> <small>· what each matrix engine takes and accumulates into</small></li>
     </ul>
   </nav>
   <!-- see-also:end -->

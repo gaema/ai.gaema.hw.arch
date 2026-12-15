@@ -1,0 +1,1055 @@
+# arch.hw.gaema.ai — full text
+
+> Every accelerator on the site: its published spec card and the hierarchy of blocks from the card down to the unit that does the multiply. Figures are from published specifications; no measurements of our own appear here. A value of — is not published.
+
+## AMD Radeon AI PRO R9700
+
+https://arch.hw.gaema.ai/amd/r9700/
+
+AMD's first RDNA 4 professional card: 64 compute units, 128 AI accelerators, and 32 GB of GDDR6 behind a 64 MB Infinity Cache.
+
+- Architecture: RDNA 4
+- Die: Navi 48
+- Process node: TSMC 4 nm
+- Transistors: 53.9 B
+- Die area: 356.5 mm²
+- Execution unit: Compute Unit (CU)
+- Units enabled: 64 of 64 — full die
+- Matrix engines: 128 AI Accelerators (2 per CU)
+- On-chip memory: 8 MB L2 + 64 MB Infinity Cache
+- Memory: 32 GB GDDR6
+- Memory bus: 256-bit
+- Memory bandwidth: 640 GB/s
+- Board power: 300 W
+- Cooling: Active — dual slot
+- Host interface: PCIe 5.0 ×16
+- Scale-out link: None — PCIe only
+
+RDNA 4 specifics:
+
+- Shader engines: 4
+- Work group processors: 32
+- Stream processors: 4,096
+- Ray tracing units: 64 (3rd gen)
+- Memory controllers: 4 × (4 × 16-bit)
+- Memory speed: 20 Gbps (640 × 8 / 256 = 20)
+
+Hierarchy:
+
+- Radeon AI PRO R9700 : one Navi 48 die on a PCIe 5.0 ×16 card — 64 compute units and 32 GB of GDDR6 behind a 64 MB Infinity Cache, aimed at inference and professional visualisation rather than gaming
+  - Shader Engine 0 : sixteen compute units in two arrays, with their own geometry and rasterization front end. Four of these make the die, and the shader engine is the unit AMD scales a product line by: a smaller Navi part is fewer shader engines of the same design (Shader arrays: 2; WGPs: 8; Compute units: 16)
+    - Shader Array 0 : four WGPs — eight compute units — behind one shared L1. The array is where cache is shared before the die-wide L2, so work placed in the same array can reuse its neighbours' fetches (WGPs: 4; Compute units: 8)
+      - WGP 0 : the unit a workgroup is actually scheduled onto: two compute units plus the Local Data Share they share. Because the LDS is per-WGP, two CUs can cooperate on one tile without touching cache — which is why the WGP, not the CU, is the useful granularity for reasoning about occupancy (Compute units: 2; WGPs on die: 32)
+        - Compute Unit 0 : the smallest block that independently executes a wave: two 32-lane SIMDs, two matrix accelerators, a ray tracing core, a scalar unit and its own L0. 64 of them make this die, and the card's throughput is this block multiplied out (CUs on die: 64; Stream processors / CU: 64; AI accelerators / CU: 2; Ray tracing cores / CU: 1 (3rd gen))
+          - SIMD32 — 2 per CU : the unit that actually executes a wave. 32 lanes wide, matching wave32 — a wave64 takes two passes. Each CU has two, and the scalar unit and AI accelerators exist to keep them fed (Lanes: 32; Wave modes: wave32 / wave64; Per SIMD: 2 ALUs + 1 TLU)
+            - ALU : the main arithmetic pipe: fused multiply-add in floating point plus integer work. Ordinary shader and kernel maths lands here
+            - ALU : the second arithmetic pipe. Having two lets the SIMD dual-issue compatible operations, which is where the peak FP32 figure comes from — real code reaches it only when the compiler can pair instructions
+            - TLU : the transcendental unit — reciprocal, square root, exponential, logarithm, sine, cosine. Narrower than the main ALUs, so activation functions and anything softmax-shaped cost more per lane than plain multiply-add; inference kernels try to keep them off the critical path
+            - Vector register file : 192 KB per SIMD. RDNA 4 adds an optional dynamic mode for wave32 compute: a wave can allocate and release VGPR blocks while it runs, rather than holding its worst case for its whole life. (Per SIMD: 192 KB; Allocation: static, or dynamic (wave32 compute, new in RDNA 4))
+          - and 1 more like it: SIMD32
+          - AI Accelerator ×2 : the matrix units, and the reason this is an AI card rather than a graphics card with a lot of memory. They execute the small dense matrix multiplies a transformer layer decomposes into, at twice RDNA 3's per-CU rate for FP16 and BF16 and four times for INT8 and INT4 — which is why quantising down pays off more here than on the previous generation (Per CU: 2; On the die: 128; vs RDNA 3, FP16 / BF16: 2× per CU; vs RDNA 3, INT8 / INT4: 4× per CU)
+          - Ray Tracing core : third-generation fixed-function ray tracing: it accelerates bounding-volume-hierarchy traversal — box and triangle intersection tests and traversal-stack management, work that is branch-heavy and cache-hostile on a general vector unit. One per compute unit, 64 on the die. Idle during inference: silicon an AI workload pays for and does not use
+          - Scalar unit : handles values identical across every lane of a wave — loop counters, base addresses, branch conditions, constants. Keeping uniform work here instead of replicating it 32 times across the vector lanes is a large part of why GPU code is efficient at all
+          - L0 vector cache : 32 KB per compute unit, 64 KB per WGP — the first thing a vector memory access hits (Per CU: 32 KB; Per WGP: 64 KB)
+          - Texture units : address generation, filtering and format conversion for sampled reads. A graphics inheritance inference rarely touches directly, though the same addressing hardware serves some buffer loads
+          - Instruction issue : fetches and issues for the waves resident on this CU, choosing among them each cycle and steering each instruction to the right pipe — vector, scalar, matrix, memory or branch. As on every GPU here, latency is hidden by switching waves rather than by reordering
+        - and 1 more like it: Compute Unit 1
+        - Local Data Share : scratchpad memory the program manages itself, shared by the WGP's two compute units. It is how a workgroup exchanges data without going to cache, and where a tiled matrix multiply stages its tiles — the AMD equivalent of CUDA shared memory
+      - and 3 more like it: WGP 1, WGP 2, WGP 3
+      - L1 cache : the shader array's shared read cache, between the per-CU L0s and the die-wide L2. It catches data several WGPs in the same array want, so a broadcast weight is fetched once rather than four times
+    - and 1 more like it: Shader Array 1
+    - Geometry + rasterizer : the shader engine's own primitive unit and rasterizer, fed by the die's shared geometry processor. Idle in pure compute
+  - and 3 more like it: Shader Engine 1, Shader Engine 2, Shader Engine 3
+  - L2 cache : 8 MB shared by all four shader engines — the last level that is a cache in the ordinary sense, backing the per-array L1s. What misses here goes on to the Infinity Cache, and only then to DRAM (Capacity: 8 MB)
+  - Infinity Cache : 64 MB attached to the memory side rather than the core side, so a hit never reaches the GDDR6 bus at all. This is what lets a 256-bit part behave like a much wider one — it turns would-be DRAM traffic into on-die traffic, so the effective bandwidth a kernel sees can exceed 640 GB/s on data that fits (Capacity: 64 MB; Generation: 3rd)
+  - GDDR6 memory controllers : the four controllers driving the card's GDDR6. AMD prints a 256-bit interface and 640 GB/s, which is 20 Gbps exactly (640 × 8 / 256 = 20). On a memory-bound decode this sets the ceiling: every weight crosses it once per token unless a cache catches it first (Capacity: 32 GB; Bus: 256-bit; Bandwidth: 640 GB/s)
+  - Command processor : the front end. It reads the command buffers the driver writes, and its asynchronous compute engines dispatch workgroups onto the shader engines while tracking dependencies and barriers. Every kernel launch enters the GPU here
+  - PCIe 5.0 ×16 : the host link. 16 lanes of PCIe 5.0, about 63 GB/s each way — roughly a tenth of this card's own 640 GB/s, so anything that has to cross it is a different performance regime from anything that stays in VRAM (Lanes: 16; Generation: PCIe 5.0; Bandwidth: ~63 GB/s per direction)
+  - Media engine : fixed-function video encode and decode, independent of the shader array, so transcoding runs without consuming compute. Irrelevant to inference, but the reason these cards turn up in media pipelines
+  - Display engine : scanout — reads finished framebuffers and drives the outputs. Idle on a card doing only inference
+
+Sources:
+
+- AMD — Radeon AI PRO R9700 product page: https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html
+- AMD — RDNA 4 architecture, Hot Chips 2025 (PDF): https://hc2025.hotchips.org/assets/program/conference/day1/8_amd_pomianowski_final.pdf
+- VideoCardz — AMD introduces Radeon AI PRO R9700: https://videocardz.com/newz/amd-introduces-radeon-ai-pro-r9700-with-32gb-vram-and-navi-48-gpu
+
+## AMD Radeon 610M (gfx1036)
+
+https://arch.hw.gaema.ai/amd/gfx1036/
+
+The two-compute-unit RDNA 2 block inside the Ryzen Raphael / Granite Ridge packages: 128 stream processors, no matrix engine at all — RDNA 2 predates WMMA, so the closest thing to one is the vector dot4 instruction.
+
+- Architecture: RDNA 2
+- Die: gfx1036 graphics block
+- Process node: TSMC N6 (the client I/O die it sits on)
+- Transistors: —
+- Die area: —
+- Execution unit: Compute Unit (CU)
+- Units enabled: 2 CUs
+- Matrix engines: None — vector V_DOT4 is the matrix path
+- On-chip memory: L0 per CU · L1 per shader array · L2 (sizes —)
+- Memory: host DDR5 — shared, no frame buffer
+- Memory bus: —
+- Memory bandwidth: —
+- Board power: — (the power budget is the processor package's)
+- Cooling: — (cooled with the processor)
+- Host interface: None — the GPU is in the CPU package
+- Scale-out link: None
+
+RDNA 2 (integrated) specifics:
+
+- Stream processors: 128 (2 CU × 64)
+- Wave size: wave32 / wave64
+- Sub-groups: 32 / 64
+- Shader arrays: 1
+
+Hierarchy:
+
+- Radeon 610M (gfx1036) : a two-compute-unit RDNA 2 graphics block inside the processor package — 128 stream processors, with no matrix engine, no frame buffer and no PCIe of its own. The CPU it sits beside is its host, and the machine's DDR5 is its memory; everything a discrete card owns privately, this part shares
+  - Shader array : the compute units sit behind one shared read cache at the level RDNA 2 replicates — the shader array — and this part carries a single array's worth of it (Compute units: 2; L1: —)
+    - Compute Unit 0 : the smallest block that independently executes a wave: two 32-lane SIMDs, a scalar unit and its own L0 cache, plus the Local Data Share the pair of units cooperate through. Two of these are the entire compute side of this part (Stream processors: 64; SIMD32 units: 2; L0 vector cache: —)
+      - SIMD32 : 32 lanes of general vector ALU. A wave32 issues on one SIMD in one pass, a wave64 on one SIMD in two; the dot-product instructions — the matrix-analog path on this generation — issue here
+      - SIMD32 : the second 32-lane vector unit of the pair. RDNA 2 issues one vector operation per lane per clock on these parts — no dual-issue path until the next generation
+      - Transcendental unit : reciprocal, square root, exponent, logarithm and the trig functions. Narrower than the main ALUs, so activation and normalisation work costs more per lane than plain multiply-add
+      - Scalar unit : handles values identical across every lane of a wave — loop counters, base addresses, branch conditions, constants. Keeping uniform work here instead of replicating it across lanes is a large part of why GPU code is efficient at all
+      - L0 vector cache : the first thing a vector memory access hits inside the unit (Per CU: —)
+      - Export / load-store : the unit's path out: results and memory traffic leave through here toward the shader array's L1
+    - and 1 more like it: Compute Unit 1
+    - L1 cache : the array's shared read cache between the units and the L2 (Capacity: —)
+  - L2 cache : the last level the block owns. What misses here leaves for system memory — and on this part there is no memory-side cache between the two events, so L2 residency is the whole difference between on-block and off-block traffic (Capacity: —)
+  - Host memory path : not a block on this die: the route into the CPU's memory controllers and the machine's DDR5. Capacity and bandwidth are host-configuration facts rather than silicon facts; every weight read streams across the same fabric the CPU cores are using (Frame buffer: none — shared system memory; Capacity: —; Bandwidth: — (host-dependent))
+  - Command processor : the front end — it reads the command buffers the driver writes and dispatches waves onto the two compute units. Its host is the CPU on the same package rather than a PCIe peer, which removes the copy but not the queue
+  - Media engine : fixed-function video encode and decode, independent of the compute units. The reason iGPUs of this generation still carry media hardware an inference run will never touch
+  - Display engine : scanout — drives the physical outputs. On a desktop iGPU this is the part of the block that is never idle
+
+Sources:
+
+- AMD — RDNA 2 “Shader” Instruction Set Architecture Reference Guide: https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture
+
+## Intel Arc Pro B50
+
+https://arch.hw.gaema.ai/intel/b50/
+
+The small half of the Battlemage professional line: 16 Xe-cores and 16 GB of GDDR6 inside 70 W, on a half-height card with no power connector at all — the same Xe-core as the B70, at half the width.
+
+- Architecture: Xe2 “Battlemage”
+- Die: BMG-G21
+- Process node: TSMC N5
+- Transistors: 19.6 B
+- Die area: 272 mm²
+- Execution unit: Xe-core
+- Units enabled: 16 of 20 on the die
+- Matrix engines: 128 XMX engines (8 per Xe-core)
+- On-chip memory: L2 (size —)
+- Memory: 16 GB GDDR6
+- Memory bus: 128-bit
+- Memory bandwidth: 224 GB/s
+- Board power: 70 W — no power connector required
+- Cooling: Active — dual slot, half height and half length
+- Host interface: PCIe 5.0 ×16 mechanical, ×8 electrical
+- Scale-out link: None — PCIe only
+
+Xe2 (Battlemage) specifics:
+
+- Render slices: 4 of 5 enabled
+- Graphics clock: 1,700 MHz
+- Vector engines: 128 (8 per Xe-core)
+- Ray tracing units: 16
+- Max dynamic frequency: 2,600 MHz
+- FP32: 10.65 TFLOPS
+- INT8: 170 TOPS
+- Media: AV1, HEVC, H.264, VP9 — full encode and decode
+- Outputs: 4 × mini-DisplayPort 2.1
+- Dimensions: 168 × 69 mm, dual slot
+
+Hierarchy:
+
+- Arc Pro B50 : one BMG-G21 die on a half-height, half-length card that draws 70 W entirely from the slot — no power connector. 16 Xe-cores and 16 GB of GDDR6, aimed at workstations and small-form-factor machines where the constraint is the chassis and the power budget rather than the die
+  - Render Slice 0 : the level Intel scales the product line by: four Xe-cores, four ray tracing units, and the geometry and rasterization front end that makes it a RENDER slice rather than just a group of cores. 4 slices make the B50, and a bigger or smaller part in this family is a different number of the same slice, not a different design (Xe-cores: 4; Ray tracing units: 4)
+    - Xe-core 0 : Intel's equivalent of an SM or a compute unit, and the block a thread group is scheduled onto: eight vector engines, eight XMX matrix engines, a ray tracing unit, and 256 KB of L1 and shared local memory they all sit behind. 20 of them make this die. Everything above is replication of this block; everything below is inside it (Xe-cores on die: 20; Vector engines: 8 × 512-bit; XMX engines: 8 × 2048-bit; Shared L1 / SLM: 256 KB)
+      - Vector Engine ×8 : the general-purpose SIMD ALUs — where ordinary shader and kernel arithmetic runs, everything that is not a matrix multiply. 512 bits wide and SIMD16-native in Xe2 (Alchemist was SIMD8), executing both SIMD16 and SIMD32 operations. Eight per Xe-core, and the reason a kernel with elementwise work between its matrix ops is not stalled waiting on XMX (Per Xe-core: 8; Width: 512-bit; Native ALU: SIMD16; Issue modes: SIMD16, SIMD32)
+      - XMX Engine ×8 : Xe Matrix eXtensions: a systolic array that takes a whole small matrix multiply-accumulate as one instruction rather than as a loop of vector FMAs. This is where a transformer's dense layers, attention projections and convolutions actually execute, and where the card's INT8 and FP16 headline throughput comes from — the vector engines beside it are about 4× slower at the same work. Eight per Xe-core, 160 on the die (Per Xe-core: 8; On the die: 160; Width: 2048-bit; Card peak: 170 TOPS INT8)
+      - Shared L1 cache / SLM : one 256 KB pool serving both the L1 and the shared-local-memory role — bigger than the 192 KB of Alchemist and of Lunar Lake's Xe2-LPG, which is the figure this is easily confused with (Capacity: 256 KB per Xe-core)
+      - Load / store : the Xe-core's path to memory: it resolves addresses for the vector engines and moves data between them and the 256 KB L1/SLM block, coalescing lanes into as few transactions as it can. Scattered access patterns cost here before they ever reach L2
+      - Thread dispatch : hands threads to the eight vector engines and tracks the ones in flight. It is fed by the global command streamer at die level, so this is the local half of a two-level dispatch scheme
+    - and 3 more like it: Xe-core 1, Xe-core 2, Xe-core 3
+    - Ray Tracing Unit ×4 : hardware BVH traversal and intersection, one per Xe-core. Three traversal pipelines per unit — 6 box tests each, 18 box intersections per clock — plus two triangle tests per clock at the bottom of the tree (Per render slice: 4; Traversal pipelines: 3 per unit; Box tests: 18 per clock; Triangle tests: 2 per clock)
+    - Geometry + rasterizer : the render slice's fixed-function graphics front end — geometry setup and rasterization. One per slice, which is what makes it a RENDER slice rather than just a group of Xe-cores
+  - and 3 more like it: Render Slice 1, Render Slice 2, Render Slice 3
+  - Render Slice 4 : disabled on the B50: 4 of the die's 5 render slices are enabled. Which slice is dark is illustrative (Xe-cores: 4; Ray tracing units: 4)
+    - Xe-core 0 : Intel's equivalent of an SM or a compute unit, and the block a thread group is scheduled onto: eight vector engines, eight XMX matrix engines, a ray tracing unit, and 256 KB of L1 and shared local memory they all sit behind. 20 of them make this die. Everything above is replication of this block; everything below is inside it (Xe-cores on die: 20; Vector engines: 8 × 512-bit; XMX engines: 8 × 2048-bit; Shared L1 / SLM: 256 KB)
+      - Vector Engine ×8 : the general-purpose SIMD ALUs — where ordinary shader and kernel arithmetic runs, everything that is not a matrix multiply. 512 bits wide and SIMD16-native in Xe2 (Alchemist was SIMD8), executing both SIMD16 and SIMD32 operations. Eight per Xe-core, and the reason a kernel with elementwise work between its matrix ops is not stalled waiting on XMX (Per Xe-core: 8; Width: 512-bit; Native ALU: SIMD16; Issue modes: SIMD16, SIMD32)
+      - XMX Engine ×8 : Xe Matrix eXtensions: a systolic array that takes a whole small matrix multiply-accumulate as one instruction rather than as a loop of vector FMAs. This is where a transformer's dense layers, attention projections and convolutions actually execute, and where the card's INT8 and FP16 headline throughput comes from — the vector engines beside it are about 4× slower at the same work. Eight per Xe-core, 160 on the die (Per Xe-core: 8; On the die: 160; Width: 2048-bit; Card peak: 170 TOPS INT8)
+      - Shared L1 cache / SLM : one 256 KB pool serving both the L1 and the shared-local-memory role — bigger than the 192 KB of Alchemist and of Lunar Lake's Xe2-LPG, which is the figure this is easily confused with (Capacity: 256 KB per Xe-core)
+      - Load / store : the Xe-core's path to memory: it resolves addresses for the vector engines and moves data between them and the 256 KB L1/SLM block, coalescing lanes into as few transactions as it can. Scattered access patterns cost here before they ever reach L2
+      - Thread dispatch : hands threads to the eight vector engines and tracks the ones in flight. It is fed by the global command streamer at die level, so this is the local half of a two-level dispatch scheme
+    - and 3 more like it: Xe-core 1, Xe-core 2, Xe-core 3
+    - Ray Tracing Unit ×4 : hardware BVH traversal and intersection, one per Xe-core. Three traversal pipelines per unit — 6 box tests each, 18 box intersections per clock — plus two triangle tests per clock at the bottom of the tree (Per render slice: 4; Traversal pipelines: 3 per unit; Box tests: 18 per clock; Triangle tests: 2 per clock)
+    - Geometry + rasterizer : the render slice's fixed-function graphics front end — geometry setup and rasterization. One per slice, which is what makes it a RENDER slice rather than just a group of Xe-cores
+  - L2 cache : shared across every render slice. With only 224 GB/s behind it, a working set that spills L2 falls a long way. Clocks: 1,700 MHz graphics and 2,600 MHz max dynamic here, 2,280 MHz and 2,800 MHz on the B70 (Capacity: —)
+  - GDDR6 memory controllers : the controllers driving the card's 16 GB of GDDR6 across a 128-bit bus, for 224 GB/s. This is the ceiling that decides what this card is good at: it holds a large model comfortably for its price, but in a memory-bound decode every weight crosses this bus once per token, and 224 GB/s is 37% of the B70's 608 GB/s (Capacity: 16 GB; Bus: 128-bit; Bandwidth: 224 GB/s)
+  - Command streamer : the die-wide front end. It reads the command buffers the driver builds and dispatches thread groups out to the four enabled render slices, where each Xe-core's own thread dispatcher places them on its vector engines. Every kernel launch enters the GPU through this block
+  - PCIe 5.0 ×8 : the host link, and the clearest sign of where this card sits: a mechanical ×16 connector with eight lanes wired, so about 31 GB/s each way instead of 63. Loading weights takes twice as long as on a ×16 card, and any workload that streams from host memory is bounded by half as much (Lanes: 8 electrical (×16 mechanical); Generation: PCIe 5.0; Bandwidth: ~31 GB/s per direction)
+  - Media engine : full fixed-function encode and decode for AV1, HEVC, H.264 and VP9, independent of the Xe-cores. On a card this size it is a large part of the value: media pipelines run at full rate while the compute side is busy or idle
+  - Display engine : scanout to four mini-DisplayPort 2.1 outputs — up to two 8K displays at 60 Hz, or four 4K. Idle on a card doing only inference, but the reason this part ships in workstations
+
+Sources:
+
+- Intel — Arc Pro B50 GPU data sheet (PDF): https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B50-Data-Sheet.pdf
+- Intel — Arc Pro B50 product specifications: https://www.intel.com/content/www/us/en/products/sku/242615/intel-arc-pro-b50-graphics/specifications.html
+- StorageReview — Arc Pro B50 review: https://www.storagereview.com/review/intel-arc-pro-b50-gpu-review-an-affordable-low-power-workstation-gpu
+- Puget Systems — Arc Pro B50 review: https://www.pugetsystems.com/labs/articles/intel-arc-pro-b50-review/
+- Chips and Cheese — Intel's Battlemage architecture: https://chipsandcheese.com/p/intels-battlemage-architecture
+
+## Intel Arc Pro B70
+
+https://arch.hw.gaema.ai/intel/b70/
+
+The largest discrete Xe2 part: 32 Xe-cores, 256 XMX engines and 32 GB of GDDR6, at 367 INT8 TOPS.
+
+- Architecture: Xe2 “Battlemage”
+- Die: BMG-G31
+- Process node: TSMC N5
+- Transistors: —
+- Die area: —
+- Execution unit: Xe-core
+- Units enabled: 32 of 32 — full die
+- Matrix engines: 256 XMX engines (8 per Xe-core)
+- On-chip memory: L2 (size —)
+- Memory: 32 GB GDDR6
+- Memory bus: 256-bit
+- Memory bandwidth: 608 GB/s
+- Board power: 230 W reference (160–290 W partner)
+- Cooling: Varies by partner design
+- Host interface: PCIe 5.0 ×16
+- Scale-out link: None — PCIe only
+
+Xe2 (Battlemage) specifics:
+
+- Render slices: 8
+- Vector engines: 256 (8 per Xe-core)
+- Ray tracing units: 32
+- Graphics clock: 2,280 MHz
+- Max dynamic frequency: 2,800 MHz
+- Memory speed: 19 Gbps (608 × 8 / 256 = 19)
+- FP32: 22.94 TFLOPS
+- INT8: 367 TOPS
+- Launch price: $949
+
+Hierarchy:
+
+- Arc Pro B70 : one Xe2 Battlemage die on a PCIe 5.0 ×16 card — the full 32 Xe-core configuration, with 32 GB of GDDR6 and 256 XMX matrix engines. The professional part of the Battlemage line: more memory than the consumer boards, aimed at inference and workstation work
+  - Render Slice 0 : the level Intel scales the product line by: four Xe-cores, four ray tracing units, and the geometry and rasterization front end that makes it a RENDER slice rather than just a group of cores. 8 slices make the B70, and a bigger or smaller part in this family is a different number of the same slice, not a different design (Xe-cores: 4; Ray tracing units: 4)
+    - Xe-core 0 : Intel's equivalent of an SM or a compute unit, and the block a thread group is scheduled onto: eight vector engines, eight XMX matrix engines, a ray tracing unit, and 256 KB of L1 and shared local memory they all sit behind. 32 of them make this die. Everything above is replication of this block; everything below is inside it (Xe-cores on die: 32; Vector engines: 8 × 512-bit; XMX engines: 8 × 2048-bit; Shared L1 / SLM: 256 KB)
+      - Vector Engine ×8 : the general-purpose SIMD ALUs — where ordinary shader and kernel arithmetic runs, everything that is not a matrix multiply. 512 bits wide and SIMD16-native in Xe2 (Alchemist was SIMD8), executing both SIMD16 and SIMD32 operations. Eight per Xe-core, and the reason a kernel with elementwise work between its matrix ops is not stalled waiting on XMX (Per Xe-core: 8; Width: 512-bit; Native ALU: SIMD16; Issue modes: SIMD16, SIMD32)
+      - XMX Engine ×8 : Xe Matrix eXtensions: a systolic array that takes a whole small matrix multiply-accumulate as one instruction rather than as a loop of vector FMAs. This is where a transformer's dense layers, attention projections and convolutions actually execute, and where the card's INT8 and FP16 headline throughput comes from — the vector engines beside it are about 4× slower at the same work. Eight per Xe-core, 256 on the die (Per Xe-core: 8; On the die: 256; Width: 2048-bit; Card peak: 367 TOPS INT8)
+      - Shared L1 cache / SLM : one 256 KB pool serving both the L1 and the shared-local-memory role — bigger than the 192 KB of Alchemist and of Lunar Lake's Xe2-LPG, which is the figure this is easily confused with (Capacity: 256 KB per Xe-core)
+      - Load / store : the Xe-core's path to memory: it resolves addresses for the vector engines and moves data between them and the 256 KB L1/SLM block, coalescing lanes into as few transactions as it can. Scattered access patterns cost here before they ever reach L2
+      - Thread dispatch : hands threads to the eight vector engines and tracks the ones in flight. It is fed by the global command streamer at die level, so this is the local half of a two-level dispatch scheme
+    - and 3 more like it: Xe-core 1, Xe-core 2, Xe-core 3
+    - Ray Tracing Unit ×4 : hardware BVH traversal and intersection, one per Xe-core. Three traversal pipelines per unit — 6 box tests each, 18 box intersections per clock — plus two triangle tests per clock at the bottom of the tree (Per render slice: 4; Traversal pipelines: 3 per unit; Box tests: 18 per clock; Triangle tests: 2 per clock)
+    - Geometry + rasterizer : the render slice's fixed-function graphics front end — geometry setup and rasterization. One per slice, which is what makes it a RENDER slice rather than just a group of Xe-cores
+  - and 7 more like it: Render Slice 1, Render Slice 2, Render Slice 3, Render Slice 4, Render Slice 5, Render Slice 6, Render Slice 7
+  - L2 cache : Shared across every render slice. Anything that misses here goes to GDDR6 at 608 GB/s, so what fits in L2 sets how close a bandwidth-bound kernel gets to peak. Clocks: 2,280 MHz graphics and 2,800 MHz max dynamic here, 1,700 MHz and 2,600 MHz on the B50 (Capacity: —)
+  - GDDR6 memory controllers : the controllers driving the card's 32 GB of GDDR6 — 608 GB/s on a 256-bit bus, which is 19 Gbps exactly (608 × 8 / 256 = 19). This is the number that bounds token generation: in a memory-bound decode every weight is read once per token, so the model's size divided by this rate is the floor on time per token no amount of compute can undercut (Capacity: 32 GB; Bus: 256-bit; Bandwidth: 608 GB/s)
+  - Command streamer : the die-wide front end. It reads the command buffers the driver builds and dispatches thread groups out to the render slices, where each Xe-core's own thread dispatcher places them on its vector engines. Every kernel launch enters the GPU through this block
+  - PCIe 5.0 ×16 : the host link. 16 lanes of PCIe 5.0, about 63 GB/s each way — roughly a tenth of this card's own 608 GB/s (Lanes: 16; Generation: PCIe 5.0; Bandwidth: ~63 GB/s per direction)
+  - Media engine : fixed-function video encode and decode, independent of the Xe-cores, so a transcode runs at full rate without spending any compute. Intel's media blocks are the strongest part of these cards outside of graphics, and are entirely unused by inference
+  - Display engine : scanout — drives the physical outputs from finished framebuffers. Idle on a card doing only inference
+
+Sources:
+
+- Intel — Arc Pro B70 product specifications: https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html
+- TechPowerUp — Intel announces Arc Pro B70 and B65: https://www.techpowerup.com/347703/intel-announces-arc-pro-b70-and-arc-pro-b65-gpus-maxes-out-xe2-battlemage-architecture
+- Tom's Hardware — Arc Pro B70 and B65 bring 32 GB to AI and pro apps: https://www.tomshardware.com/pc-components/gpus/intel-arc-pro-b70-and-arc-pro-b65-gpus-bring-32gb-of-ram-to-ai-and-pro-apps-bigger-battlemage-finally-arrives-but-its-not-for-gaming
+- Chips and Cheese — Intel's Battlemage architecture: https://chipsandcheese.com/p/intels-battlemage-architecture
+- igor'sLAB — Arc Pro B70 review: teardown, topology, material tests: https://www.igorslab.de/en/intel-arc-pro-b70-review-teardown-topology-material-tests-workstation-ai-benchmarks/
+
+## Intel Arc A370M
+
+https://arch.hw.gaema.ai/intel/a370m/
+
+The smallest first-generation Arc: 8 Xe-cores and 4 GB of GDDR6 across a 64-bit bus — the same DPAS matrix path as the bigger Alchemist cards, at half the B50's memory width and a quarter of the B70's.
+
+- Architecture: Xe-HPG (Alchemist)
+- Die: DG2-128 (ACM-G11)
+- Process node: TSMC N6
+- Transistors: —
+- Die area: —
+- Execution unit: Xe-core (16 EUs)
+- Units enabled: 8 Xe-cores / 128 execution units
+- Matrix engines: 128 XMX engines (16 per Xe-core), DPAS path
+- On-chip memory: 192 KB L1/SLM per Xe-core · 4 MB L2
+- Memory: 4 GB GDDR6
+- Memory bus: 64-bit
+- Memory bandwidth: 112 GB/s
+- Board power: 35–50 W TGP (platform-defined)
+- Cooling: — (cooled by the laptop design)
+- Host interface: PCIe 4.0 ×8
+- Scale-out link: None — PCIe only
+
+Xe-HPG (Alchemist) specifics:
+
+- Execution units: 128 (8 Xe-cores × 16 units each)
+- Sub-group (DPAS): SIMD8 — matrix ops require sub-group size 8 on this generation
+- Graphics clock: 1,550 MHz
+- INT8: 56 TOPS
+- Memory speed: 14 Gbps
+- Host link bandwidth: ~16 GB/s per direction (PCIe 4.0 ×8 nominal)
+- Launch price: —
+
+Hierarchy:
+
+- Arc A370M : one DG2-128 configuration of the Xe-HPG die on a laptop mainboard — 8 Xe-cores, 128 execution units and 128 XMX matrix engines behind a 64-bit GDDR6 interface at 112 GB/s. The AI-relevant line of first-generation Arc cut to its smallest: the matrix path is the same instruction family as the desktop cards, and the 4 GB × 112 GB/s behind it is what a workload actually runs against
+  - Xe-core 0 : the block a thread group is scheduled onto: sixteen vector engines, sixteen XMX matrix engines, and 192 KB of L1 and shared-local memory behind them. Eight of these make the DG2-128 (Execution units: 16; Matrix engines: 16; Shared L1 / SLM: 192 KB)
+    - Execution Units ×16 : the vector lanes — where ordinary shader and kernel arithmetic runs, and where work that is not a matrix multiply lives. Sixteen per Xe-core, eight resident hardware threads per unit, and matrix instructions are issued at SIMD8 sub-group width on this generation (Per Xe-core: 16; Threads per unit: 8; Sub-group width: SIMD8)
+    - XMX Engines ×16 : the Xe-HPG matrix engine — the block that executes DPAS, the sub-group matrix multiply-accumulate instruction. This is where the card's INT8 and FP16 matrix work runs: fp16 over K=16, int8 over K=32, int4 over K=64, each as an 8×8 output tile per sub-group. Sixteen per Xe-core, 128 on the die (Per Xe-core: 16; On the die: 128; fp16 tile: 8×8×16; int8 tile: 8×8×32; int4 tile: 8×8×64)
+    - Shared L1 cache / SLM : one pool serving both the L1 and the shared-local-memory role for the Xe-core's units — the Xe-HPG amount, 192 KB against the 256 KB of discrete Xe2 (Battlemage) (Capacity: 192 KB per Xe-core)
+    - Load / store : the Xe-core's path to memory: it resolves addresses for the vector engines and moves data between them and the 192 KB L1/SLM block, coalescing lanes into as few transactions as it can
+    - Thread dispatch : hands threads to the execution units and tracks the ones in flight. It is fed by the global command streamer at die level, so this is the local half of a two-level dispatch scheme
+  - and 7 more like it: Xe-core 1, Xe-core 2, Xe-core 3, Xe-core 4, Xe-core 5, Xe-core 6, Xe-core 7
+  - L2 cache — 4 MB : the shared last level between the Xe-cores and the memory controllers, 4 MB on the ACM-G11 die (Capacity: 4 MB)
+  - GDDR6 memory controllers : the controllers driving the 4 GB of GDDR6 across a 64-bit bus at 14 Gbps, for 112 GB/s. This is the number that bounds token generation: in a memory-bound decode every weight is read once per token, so the model's size divided by this rate is the floor on time per token no amount of compute can undercut — and at half the B50's 224 GB/s and under a fifth of the B70's 608 GB/s, this floor sits a long way above theirs (Capacity: 4 GB; Bus: 64-bit; Bandwidth: 112 GB/s)
+  - Command streamer : the die-wide front end. It reads the command buffers the driver builds and dispatches thread groups out to the Xe-cores, where each core's own thread dispatcher places them on its execution units. Every kernel launch enters the GPU through this block
+  - PCIe 4.0 ×8 : the host link. Eight lanes of PCIe 4.0 — about 16 GB/s each way as a link nominal, about a seventh of this card's own 112 GB/s, so a model that does not fit in 4 GB is in a different performance regime rather than a slower mode of the same one (Lanes: 8; Generation: PCIe 4.0; Bandwidth: ~16 GB/s per direction (nominal))
+  - Media engine : fixed-function video encode and decode, independent of the Xe-cores, so a transcode runs at full rate without spending any compute. Part of why this silicon ships in laptops at all; entirely unused by inference
+  - Display engine : scanout — drives the panel and the physical outputs from finished framebuffers. Idle on a card doing only inference
+
+Sources:
+
+- Intel — Arc A370M product specifications (SKU 228342): https://www.intel.com/content/www/us/en/products/sku/228342/specifications.html
+- Intel — Introduction to the Xe-HPG architecture: https://www.intel.com/content/www/us/en/developer/articles/technical/introduction-to-the-xe-hpg-architecture.html
+- Khronos — cl_intel_subgroup_matrix_multiply_accumulate (the DPAS instruction surface): https://registry.khronos.org/OpenCL/extensions/intel/cl_intel_subgroup_matrix_multiply_accumulate.html
+
+## Intel Arc Graphics 140V
+
+https://arch.hw.gaema.ai/intel/lnl-arc140v/
+
+The Xe2 graphics block inside Lunar Lake: eight Xe2 cores with the same XMX matrix surface as the discrete Battlemage cards, reading the LPDDR5X soldered into the package — memory shared with the CPU, not a frame buffer.
+
+- Architecture: Xe2-LPG (integrated Xe2)
+- Die: Lunar Lake compute tile (with memory on package)
+- Process node: TSMC N3B (compute tile)
+- Transistors: —
+- Die area: —
+- Execution unit: Xe-core (Xe2)
+- Units enabled: 8 Xe-cores / 64 vector engines
+- Matrix engines: 64 XMX engines (8 per Xe-core)
+- On-chip memory: 192 KB L1/SLM per Xe-core · 8 MiB L2
+- Memory: Up to LPDDR5X 8533 MT/s, on package, shared with the CPU
+- Memory bus: —
+- Memory bandwidth: —
+- Board power: — (the power budget is the processor package's)
+- Cooling: — (cooled with the processor)
+- Host interface: None — the GPU is in the CPU package
+- Scale-out link: None
+
+Xe2-LPG (Lunar Lake) specifics:
+
+- Vector engines: 64 (8 per Xe-core)
+- Sub-group (DPAS): SIMD16
+- Max dynamic frequency: 2.05 GHz on Core Ultra 9 288V. Other Arc 140V bins publish 2.00 GHz (266V, 268V) or 1.95 GHz (256V, 258V).
+- INT8: 67 TOPS (top bin, 2.05 GHz)
+- Launch price: —
+
+Hierarchy:
+
+- Arc Graphics 140V : the Xe2 graphics block on the Lunar Lake compute tile — 8 Xe-cores, 64 XMX engines and 8 MiB of L2 in front of LPDDR5X soldered into the package. The interesting difference from the discrete cards is what is not here: no frame buffer, no PCIe endpoint, no power socket. The CPU beside it is its host and shares the same package memory
+  - Xe-core 0 : the Xe2 execution block a thread group is scheduled onto: eight vector engines, eight XMX matrix engines and 192 KB of L1 and shared-local memory they all sit behind. Eight of these make the 140V (Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)
+    - Vector Engine ×8 : the general-purpose SIMD ALUs — where ordinary shader and kernel arithmetic runs, everything that is not a matrix multiply. Eight per Xe-core, and the reason elementwise work between matrix ops does not stall waiting on XMX (Per Xe-core: 8)
+    - XMX Engine ×8 : Xe Matrix eXtensions: the systolic array that takes a whole small matrix multiply-accumulate as one DPAS instruction. The integrated part runs the same matrix surface as the discrete Xe2 cards — fp16, bf16 and tf32, int8 and int4, at sub-group size 16 — the only difference is how many cores carry it (Per Xe-core: 8; On the block: 64; Sub-group (DPAS): SIMD16)
+    - Shared L1 cache / SLM : one pool serving both the L1 and the shared-local-memory role — the Xe2-LPG amount, 192 KB against the 256 KB the discrete Battlemage cores carry (Capacity: 192 KB per Xe-core)
+    - Load / store : the Xe-core's path to memory: it resolves addresses for the vector engines and moves data between them and the 192 KB L1/SLM block, coalescing lanes into as few transactions as it can
+    - Thread dispatch : hands threads to the eight vector engines and tracks the ones in flight. It is fed by the GPU's global command streamer, so this is the local half of a two-level dispatch scheme
+  - and 7 more like it: Xe-core 1, Xe-core 2, Xe-core 3, Xe-core 4, Xe-core 5, Xe-core 6, Xe-core 7
+  - L2 cache — 8 MiB : the shared last level of the GPU block, banked rather than sitting as one slab. A miss here goes to the package's memory-side cache and then to the LPDDR5X the CPU is using too (Capacity: 8 MiB)
+  - Memory-side cache : the package-level cache in front of the on-package LPDDR5X (Capacity: —)
+  - LPDDR5X on the package : memory soldered into the same package, addressed by the CPU cores beside this GPU as naturally as by the GPU itself — no device allocation, no transfer, no second copy of the weights, and no private pool to budget either: capacity is the laptop's, shared with the operating system. (Rate: Up to LPDDR5X 8533 MT/s; Bus width: —; Owned by: GPU + CPU + NPU, coherently)
+  - CPU cores + NPU (same tile) : the rest of the compute tile: the P- and E-cores and the NPU 4 neural engine, reaching the same memory coherently. Not a host across a bus — a set of neighbours drawing from the same pool and cooling budget this block lives in
+  - Command streamer : the GPU's front end. It reads the command buffers the driver builds and dispatches thread groups out to the Xe-cores, where each core's own thread dispatcher places them on its vector engines. Every kernel launch enters the GPU through this block
+  - Media engine : Lunar Lake's redesigned fixed-function encode and decode, independent of the Xe-cores. Unused by inference, central to what the laptop asks of the chip
+  - Display engine : scanout — drives the panel. The always-on job of an integrated GPU, even when its compute side is idle
+
+Sources:
+
+- Intel — Core Ultra 9 288V specifications (Arc 140V, top bin): https://www.intel.com/content/www/us/en/products/sku/240961/intel-core-ultra-9-processor-288v-12m-cache-up-to-5-10-ghz/specifications.html
+- Intel — Lunar Lake architecture fact sheet (newsroom, June 2024): https://download.intel.com/newsroom/2024/client-computing/Lunar-Lake-Architecture-Fact-Sheet.pdf
+- Intel — 2024 Technology Tour Taiwan: Lunar Lake AI hardware accelerators: https://cdrdv2-public.intel.com/824436/2024_Intel_Tech%20Tour%20TW_Lunar%20Lake%20AI%20Hardware%20Accelerators.pdf
+- Intel — oneAPI GPU Optimization Guide: Intel Xe GPU architecture: https://www.intel.com/content/www/us/en/docs/oneapi/optimization-guide-gpu/2025-2/intel-xe-gpu-architecture.html
+- Khronos — cl_intel_subgroup_matrix_multiply_accumulate (the DPAS instruction surface): https://registry.khronos.org/OpenCL/extensions/intel/cl_intel_subgroup_matrix_multiply_accumulate.html
+
+## NVIDIA RTX PRO 6000 Blackwell
+
+https://arch.hw.gaema.ai/nvidia/rtx-pro-6000/
+
+The largest shipping GB202: 188 of 192 SMs enabled, 24,064 CUDA cores, 752 fifth-generation Tensor Cores, and 96 GB of GDDR7. This page is the 600 W Workstation Edition — the Max-Q and Server cards are separate products in the same family and their figures are not mixed in here.
+
+- Architecture: Blackwell
+- Die: GB202
+- Process node: TSMC 4N
+- Transistors: 92.2 B
+- Die area: ~750 mm²
+- Execution unit: Streaming Multiprocessor (SM)
+- Units enabled: 188 of 192
+- Matrix engines: 752 Tensor Cores (5th gen, 4 per SM)
+- On-chip memory: 128 MB L2 — the full GB202 cache
+- Memory: 96 GB GDDR7 ECC
+- Memory bus: 512-bit
+- Memory bandwidth: 1,792 GB/s
+- Board power: 600 W
+- Cooling: Active — double flow-through (Workstation Edition)
+- Host interface: PCIe 5.0 ×16
+- Scale-out link: None — PCIe only
+
+Blackwell specifics:
+
+- CUDA cores: 24,064
+- Ray tracing units: 188 (4th gen)
+- GPCs enabled: 12 of 12
+- TPCs enabled: 94 of 96
+- Memory controllers: 16 × 32-bit
+- Boost clock: 2,617 MHz
+- FP32: 126.0 TFLOPS at boost
+- FP4: 2,015.2 TFLOPS dense · 4,030.4 sparse
+
+Hierarchy:
+
+- RTX PRO 6000 Blackwell : one GB202 die on a PCIe 5.0 ×16 card, with 188 of its 192 SMs enabled — very nearly the whole die, and the largest configuration of this silicon sold. The professional part: 96 GB of ECC GDDR7 against the 5090's 32 GB, which is what lets it hold models the consumer card cannot fit regardless of how fast either one computes
+  - GPC 0 : a graphics processing cluster: eight TPCs — sixteen SMs — behind their own raster engine. The GPC is very nearly a small GPU in its own right, with its own front end and rasterizer, and twelve of them make GB202. It is also the coarse harvesting unit: a badly-defective die loses a whole GPC rather than scattered SMs (TPCs: 8; SMs: 16)
+    - TPC 0 : a texture processing cluster: two SMs plus the PolyMorph geometry front end they share. It is the granularity NVIDIA harvests at — a die with a defect disables a whole TPC, taking two SMs with it, which is why the enabled-SM counts across this family always move in twos (SMs: 2)
+      - SM 0 : the streaming multiprocessor — the unit a CUDA thread block is scheduled onto, and the block NVIDIA counts when it quotes a SKU. Four processing blocks (128 CUDA cores, 4 Tensor Cores), one RT core, and 128 KB of L1 and shared memory the four partitions divide between them. Everything above this level is replication; everything below is one partition's private machinery (Processing blocks: 4; CUDA cores: 128; Tensor Cores: 4 (5th gen); RT core: 1 (4th gen))
+        - Processing block 0 : 32 CUDA cores and one 5th-generation Tensor Core, with their own scheduler and register file (Per SM: 4; CUDA cores: 32; Tensor Cores: 1 (5th gen))
+          - CUDA cores ×32 : the FP32/INT32 lanes. A warp is 32 threads and a partition is 32 lanes wide, so one warp issues across the block in a single cycle — the shape of the hardware is why 32 is the scheduling unit (Lanes: 32; Warp width: 32 threads; Blocks per SM: 4)
+          - Tensor Core : the matrix unit, fifth generation. It executes a small matrix multiply-accumulate as a single instruction — a tile of A times a tile of B added into an accumulator — which is the operation every dense layer, attention projection and convolution decomposes into. One per processing block, four per SM, and essentially all of a transformer's arithmetic lands here rather than on the CUDA cores. Blackwell's addition is native FP4 alongside FP8, which is why this generation's headline numbers are quoted at precisions the previous one could not execute (Per processing block: 1; Per SM: 4; Generation: 5th)
+          - Warp scheduler : picks one ready warp per cycle from the slots it tracks and issues a single instruction. Latency is hidden by having other warps ready, not by reordering — there is no out-of-order execution here, so occupancy IS the latency-hiding mechanism (Resident warps: 12 per partition (48 per SM); Issue rate: 1 instruction/cycle)
+          - Register file : 64 KB per processing block, 256 KB per SM — unchanged since Ampere. It is the budget that decides occupancy: the more registers a kernel needs per thread, the fewer warps fit, and the less latency the scheduler can hide (Per processing block: 64 KB; Per SM: 256 KB; Shared across: up to 12 resident warps)
+          - L0 instruction cache : the private instruction feed for this partition, backed by an instruction cache at SM level. Unrolled or heavily inlined kernels can miss here, which costs issue slots even when the data path is idle
+          - LD/ST + SFU : load/store units address the L1 and shared memory below, and the special function units handle transcendentals — reciprocal, square root, sine, exponential — on fewer units than there are FP32 lanes, so transcendental-heavy code runs at a fraction of peak
+        - and 3 more like it: Processing block 1, Processing block 2, Processing block 3
+        - L1 data cache / shared memory : one 128 KB block per SM, partitioned between the hardware-managed L1 and programmer-managed shared memory. A CUDA block's shared memory is carved from here, so asking for more of it directly reduces how many blocks fit on the SM (Per SM: 128 KB; Split: L1 / shared, configurable)
+        - RT Core : fourth-generation fixed-function ray tracing, one per SM. It walks the bounding-volume hierarchy and tests rays against boxes and triangles in hardware — a pointer-chasing, divergent search that maps badly onto SIMT lanes, which is why it was given dedicated silicon instead of being left to the CUDA cores. Idle during inference
+        - Texture units ×4 : filtered, interpolated sampling with addressing modes in hardware. Idle in most compute work, but the path is still there and CUDA can reach it through texture objects
+      - and 1 more like it: SM 1
+      - PolyMorph engine : the per-TPC geometry front end — vertex fetch, tessellation, viewport transform, attribute setup. One per TPC, so geometry throughput scales with TPC count rather than being a single fixed block
+    - and 7 more like it: TPC 1, TPC 2, TPC 3, TPC 4, TPC 5, TPC 6, TPC 7
+    - Raster engine : one per GPC: turns triangles into pixel fragments — edge setup, coarse and fine rasterization, z-cull. This is the block that makes a GPC a GRAPHICS processing cluster rather than just a bag of SMs
+  - and 11 more like it: GPC 1, GPC 2, GPC 3, GPC 4, GPC 5, GPC 6, GPC 7, GPC 8, GPC 9, GPC 10, GPC 11
+  - L2 cache — undefined : the last level before DRAM, shared by every GPC and cut into slices — one per memory partition — reached through the GPC⇄L2 crossbar. Any GPC can hit any slice, so the cache behaves as one pool even though it is physically distributed. Blackwell's L2 is large enough that keeping a working set resident here, rather than re-streaming it from GDDR7, is the single biggest lever on a bandwidth-bound kernel (Capacity: undefined; On the full die: 128 MB)
+  - GDDR7 memory controllers : sixteen 32-bit controllers making a 512-bit interface onto 96 GB of ECC GDDR7, for 1,792 GB/s. The capacity is this card's real distinction — three times the 5090's at the same bandwidth — so it holds models the consumer part cannot, and the ECC means a single-bit DRAM fault is corrected rather than silently changing a weight (Capacity: 96 GB (ECC); Bus: 512-bit; Bandwidth: 1,792 GB/s)
+  - GigaThread engine : the die-level scheduler. It takes launched grids from the host, breaks them into thread blocks and assigns those blocks to GPCs and SMs that have room, refilling each SM as blocks retire. It is the reason a kernel launch does not need to know how many SMs the card has — the same binary spreads across 170 SMs or 188 without recompilation — and it is also what makes occupancy matter, since it can only place a block where registers and shared memory are free
+  - PCIe 5.0 ×16 : the host link. 16 lanes of PCIe 5.0, about 63 GB/s each way — roughly 3.5% of this card's own memory bandwidth, which is why a working set that has to stream from host memory performs nothing like one that fits in VRAM (Lanes: 16; Generation: PCIe 5.0; Bandwidth: ~63 GB/s per direction)
+  - NVENC / NVDEC : dedicated video encode (NVENC) and decode (NVDEC) blocks, entirely separate from the SMs — so a transcode runs at full rate while the shader array is busy with something else, and consumes no CUDA cores doing it. Relevant to an AI card mainly at the edges of a pipeline: decoding video frames into a vision model without paying for it in compute
+  - Display engine : scanout: reads finished framebuffers and drives the physical outputs, with its own timing and colour pipeline. Entirely idle on a card used only for compute
+
+Sources:
+
+- NVIDIA — RTX PRO 6000 Blackwell Workstation Edition: https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/
+- NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper (PDF): https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf
+- Tom's Hardware — RTX PRO 6000 Blackwell: 24,064 CUDA cores, 96 GB, 600 W: https://www.tomshardware.com/pc-components/gpus/nvidia-rtx-pro-6000-blackwell-gpu-spotted-with-24-064-cuda-cores-96gb-gddr7-and-600w-11-percent-more-cores-than-rtx-5090
+- TechPowerUp — GB202 die shot: 24,576 CUDA cores at 128 per SM: https://www.techpowerup.com/331657/nvidia-gb202-blackwell-die-exposed-shows-the-massive-24-576-cuda-core-configuration
+
+## NVIDIA GeForce RTX 5090
+
+https://arch.hw.gaema.ai/nvidia/rtx-5090/
+
+The consumer GB202: 170 of 192 SMs, 21,760 CUDA cores, and 32 GB of GDDR7 on the same 512-bit bus as its workstation sibling.
+
+- Architecture: Blackwell
+- Die: GB202
+- Process node: TSMC 4N
+- Transistors: 92.2 B
+- Die area: ~750 mm²
+- Execution unit: Streaming Multiprocessor (SM)
+- Units enabled: 170 of 192
+- Matrix engines: 680 Tensor Cores (5th gen, 4 per SM)
+- On-chip memory: 96 MB L2 — of the die's 128 MB
+- Memory: 32 GB GDDR7
+- Memory bus: 512-bit
+- Memory bandwidth: 1,792 GB/s
+- Board power: 575 W
+- Cooling: Active — 3D vapor chamber, double flow-through (Founders Edition)
+- Host interface: PCIe 5.0 ×16
+- Scale-out link: None — PCIe only
+
+Blackwell specifics:
+
+- CUDA cores: 21,760
+- Ray tracing units: 170 (4th gen)
+- GPCs enabled: 11 of 12
+- TPCs enabled: 85 of 96
+- Memory controllers: 16 × 32-bit
+- Base clock: 2.01 GHz
+- Boost clock: 2.41 GHz
+- FP32: 104.8 TFLOPS at boost
+- FP4: 1,676 TFLOPS dense · 3,352 sparse
+
+Hierarchy:
+
+- GeForce RTX 5090 : one GB202 die on a PCIe 5.0 ×16 card, with 170 of its 192 SMs enabled — the consumer flagship of the Blackwell generation. Same silicon as the RTX PRO 6000, harvested harder and paired with 32 GB of GDDR7 instead of 96 GB, which is the difference that decides which models fit rather than how fast they run
+  - GPC 0 : a graphics processing cluster: eight TPCs — sixteen SMs — behind their own raster engine. The GPC is very nearly a small GPU in its own right, with its own front end and rasterizer, and twelve of them make GB202. It is also the coarse harvesting unit: a badly-defective die loses a whole GPC rather than scattered SMs (TPCs: 8; SMs: 16)
+    - TPC 0 : a texture processing cluster: two SMs plus the PolyMorph geometry front end they share. It is the granularity NVIDIA harvests at — a die with a defect disables a whole TPC, taking two SMs with it, which is why the enabled-SM counts across this family always move in twos (SMs: 2)
+      - SM 0 : the streaming multiprocessor — the unit a CUDA thread block is scheduled onto, and the block NVIDIA counts when it quotes a SKU. Four processing blocks (128 CUDA cores, 4 Tensor Cores), one RT core, and 128 KB of L1 and shared memory the four partitions divide between them. Everything above this level is replication; everything below is one partition's private machinery (Processing blocks: 4; CUDA cores: 128; Tensor Cores: 4 (5th gen); RT core: 1 (4th gen))
+        - Processing block 0 : 32 CUDA cores and one 5th-generation Tensor Core, with their own scheduler and register file (Per SM: 4; CUDA cores: 32; Tensor Cores: 1 (5th gen))
+          - CUDA cores ×32 : the FP32/INT32 lanes. A warp is 32 threads and a partition is 32 lanes wide, so one warp issues across the block in a single cycle — the shape of the hardware is why 32 is the scheduling unit (Lanes: 32; Warp width: 32 threads; Blocks per SM: 4)
+          - Tensor Core : the matrix unit, fifth generation. It executes a small matrix multiply-accumulate as a single instruction — a tile of A times a tile of B added into an accumulator — which is the operation every dense layer, attention projection and convolution decomposes into. One per processing block, four per SM, and essentially all of a transformer's arithmetic lands here rather than on the CUDA cores. Blackwell's addition is native FP4 alongside FP8, which is why this generation's headline numbers are quoted at precisions the previous one could not execute (Per processing block: 1; Per SM: 4; Generation: 5th)
+          - Warp scheduler : picks one ready warp per cycle from the slots it tracks and issues a single instruction. Latency is hidden by having other warps ready, not by reordering — there is no out-of-order execution here, so occupancy IS the latency-hiding mechanism (Resident warps: 12 per partition (48 per SM); Issue rate: 1 instruction/cycle)
+          - Register file : 64 KB per processing block, 256 KB per SM — unchanged since Ampere. It is the budget that decides occupancy: the more registers a kernel needs per thread, the fewer warps fit, and the less latency the scheduler can hide (Per processing block: 64 KB; Per SM: 256 KB; Shared across: up to 12 resident warps)
+          - L0 instruction cache : the private instruction feed for this partition, backed by an instruction cache at SM level. Unrolled or heavily inlined kernels can miss here, which costs issue slots even when the data path is idle
+          - LD/ST + SFU : load/store units address the L1 and shared memory below, and the special function units handle transcendentals — reciprocal, square root, sine, exponential — on fewer units than there are FP32 lanes, so transcendental-heavy code runs at a fraction of peak
+        - and 3 more like it: Processing block 1, Processing block 2, Processing block 3
+        - L1 data cache / shared memory : one 128 KB block per SM, partitioned between the hardware-managed L1 and programmer-managed shared memory. A CUDA block's shared memory is carved from here, so asking for more of it directly reduces how many blocks fit on the SM (Per SM: 128 KB; Split: L1 / shared, configurable)
+        - RT Core : fourth-generation fixed-function ray tracing, one per SM. It walks the bounding-volume hierarchy and tests rays against boxes and triangles in hardware — a pointer-chasing, divergent search that maps badly onto SIMT lanes, which is why it was given dedicated silicon instead of being left to the CUDA cores. Idle during inference
+        - Texture units ×4 : filtered, interpolated sampling with addressing modes in hardware. Idle in most compute work, but the path is still there and CUDA can reach it through texture objects
+      - and 1 more like it: SM 1
+      - PolyMorph engine : the per-TPC geometry front end — vertex fetch, tessellation, viewport transform, attribute setup. One per TPC, so geometry throughput scales with TPC count rather than being a single fixed block
+    - and 7 more like it: TPC 1, TPC 2, TPC 3, TPC 4, TPC 5, TPC 6, TPC 7
+    - Raster engine : one per GPC: turns triangles into pixel fragments — edge setup, coarse and fine rasterization, z-cull. This is the block that makes a GPC a GRAPHICS processing cluster rather than just a bag of SMs
+  - and 11 more like it: GPC 1, GPC 2, GPC 3, GPC 4, GPC 5, GPC 6, GPC 7, GPC 8, GPC 9, GPC 10, GPC 11
+  - L2 cache — undefined : the last level before DRAM, shared by every GPC and cut into slices — one per memory partition — reached through the GPC⇄L2 crossbar. Any GPC can hit any slice, so the cache behaves as one pool even though it is physically distributed. Blackwell's L2 is large enough that keeping a working set resident here, rather than re-streaming it from GDDR7, is the single biggest lever on a bandwidth-bound kernel (Capacity: undefined; On the full die: 128 MB)
+  - GDDR7 memory controllers : sixteen 32-bit controllers making a 512-bit interface onto 32 GB of GDDR7, for 1,792 GB/s. In a memory-bound decode this rate, not the FLOPS, sets the floor on time per token — every weight is read once per token — and the 32 GB sets the harder limit of which models fit on the card at all (Capacity: 32 GB; Bus: 512-bit; Bandwidth: 1,792 GB/s)
+  - GigaThread engine : the die-level scheduler. It takes launched grids from the host, breaks them into thread blocks and assigns those blocks to GPCs and SMs that have room, refilling each SM as blocks retire. It is the reason a kernel launch does not need to know how many SMs the card has — the same binary spreads across 170 SMs or 188 without recompilation — and it is also what makes occupancy matter, since it can only place a block where registers and shared memory are free
+  - PCIe 5.0 ×16 : the host link. 16 lanes of PCIe 5.0, about 63 GB/s each way — roughly 3.5% of this card's own memory bandwidth, which is why a working set that has to stream from host memory performs nothing like one that fits in VRAM (Lanes: 16; Generation: PCIe 5.0; Bandwidth: ~63 GB/s per direction)
+  - NVENC / NVDEC : dedicated video encode (NVENC) and decode (NVDEC) blocks, entirely separate from the SMs — so a transcode runs at full rate while the shader array is busy with something else, and consumes no CUDA cores doing it. Relevant to an AI card mainly at the edges of a pipeline: decoding video frames into a vision model without paying for it in compute
+  - Display engine : scanout: reads finished framebuffers and drives the physical outputs, with its own timing and colour pipeline. Entirely idle on a card used only for compute
+
+Sources:
+
+- NVIDIA — GeForce RTX 5090: https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/
+- NVIDIA — RTX Blackwell GPU Architecture whitepaper (PDF): https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf
+- TechPowerUp — GB202 die shot: 24,576 CUDA cores at 128 per SM: https://www.techpowerup.com/331657/nvidia-gb202-blackwell-die-exposed-shows-the-massive-24-576-cuda-core-configuration
+- Chips and Cheese — Blackwell: NVIDIA's massive GPU: https://chipsandcheese.com/p/blackwell-nvidias-massive-gpu
+- VideoCardz — NVIDIA reveals Blackwell die sizes: GB202 is 750 mm², 92.2 B transistors: https://videocardz.com/newz/nvidia-reveals-die-sizes-for-gb200-blackwell-gpus-gb202-is-750mm%C2%B2-features-92-2b-transistors
+
+## NVIDIA DGX Spark
+
+https://arch.hw.gaema.ai/nvidia/dgx-spark/
+
+Two 3 nm dies on one package — twenty Arm cores and a 48-SM Blackwell GPU — reading the same 128 GB of LPDDR5X. There is no framebuffer here: the GPU's memory is the system memory.
+
+- Architecture: NVIDIA Grace Blackwell
+- Die: GB10 Superchip — an Arm CPU die and a Blackwell GPU die on one package
+- Process node: TSMC 3 nm — both dies
+- Transistors: —
+- Die area: —
+- Execution unit: Streaming Multiprocessor (SM)
+- Units enabled: 48 SMs in 4 GPCs
+- Matrix engines: 48 Tensor Cores (5th gen, 1 per SM)
+- On-chip memory: 24 MB GPU L2 · 24 MB CPU L3 (16 MB + 8 MB) · 16 MB system-level cache
+- Memory: 128 GB LPDDR5X — coherent unified system memory, shared with the CPU
+- Memory bus: 256-bit
+- Memory bandwidth: 273 GB/s
+- Board power: 140 W SoC TDP — 240 W system power supply
+- Cooling: Active — integrated in a 150 × 150 × 50.5 mm desktop chassis
+- Host interface: None — the CPU is on the package, over NVLink-C2C
+- Scale-out link: ConnectX-7 NIC — 200 Gb/s, 2 QSFP ports, on two PCIe 5.0 ×4 links from the SoC
+
+Grace Blackwell specifics:
+
+- CUDA cores: 6,144
+- CPU: 20 Arm v9.2 cores — 10 Cortex-X925 + 10 Cortex-A725
+- CPU clusters: 2 × (5 X925 + 5 A725); L3 16 MB and 8 MB
+- Boost clock: 2.4 GHz
+- Die-to-die link: NVLink-C2C
+- FP4: Up to 1 PFLOP, 2:4 sparse
+- FP32: 31 TFLOPS
+- NVLink-C2C bandwidth: ~600 GB/s aggregate
+- Compute capability: 12.1 (sm_121)
+- Architecture-specific target: sm_121a — the `a` suffix is what enables the complete architecture-specific feature set; a family target (`f`) gets a superset of the baseline but a subset of those
+- Storage: Up to 4 TB self-encrypting NVMe
+- Display: 1 × HDMI 2.1a, up to 3 × DisplayPort over USB-C
+
+Hierarchy:
+
+- DGX Spark : one GB10 Superchip — an Arm CPU die and a Blackwell GPU die joined by NVLink-C2C — with 128 GB of LPDDR5X that both dies address coherently. The architectural fact worth carrying away is the one that has no analogue on the discrete cards here: there is no separate GPU memory. Capacity is shared with the operating system rather than reserved, and the 273 GB/s is the whole machine's, not the GPU's
+  - Blackwell GPU die : the GPU half of the package: 48 streaming multiprocessors in 4 GPCs — 6,144 CUDA cores and 48 fifth-generation Tensor Cores — behind 24 MB of L2, at a 2.4 GHz boost clock. NVIDIA quotes it at up to 1 PFLOP of NVFP4, 2:4 sparse (SMs: 48; CUDA cores: 6,144; Tensor Cores: 48 (5th gen); L2: 24 MB; Boost clock: 2.4 GHz)
+    - Streaming Multiprocessor — 48 on the GPU die : the streaming multiprocessor — the unit a CUDA thread block is scheduled onto. Four processing blocks (128 CUDA cores), one fifth-generation Tensor Core, one RT core, and 128 KB of L1 and shared memory (Processing blocks: 4; CUDA cores: 128; Tensor Cores: 1 (5th gen); RT core: 1 (4th gen))
+      - Processing block 0 : 32 CUDA cores with their own scheduler and register file (Per SM: 4; CUDA cores: 32)
+        - CUDA cores ×32 : the FP32/INT32 lanes. A warp is 32 threads and a partition is 32 lanes wide, so one warp issues across the block in a single cycle — the shape of the hardware is why 32 is the scheduling unit (Lanes: 32; Warp width: 32 threads; Blocks per SM: 4)
+        - Warp scheduler : picks one ready warp per cycle from the slots it tracks and issues a single instruction. Latency is hidden by having other warps ready, not by reordering — there is no out-of-order execution here, so occupancy IS the latency-hiding mechanism (Resident warps: 12 per partition (48 per SM); Issue rate: 1 instruction/cycle)
+        - Register file : 64 KB per processing block, 256 KB per SM — unchanged since Ampere. It is the budget that decides occupancy: the more registers a kernel needs per thread, the fewer warps fit, and the less latency the scheduler can hide (Per processing block: 64 KB; Per SM: 256 KB; Shared across: up to 12 resident warps)
+        - L0 instruction cache : the private instruction feed for this partition, backed by an instruction cache at SM level. Unrolled or heavily inlined kernels can miss here, which costs issue slots even when the data path is idle
+        - LD/ST + SFU : load/store units address the L1 and shared memory below, and the special function units handle transcendentals — reciprocal, square root, sine, exponential — on fewer units than there are FP32 lanes, so transcendental-heavy code runs at a fraction of peak
+      - and 3 more like it: Processing block 1, Processing block 2, Processing block 3
+      - Tensor Core : the matrix unit, fifth generation, one per SM on GB10 — 48 in all. It takes 4-, 6- and 8-bit floats and their block-scaled forms, FP16, BF16, TF32 and INT8 (Per SM: 1; Generation: 5th)
+      - L1 data cache / shared memory : one 128 KB block per SM, partitioned between the hardware-managed L1 and programmer-managed shared memory. A CUDA block's shared memory is carved from here, so asking for more of it directly reduces how many blocks fit on the SM (Per SM: 128 KB; Split: L1 / shared, configurable)
+      - RT Core : fourth-generation fixed-function ray tracing, one per SM. It walks the bounding-volume hierarchy and tests rays against boxes and triangles in hardware — a pointer-chasing, divergent search that maps badly onto SIMT lanes, which is why it was given dedicated silicon instead of being left to the CUDA cores. Idle during inference
+      - Texture units ×4 : filtered, interpolated sampling with addressing modes in hardware. Idle in most compute work, but the path is still there and CUDA can reach it through texture objects
+    - L2 cache — 24 MB : the GPU die's L2, shared by every SM. Behind it is LPDDR5X at 273 GB/s shared with the CPU — a fraction of what a discrete card of this generation has to itself — so the working set that fits here is the difference between arithmetic-bound and memory-bound (Capacity: 24 MB; Shared by: 48 SMs)
+  - Arm CPU die : twenty Arm v9.2 cores in two clusters, each of five Cortex-X925 and five Cortex-A725, with 16 MB of L3 in one cluster and 8 MB in the other. It is the machine's host processor, not a helper: the GPU has no other CPU to be attached to (Cores: 20; Clusters: 2 × (5 X925 + 5 A725); L3: 16 MB + 8 MB = 24 MB; Architecture: Arm v9.2)
+    - Cortex-X925 ×10 : the performance half of the twenty cores, up to 4 GHz; five in each cluster
+    - Cortex-A725 ×10 : the efficiency half of the twenty cores, up to 2.8 GHz; five in each cluster
+    - L3 — 16 MB + 8 MB : 16 MB in cluster 0 and 8 MB in cluster 1, 24 MB across the die. Separate from the GPU die's 24 MB L2 (Cluster 0: 16 MB; Cluster 1: 8 MB; Total: 24 MB)
+  - NVLink-C2C : the die-to-die interconnect inside the package, and the reason the two dies behave as one coherent machine. Every other part on this site reaches its host across PCIe and pays a copy to do it (Joins: CPU die ⇄ GPU die; Bandwidth: ~600 GB/s aggregate)
+  - Coherent memory fabric : one address space over the LPDDR5X, seen the same way by both dies. This is what a unified-memory part means in practice: the GPU reads what the CPU wrote without a copy (Serves: both dies; Behind it: 128 GB LPDDR5X)
+  - 128 GB LPDDR5X : the system memory, and the GPU's memory, and the same bytes. 256 bits wide for 273 GB/s. Budgeting it as a private GPU pool is the mistake this part invites: the operating system and every process on the box are drawing from the same 128 GB, and the CPU's traffic and the GPU's share one 273 GB/s (Capacity: 128 GB; Bus: 256-bit; Bandwidth: 273 GB/s; Owned by: both dies, coherently)
+  - ConnectX-7 NIC — 200 Gb/s, 2 × QSFP : the scale-out link, and the only high-rate path off the box. The NIC reaches the SoC through two PCIe 5.0 ×4 links instead of one ×8; one cable presents four 100G interfaces, and software can aggregate them. One PCIe 5.0 ×4 link carries 32 GT/s × 4 lanes × 128/130 ≈ 126 Gb/s each way, so the two come to about 252 Gb/s per direction before protocol overhead. Against memory, the 200 Gb/s NIC's 25 GB/s is 9.2% of the 273 GB/s LPDDR5X. NVIDIA supports up to three units cabled directly and up to four through a switch (NIC: ConnectX-7, 200 Gb/s; Ports: 2 × QSFP; Host side: 2 × PCIe 5.0 ×4 — four 100G interfaces per cable; Host-side ceiling: ≈ 252 Gb/s per direction (2 × 32 GT/s × 4 lanes × 128/130); NIC vs memory: 25 GB/s = 9.2% of 273 GB/s; Direct cabling: up to 3 units; Through a switch: up to 4 units)
+  - NVMe — up to 4 TB : up to 4 TB of self-encrypting NVMe storage
+  - Display outputs : HDMI 2.1a plus up to three DisplayPort streams over USB-C; idle on a box doing only inference
+
+Sources:
+
+- NVIDIA — DGX Spark specifications: https://www.nvidia.com/en-us/products/workstations/dgx-spark/
+- NVIDIA — GB10, Hot Chips 2025 (PDF): https://hc2025.hotchips.org/assets/program/conference/day2/21_nvidia_skende_final.pdf
+- NVIDIA — GB10 Superchip whitepaper (PDF): https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf
+- Chips and Cheese — GB10's Arm CPU clusters: https://old.chipsandcheese.com/?p=37687
+- NVIDIA — Grace Blackwell on every desk (GB10 announcement): https://nvidianews.nvidia.com/news/nvidia-puts-grace-blackwell-on-every-desk-and-at-every-ai-developers-fingertips
+- NVIDIA — CUDA Programming Guide: compute capabilities, architecture- and family-specific targets: https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html
+- ServeTheHome — NVIDIA outlines the GB10 SoC architecture at Hot Chips 2025: https://www.servethehome.com/nvidia-outlines-gb10-soc-architecture-at-hot-chips-2025/
+- Chips and Cheese — Analyzing NVIDIA GB10's GPU: https://chipsandcheese.com/p/analyzing-nvidia-gb10s-gpu
+- NVIDIA — DGX Spark User Guide: Spark Stacking: https://docs.nvidia.com/dgx/dgx-spark/spark-clustering.html
+- NVIDIA — Sync Cluster Assistant for ConnectX-7 multi-node clusters: https://docs.nvidia.com/sync/latest/cluster-assistant.html
+
+## Tenstorrent Wormhole n150d
+
+https://arch.hw.gaema.ai/tenstorrent/n150d/
+
+A grid of 72 independent Tensix tiles, each with five RISC-V cores and 1.5 MB of software-managed SRAM — no warp scheduler, no cache hierarchy, and two QSFP-DD ports plus two Warp 100 bridges to bolt cards together.
+
+- Architecture: Wormhole B0
+- Die: Wormhole ASIC × 1
+- Process node: 12 nm
+- Transistors: —
+- Die area: —
+- Execution unit: Tensix tile
+- Units enabled: 72 of 80
+- Matrix engines: 72 (1 per Tensix tile)
+- On-chip memory: 108 MB SRAM — 1.5 MB per tile, software-managed, no cache hierarchy
+- Memory: 12 GB GDDR6
+- Memory bus: 192-bit — 6 channels at 12 GT/s
+- Memory bandwidth: 288 GB/s
+- Board power: 160 W TBP
+- Cooling: Active (axial fan)
+- Host interface: PCIe 4.0 ×16
+- Scale-out link: 2 × Warp 100 + 2 × QSFP-DD 200G
+
+Wormhole specifics:
+
+- ASICs on card: 1
+- AI clock: 1 GHz
+- Baby RISC-V per tile: 5 (RV32IM, 1 GHz)
+- Big RISC-V cores: none
+- Ethernet tiles: 16
+- Ethernet rate: 100 GbE per tile · 200 GbE per port
+- Board Ethernet: 2 × QSFP-DD 200G on channels 6,7 and 0,1 · Warp 100 port 1 on channels 14,15 · second Warp 100 connector on the card
+- PCIe tiles: 1
+- FP8: 262 TFLOPS
+- Block float (BLOCKFP8): 148 TFLOPS
+- FP16: 74 TFLOPS
+
+Hierarchy:
+
+- Wormhole n150d : one Wormhole ASIC, actively cooled, with two QSFP-DD 200G ports and two Warp 100 bridges for card-to-card scale-out
+  - Wormhole ASIC : 72 Tensix tiles enabled of the 80 on the die, plus GDDR6 and Ethernet (Tensix tiles enabled: 72; Tensix tiles on die: 80; Baby RISC-V cores on die: 360 in the enabled Tensix; Big RISC-V cores: none; GDDR6 channels: 6; GDDR6 capacity: 12 GB; Ethernet tiles: 16; PCIe tiles: 1, live)
+    - Tensix tile — 72 of 80 enabled : five RISC-V cores, a matrix + vector compute complex, 1.5 MB of software-managed SRAM, and two NoC routers (Baby RISC-V cores: 5; L1 SRAM: 1.5 MB; NoC routers: 2)
+      - Baby RISC-V ×5 : 32-bit in-order single-issue RV32IM cores, one instruction per cycle at 1 GHz — they issue work to the compute complex rather than doing the maths themselves (Per tile: 5; ISA: RV32IM, 32-bit; Issue: in-order, single-issue; Clock: 1 GHz)
+      - Matrix engine (FPU) : the dense matrix unit, and where essentially all of a model's arithmetic happens. It multiplies tiles staged in this tile's L1 SRAM and accumulates into a destination register file, one instruction per tile-sized multiply-accumulate rather than a loop of vector operations — so every dense layer, attention projection and convolution lands here. The FP8, block float (BLOCKFP8) and FP16 throughput figures for the card are this engine multiplied by the tile count and the fidelity the format runs at. FP8 is the per-element 8-bit float; block float, abbreviated BFP, is the shared-exponent format. The unpacker resolves that shared exponent before the data arrives, so block float is not a slower path at the matrix unit itself
+      - Vector engine (SFPU) : the SIMD unit beside the matrix engine, for everything a matrix multiply cannot express: activations, normalisation, softmax, elementwise arithmetic, and the transcendentals — exponential, reciprocal, square root — those are built from. In a transformer it handles the work between the dense layers, and because it shares the same destination register file as the matrix engine, results can move between the two without a round trip through L1
+      - L1 SRAM : 1.5 MB of scratchpad per tile — and the single biggest architectural difference from a GPU. It is not a cache: there is no tag array, no eviction policy and no hierarchy behind it, so nothing arrives here by accident. The program moves data in over the NOC explicitly, and every operand the compute engines read comes from this block. That makes performance predictable rather than statistical, and it makes data movement the programmer's problem (Capacity: 1.5 MB per tile)
+      - NoC router 0 : one of the tile's two independent NoC planes. NoC 0 travels rightwards as far as needed, turns at most once, then travels downwards — dimension-ordered, which is what keeps the mesh free of cyclic-dependency deadlock. The router runs whether or not this tile's compute does, which is why a harvested row still carries traffic (Routing: rightwards, one turn, downwards; Planes on the tile: 2)
+      - NoC router 1 : the second plane, and deliberately not a copy: NoC 1 goes upwards then leftwards, the mirror of NoC 0. Two planes with opposite orientation let a program pick the shorter direction for a given transfer, and keep two streams from fighting over the same links (Routing: upwards, one turn, leftwards; Relationship to NoC 0: mirrored orientation)
+      - Unpacker / packer : the format engines either side of the compute complex, and the reason block float (BFP) is not a slower path at the maths. Two unpackers read tiles out of L1 and convert them into the layout the engines want, filling SrcA, SrcB and Dst — this is where a shared exponent is resolved. Four packers do the reverse, taking results from Dst back into L1. They are driven by different RISC-V cores: T0 runs the unpackers, T2 the packers, so unpack, compute and pack overlap as a three-stage pipeline (Unpackers: 2; Packers: 4; Driven by: T0 unpack / T2 pack; L1 buffers: 32 circular buffers — 16 in, 16 out)
+    - GDDR6 memory : 12 GB of GDDR6 across 6 channels at 12 GT/s, giving 288 GB/s. The tiles do not reach it through a cache hierarchy — each channel is exposed as NOC tiles in the two memory columns, and a Tensix reads DRAM by addressing those tiles over the mesh, the same way it addresses any other tile. The DRAM tile has no programmable core of its own; every transfer is a NOC transaction issued by a Tensix (Capacity: 12 GB; Channels: 6; Data rate: 12 GT/s; Bandwidth: 288 GB/s)
+    - Ethernet : chip-to-chip scale-out over standard Ethernet rather than a proprietary link. Each tile carries 100 GbE bidirectional and runs its own RISC-V core (an ERISC), so the link is programmable rather than a fixed-function PHY; a QSFP-DD port pairs two tiles for 200 GbE. The same fabric is what joins the two dies of an n300, as TRACE ports with no connector (Tiles on die: 16; Per tile: 100 GbE bidirectional; Per QSFP-DD port: 200 GbE — a tile pair)
+    - PCIe 4.0 ×16 : the die's host interface. Wormhole carries one PCIe tile, a full ×16 on its own, so a card gets its whole ×16 from this single tile (Tiles on die: 1; Link: PCIe 4.0 ×16; Host path: yes)
+    - Management complex : the ARC tile — a small always-on controller that brings the die up, runs its firmware, applies the harvesting fuses that decide which Tensix rows are live, and reports clocks, power and temperature to the host. It does no user compute; it is the block the host talks to before any kernel exists, and the one that answers when a tool asks the card what it is
+  - 2 × QSFP-DD 200G : two QSFP-DD cages on the board's bracket, carrying 200 GbE each — the card's long-reach scale-out path. They extend the same Ethernet fabric the Ethernet tiles speak on-die out to other cards, so a multi-card system is one larger mesh rather than a set of peers coordinating over PCIe and host memory. Each cage pairs two of the die's sixteen 100 GbE tiles
+  - 2 × Warp 100 : the short-reach card-to-card connectors. Each Wormhole card takes two Warp 100 bridges. Port 1 is wired to Ethernet channels 14 and 15 (Port 1: channels 14 and 15; Port 2: second connector on the card)
+  - PCIe 4.0 ×16 edge : the card's edge connector — a board part, not a tile on the die. It carries the die's one PCIe tile out to the host slot (Lanes: 16; Generation: PCIe 4.0)
+
+Sources:
+
+- Tenstorrent — Wormhole n150d / n300d specifications: https://docs.tenstorrent.com/aibs/wormhole/specifications.html
+- Tenstorrent — Wormhole cards: https://tenstorrent.com/hardware/wormhole
+- Tenstorrent — tt-isa-documentation, Wormhole B0 tile inventory: https://github.com/tenstorrent/tt-isa-documentation/blob/main/WormholeB0/README.md
+- Tenstorrent — tt-isa-documentation, Wormhole Tensix tile: https://github.com/tenstorrent/tt-isa-documentation/blob/main/WormholeB0/TensixTile/README.md
+- Tenstorrent — Warp 100 Bridge (two per card): https://docs.tenstorrent.com/aibs/wormhole/warp100.html
+- Tenstorrent — tt-metal, N150 board definition (QSFP-DD + Warp 100): https://github.com/tenstorrent/tt-metal/blob/main/tools/scaleout/board/board.cpp
+- Tenstorrent — tt-metal, Wormhole B0 SoC descriptor: https://github.com/tenstorrent/tt-metal/blob/main/tt_metal/soc_descriptors/wormhole_b0_80_arch.yaml
+- Tenstorrent — Community highlight, Wormhole physicalities (row harvest): https://tenstorrent.com/vision/community-highlight-tenstorrent-wormhole-series-part-1-physicalities
+- EPCC — Tenstorrent at HPC Asia 2025 (12 nm, 80 Tensix, 16 × 100 GbE): https://riscv.epcc.ed.ac.uk/assets/files/hpcasia25/Tenstorrent.pdf
+
+## Tenstorrent Wormhole n300d
+
+https://arch.hw.gaema.ai/tenstorrent/n300d/
+
+Two Wormhole ASICs on one actively cooled board — 128 Tensix tiles and 24 GB of GDDR6 at 300 W — joined by two Ethernet links routed across the PCB, not by a shared NOC. Only the first die has a live PCIe function; the second is reached over those links. Off the card there are two Warp 100 connectors and two QSFP-DD 200G cages.
+
+- Architecture: Wormhole B0
+- Die: Wormhole ASIC × 2
+- Process node: 12 nm
+- Transistors: —
+- Die area: —
+- Execution unit: Tensix tile
+- Units enabled: 128 of 160 — 64 of 80 per ASIC
+- Matrix engines: 128 (1 per Tensix tile)
+- On-chip memory: 192 MB SRAM — 1.5 MB per tile, software-managed, no cache hierarchy
+- Memory: 24 GB GDDR6 — 12 GB per ASIC
+- Memory bus: 192-bit per ASIC — 6 channels at 12 GT/s
+- Memory bandwidth: 576 GB/s board · 288 GB/s per ASIC
+- Board power: 300 W TBP
+- Cooling: Active (axial fan)
+- Host interface: PCIe 4.0 ×16 — one function for both ASICs
+- Scale-out link: 2 × Warp 100 + 2 × QSFP-DD 200G; 200G chip-to-chip on the PCB
+
+Wormhole specifics:
+
+- ASICs on card: 2
+- AI clock: 1 GHz
+- Baby RISC-V per tile: 5 (RV32IM, 1 GHz)
+- Big RISC-V cores: none
+- Die-to-die link: 2 Ethernet channels on the PCB — ASIC 0 ch 8,9 ⇄ ASIC 1 ch 0,1, no connector
+- Second-die attach: Ethernet-tunneled — the card is one PCIe function, not two
+- Card-to-card ports: Warp 100 port 1 on ASIC 0 ch 14,15 · port 2 on ASIC 1 ch 6,7
+- QSFP-DD cages: both on ASIC 0 — ch 6,7 and ch 0,1
+- Ethernet tiles: 16 per die
+- PCIe tiles: 1 per die — only ASIC 0 is the host path
+- FP8: 466 TFLOPS
+- Block float (BLOCKFP8): 262 TFLOPS
+- FP16: 131 TFLOPS
+
+Hierarchy:
+
+- Wormhole n300d : two Wormhole ASICs on one actively cooled board, behind a single PCIe 4.0 ×16 function — the second die is not a second PCIe device
+  - Wormhole ASIC 0 — the MMIO chip : the die the host enumerates. Its PCIe tile at (0,3) is the card's only host function; the QSFP-DD cages and Warp 100 port 1 are on this chip too (Tensix tiles enabled: 64; Tensix tiles on die: 80; Baby RISC-V cores on die: 320 in the enabled Tensix; Big RISC-V cores: none; GDDR6 channels: 6; GDDR6 capacity: 12 GB; Ethernet tiles: 16; PCIe tiles: 1, live)
+    - Tensix tile — 64 of 80 enabled : five RISC-V cores, a matrix + vector compute complex, 1.5 MB of software-managed SRAM, and two NoC routers (Baby RISC-V cores: 5; L1 SRAM: 1.5 MB; NoC routers: 2)
+      - Baby RISC-V ×5 : 32-bit in-order single-issue RV32IM cores, one instruction per cycle at 1 GHz — they issue work to the compute complex rather than doing the maths themselves (Per tile: 5; ISA: RV32IM, 32-bit; Issue: in-order, single-issue; Clock: 1 GHz)
+      - Matrix engine (FPU) : the dense matrix unit, and where essentially all of a model's arithmetic happens. It multiplies tiles staged in this tile's L1 SRAM and accumulates into a destination register file, one instruction per tile-sized multiply-accumulate rather than a loop of vector operations — so every dense layer, attention projection and convolution lands here. The FP8, block float (BLOCKFP8) and FP16 throughput figures for the card are this engine multiplied by the tile count and the fidelity the format runs at. FP8 is the per-element 8-bit float; block float, abbreviated BFP, is the shared-exponent format. The unpacker resolves that shared exponent before the data arrives, so block float is not a slower path at the matrix unit itself
+      - Vector engine (SFPU) : the SIMD unit beside the matrix engine, for everything a matrix multiply cannot express: activations, normalisation, softmax, elementwise arithmetic, and the transcendentals — exponential, reciprocal, square root — those are built from. In a transformer it handles the work between the dense layers, and because it shares the same destination register file as the matrix engine, results can move between the two without a round trip through L1
+      - L1 SRAM : 1.5 MB of scratchpad per tile — and the single biggest architectural difference from a GPU. It is not a cache: there is no tag array, no eviction policy and no hierarchy behind it, so nothing arrives here by accident. The program moves data in over the NOC explicitly, and every operand the compute engines read comes from this block. That makes performance predictable rather than statistical, and it makes data movement the programmer's problem (Capacity: 1.5 MB per tile)
+      - NoC router 0 : one of the tile's two independent NoC planes. NoC 0 travels rightwards as far as needed, turns at most once, then travels downwards — dimension-ordered, which is what keeps the mesh free of cyclic-dependency deadlock. The router runs whether or not this tile's compute does, which is why a harvested row still carries traffic (Routing: rightwards, one turn, downwards; Planes on the tile: 2)
+      - NoC router 1 : the second plane, and deliberately not a copy: NoC 1 goes upwards then leftwards, the mirror of NoC 0. Two planes with opposite orientation let a program pick the shorter direction for a given transfer, and keep two streams from fighting over the same links (Routing: upwards, one turn, leftwards; Relationship to NoC 0: mirrored orientation)
+      - Unpacker / packer : the format engines either side of the compute complex, and the reason block float (BFP) is not a slower path at the maths. Two unpackers read tiles out of L1 and convert them into the layout the engines want, filling SrcA, SrcB and Dst — this is where a shared exponent is resolved. Four packers do the reverse, taking results from Dst back into L1. They are driven by different RISC-V cores: T0 runs the unpackers, T2 the packers, so unpack, compute and pack overlap as a three-stage pipeline (Unpackers: 2; Packers: 4; Driven by: T0 unpack / T2 pack; L1 buffers: 32 circular buffers — 16 in, 16 out)
+    - GDDR6 memory : 12 GB of GDDR6 across 6 channels at 12 GT/s, giving 288 GB/s. The tiles do not reach it through a cache hierarchy — each channel is exposed as NOC tiles in the two memory columns, and a Tensix reads DRAM by addressing those tiles over the mesh, the same way it addresses any other tile. The DRAM tile has no programmable core of its own; every transfer is a NOC transaction issued by a Tensix (Capacity: 12 GB; Channels: 6; Data rate: 12 GT/s; Bandwidth: 288 GB/s)
+    - Ethernet : chip-to-chip scale-out over standard Ethernet rather than a proprietary link. Each tile carries 100 GbE bidirectional and runs its own RISC-V core (an ERISC), so the link is programmable rather than a fixed-function PHY; a QSFP-DD port pairs two tiles for 200 GbE. The same fabric is what joins the two dies of an n300, as TRACE ports with no connector (Tiles on die: 16; Per tile: 100 GbE bidirectional; Per QSFP-DD port: 200 GbE — a tile pair)
+    - PCIe 4.0 ×16 : the die's host interface. Wormhole carries one PCIe tile, a full ×16 on its own, so a card gets its whole ×16 from this single tile (Tiles on die: 1; Link: PCIe 4.0 ×16; Host path: yes)
+    - Management complex : the ARC tile — a small always-on controller that brings the die up, runs its firmware, applies the harvesting fuses that decide which Tensix rows are live, and reports clocks, power and temperature to the host. It does no user compute; it is the block the host talks to before any kernel exists, and the one that answers when a tool asks the card what it is
+  - Wormhole ASIC 1 — the remote chip : reached over the two on-board Ethernet links, not as a second PCIe function. Warp 100 port 2 lives here. Opening the card as one device still has to talk to this die across the PCB (Tensix tiles enabled: 64; Tensix tiles on die: 80; Baby RISC-V cores on die: 320 in the enabled Tensix; Big RISC-V cores: none; GDDR6 channels: 6; GDDR6 capacity: 12 GB; Ethernet tiles: 16; PCIe tiles: 1, not the host path)
+    - Tensix tile — 64 of 80 enabled : five RISC-V cores, a matrix + vector compute complex, 1.5 MB of software-managed SRAM, and two NoC routers (Baby RISC-V cores: 5; L1 SRAM: 1.5 MB; NoC routers: 2)
+      - Baby RISC-V ×5 : 32-bit in-order single-issue RV32IM cores, one instruction per cycle at 1 GHz — they issue work to the compute complex rather than doing the maths themselves (Per tile: 5; ISA: RV32IM, 32-bit; Issue: in-order, single-issue; Clock: 1 GHz)
+      - Matrix engine (FPU) : the dense matrix unit, and where essentially all of a model's arithmetic happens. It multiplies tiles staged in this tile's L1 SRAM and accumulates into a destination register file, one instruction per tile-sized multiply-accumulate rather than a loop of vector operations — so every dense layer, attention projection and convolution lands here. The FP8, block float (BLOCKFP8) and FP16 throughput figures for the card are this engine multiplied by the tile count and the fidelity the format runs at. FP8 is the per-element 8-bit float; block float, abbreviated BFP, is the shared-exponent format. The unpacker resolves that shared exponent before the data arrives, so block float is not a slower path at the matrix unit itself
+      - Vector engine (SFPU) : the SIMD unit beside the matrix engine, for everything a matrix multiply cannot express: activations, normalisation, softmax, elementwise arithmetic, and the transcendentals — exponential, reciprocal, square root — those are built from. In a transformer it handles the work between the dense layers, and because it shares the same destination register file as the matrix engine, results can move between the two without a round trip through L1
+      - L1 SRAM : 1.5 MB of scratchpad per tile — and the single biggest architectural difference from a GPU. It is not a cache: there is no tag array, no eviction policy and no hierarchy behind it, so nothing arrives here by accident. The program moves data in over the NOC explicitly, and every operand the compute engines read comes from this block. That makes performance predictable rather than statistical, and it makes data movement the programmer's problem (Capacity: 1.5 MB per tile)
+      - NoC router 0 : one of the tile's two independent NoC planes. NoC 0 travels rightwards as far as needed, turns at most once, then travels downwards — dimension-ordered, which is what keeps the mesh free of cyclic-dependency deadlock. The router runs whether or not this tile's compute does, which is why a harvested row still carries traffic (Routing: rightwards, one turn, downwards; Planes on the tile: 2)
+      - NoC router 1 : the second plane, and deliberately not a copy: NoC 1 goes upwards then leftwards, the mirror of NoC 0. Two planes with opposite orientation let a program pick the shorter direction for a given transfer, and keep two streams from fighting over the same links (Routing: upwards, one turn, leftwards; Relationship to NoC 0: mirrored orientation)
+      - Unpacker / packer : the format engines either side of the compute complex, and the reason block float (BFP) is not a slower path at the maths. Two unpackers read tiles out of L1 and convert them into the layout the engines want, filling SrcA, SrcB and Dst — this is where a shared exponent is resolved. Four packers do the reverse, taking results from Dst back into L1. They are driven by different RISC-V cores: T0 runs the unpackers, T2 the packers, so unpack, compute and pack overlap as a three-stage pipeline (Unpackers: 2; Packers: 4; Driven by: T0 unpack / T2 pack; L1 buffers: 32 circular buffers — 16 in, 16 out)
+    - GDDR6 memory : 12 GB of GDDR6 across 6 channels at 12 GT/s, giving 288 GB/s. The tiles do not reach it through a cache hierarchy — each channel is exposed as NOC tiles in the two memory columns, and a Tensix reads DRAM by addressing those tiles over the mesh, the same way it addresses any other tile. The DRAM tile has no programmable core of its own; every transfer is a NOC transaction issued by a Tensix (Capacity: 12 GB; Channels: 6; Data rate: 12 GT/s; Bandwidth: 288 GB/s)
+    - Ethernet : chip-to-chip scale-out over standard Ethernet rather than a proprietary link. Each tile carries 100 GbE bidirectional and runs its own RISC-V core (an ERISC), so the link is programmable rather than a fixed-function PHY; a QSFP-DD port pairs two tiles for 200 GbE. The same fabric is what joins the two dies of an n300, as TRACE ports with no connector (Tiles on die: 16; Per tile: 100 GbE bidirectional; Per QSFP-DD port: 200 GbE — a tile pair)
+    - PCIe 4.0 ×16 : this die still has a PCIe tile at (0,3), but it is not the host path. The n300 presents one PCIe function, on ASIC 0; this chip is reached over the on-board Ethernet links (Tiles on die: 1; Link: PCIe 4.0 ×16; Host path: no)
+    - Management complex : the ARC tile — a small always-on controller that brings the die up, runs its firmware, applies the harvesting fuses that decide which Tensix rows are live, and reports clocks, power and temperature to the host. It does no user compute; it is the block the host talks to before any kernel exists, and the one that answers when a tool asks the card what it is
+  - On-board die-to-die link : the two ASICs are joined by TWO independent Ethernet links — the same fabric that runs card to card, but routed as differential pairs on the PCB instead of through a connector. tt-metal types them separately for that reason: a TRACE port, not a Warp or QSFP-DD one. The two dies do NOT share a NOC; each mesh is closed and these two links are the only path between them, and the only path the host has onto ASIC 1 (Links: 2, independent; Pairing: ASIC 0 ch 8 ⇄ ASIC 1 ch 0 · ch 9 ⇄ ch 1; Connector: none — PCB trace; Fabric: Ethernet, the same one used between cards; Host path to ASIC 1: these two links)
+  - 2 × QSFP-DD 200G : both cages are wired to ASIC 0. They do not take channels from the second die (Cage 1: ASIC 0 ch 6, 7; Cage 2: ASIC 0 ch 0, 1; Rate: 200G each)
+  - 2 × Warp 100 : one connector per die, not a pair that mixes both. Port 1 is ASIC 0 channels 14 and 15; port 2 is ASIC 1 channels 6 and 7 (Port 1: ASIC 0 ch 14, 15; Port 2: ASIC 1 ch 6, 7)
+  - PCIe 4.0 ×16 edge : the card's edge connector — a board part. Only ASIC 0's PCIe tile is live on the host, so the card is one function, two dies (Lanes: 16; Generation: PCIe 4.0; Functions: 1)
+
+Sources:
+
+- Tenstorrent — Wormhole n150d / n300d specifications: https://docs.tenstorrent.com/aibs/wormhole/specifications.html
+- Tenstorrent — Wormhole cards: https://tenstorrent.com/hardware/wormhole
+- Tenstorrent — tt-isa-documentation, Wormhole B0 tile inventory: https://github.com/tenstorrent/tt-isa-documentation/blob/main/WormholeB0/README.md
+- Tenstorrent — tt-metal, N300 board definition (Warp 100 + TRACE ports): https://github.com/tenstorrent/tt-metal/blob/main/tools/scaleout/board/board.cpp
+- Tenstorrent — tt-metal, Wormhole B0 SoC descriptor: https://github.com/tenstorrent/tt-metal/blob/main/tt_metal/soc_descriptors/wormhole_b0_80_arch.yaml
+- Tenstorrent — Community highlight, Wormhole physicalities (n300 E8↔E0, E9↔E1; row harvest): https://tenstorrent.com/vision/community-highlight-tenstorrent-wormhole-series-part-1-physicalities
+- EPCC — Tenstorrent at HPC Asia 2025 (12 nm, 80 Tensix, 16 × 100 GbE): https://riscv.epcc.ed.ac.uk/assets/files/hpcasia25/Tenstorrent.pdf
+
+## Tenstorrent Blackhole p150a
+
+https://arch.hw.gaema.ai/tenstorrent/p150a/
+
+A grid of 120 independent Tensix tiles, each with five RISC-V cores and 1.5 MB of software-managed SRAM — no warp scheduler, no cache hierarchy, and four QSFP-DD ports to bolt cards together.
+
+- Architecture: Blackhole
+- Die: Blackhole ASIC × 1
+- Process node: 6 nm
+- Transistors: —
+- Die area: —
+- Execution unit: Tensix tile
+- Units enabled: 120 of 140
+- Matrix engines: 120 (1 per Tensix tile)
+- On-chip memory: 180 MB SRAM — 1.5 MB per tile, software-managed, no cache hierarchy
+- Memory: 32 GB GDDR6
+- Memory bus: 256-bit — 8 channels at 16 GT/s
+- Memory bandwidth: 512 GB/s
+- Board power: 300 W
+- Cooling: Active
+- Host interface: PCIe 5.0 ×16
+- Scale-out link: 4 × QSFP-DD 800G
+
+Blackhole specifics:
+
+- ASICs on card: 1
+- Baby RISC-V per tile: 5 (RV32IM, 1.35 GHz)
+- Big RISC-V cores: 16 (SiFive X280)
+- Ethernet tiles: 14 on the die, 12 available on this card
+- Ethernet rate: 400 GbE per tile · 800 GbE per port
+- Board Ethernet: 4 × QSFP-DD 800G — 8 of the 12 cabled, because the live PCIe ×16 tile consumes the SerDes of the other 4
+- PCIe tiles: 2 on the die, each ×16-capable — one used, one idle
+- Block float (BLOCKFP8): 664 TFLOPS
+
+Hierarchy:
+
+- Blackhole p150a : one Blackhole ASIC, actively cooled, with four QSFP-DD 800G ports for card-to-card scale-out
+  - Blackhole ASIC : 120 Tensix tiles enabled of the 140 on the die, plus the big RISC-V complex, GDDR6 and Ethernet (Tensix tiles enabled: 120; Tensix tiles on die: 140; Baby RISC-V cores on die: 752 total (700 in Tensix); Big RISC-V cores: 16 (SiFive X280); GDDR6 channels: 8; GDDR6 capacity: 32 GB; Ethernet tiles: 14 on the die, 12 usable; PCIe tiles: 2 on the die, 1 live)
+    - Tensix tile — 120 of 140 enabled : five RISC-V cores, a matrix + vector compute complex, 1.5 MB of software-managed SRAM, and two NoC routers (Baby RISC-V cores: 5; L1 SRAM: 1.5 MB; NoC routers: 2)
+      - Baby RISC-V ×5 : 32-bit in-order single-issue RV32IM cores, one instruction per cycle at 1.35 GHz — they issue work to the compute complex rather than doing the maths themselves (Per tile: 5; ISA: RV32IM, 32-bit; Issue: in-order, single-issue; Clock: 1.35 GHz)
+      - Matrix engine (FPU) : the dense matrix unit, and where essentially all of a model's arithmetic happens. It multiplies tiles staged in this tile's L1 SRAM and accumulates into a destination register file, one instruction per tile-sized multiply-accumulate rather than a loop of vector operations — so every dense layer, attention projection and convolution lands here. Block float — abbreviated BFP, and printed by Tenstorrent as BLOCKFP8 — is a shared-exponent operand this unit multiplies once the unpacker has resolved the exponent. FP8 and FP16 are separate per-element formats on the same unit
+      - Vector engine (SFPU) : the SIMD unit beside the matrix engine, for everything a matrix multiply cannot express: activations, normalisation, softmax, elementwise arithmetic, and the transcendentals — exponential, reciprocal, square root — those are built from. In a transformer it handles the work between the dense layers, and because it shares the same destination register file as the matrix engine, results can move between the two without a round trip through L1
+      - L1 SRAM : 1.5 MB of scratchpad per tile — and the single biggest architectural difference from a GPU. It is not a cache: there is no tag array, no eviction policy and no hierarchy behind it, so nothing arrives here by accident. The program moves data in over the NOC explicitly, and every operand the compute engines read comes from this block. That makes performance predictable rather than statistical, and it makes data movement the programmer's problem: 120 tiles × 1.5 MB is 180 MB of addressable on-chip memory, but only if the kernel places its tiles there itself (Capacity: 1.5 MB per tile)
+      - NoC router 0 : one of the tile's two independent NoC planes. NoC 0 travels rightwards as far as needed, turns at most once, then travels downwards — dimension-ordered, which is what keeps the mesh free of cyclic-dependency deadlock. The router runs whether or not this tile's compute does, which is why a harvested column still carries traffic (Routing: rightwards, one turn, downwards; Planes on the tile: 2)
+      - NoC router 1 : the second plane, and deliberately not a copy: NoC 1 goes upwards then leftwards, the mirror of NoC 0. Two planes with opposite orientation let a program pick the shorter direction for a given transfer, and keep two streams from fighting over the same links (Routing: upwards, one turn, leftwards; Relationship to NoC 0: mirrored orientation)
+      - Unpacker / packer : the format engines either side of the compute complex, and the reason block float costs nothing at the maths. The UNPACKER reads tiles out of L1 and converts them into the layout the engines want, filling SrcA, SrcB and Dst — this is where a shared exponent is resolved, so block float (BFP8) arrives already expanded, on the same path bf16 takes. The PACKER does the reverse, taking results from Dst back into L1. They are driven by different RISC-V cores: TRISC0 runs the unpackers, TRISC2 the packer, so unpack, compute and pack overlap as a three-stage pipeline (Unpacker feeds: SrcA, SrcB, Dst; Packer writes: Dst → L1; Driven by: TRISC0 / TRISC2; L1 buffers: 32 circular buffers — 16 in, 16 out)
+    - Big RISC-V complex : 16 application-class RISC-V cores — Blackhole can run the host program itself rather than depending on an x86 host (Cores: 16; Core: SiFive X280)
+    - GDDR6 memory : 32 GB of GDDR6 across 8 channels at 16 GT/s, giving 512 GB/s. The tiles do not reach it through a cache hierarchy — each channel is exposed as NOC tiles in the two memory columns, and a Tensix reads DRAM by addressing those tiles over the mesh, the same way it addresses any other tile. On a memory-bound decode this rate sets the floor on time per token: the weights cross it once per token unless they already live in tile SRAM (Capacity: 32 GB; Channels: 8; Data rate: 16 GT/s; Bandwidth: 512 GB/s)
+    - Ethernet : chip-to-chip scale-out over standard Ethernet rather than a proprietary link. Each tile carries 400 GbE bidirectional and runs its own RISC-V core (an ERISC), so the link is programmable rather than a fixed-function PHY; a QSFP-DD port pairs two tiles for 800 GbE. Only 8 of the 12 usable tiles are cabled on a p150a — the other four keep their RISC-V and L1 but cannot send or receive (Tiles on die: 14; Usable: 12 — 2 are harvested; Per tile: 400 GbE bidirectional; Per QSFP-DD port: 800 GbE — a tile pair; Cabled on a p150a: 8 of the 12)
+    - PCIe 5.0 ×16 : the die's host interface. Two PCIe tiles exist and each is a full ×16 on its own; one is used and the other sits permanently idle on current products, so a card gets its whole ×16 from a single tile rather than splitting the link across both (Tiles on die: 2, one used; Link: PCIe 5.0 ×16 from one tile; Bandwidth: ~63 GB/s per direction)
+    - Management complex : the ARC tile — a small always-on controller that brings the die up, runs its firmware, applies the harvesting fuses that decide which Tensix columns and which PCIe tile are live, and reports clocks, power and temperature to the host. It does no user compute; it is the block the host talks to before any kernel exists, and the one that answers when a tool asks the card what it is
+  - 4 × QSFP-DD 800G : four passive QSFP-DD cages on the board's bracket, carrying 800 GbE each — the card's scale-out path. They extend the same Ethernet fabric the Ethernet tiles speak on-die out to other cards, so a multi-card system is one larger mesh rather than a set of peers coordinating over PCIe and host memory. That is how a model too large for 32 GB is run: its layers are spread across cards and activations cross these ports directly, never touching the host. Eight of the die's twelve usable Ethernet tiles are cabled to them
+  - PCIe 5.0 ×16 edge : the card's edge connector — a board part, not a tile on the die. It carries the one PCIe tile the die actually uses out to the host slot at about 63 GB/s each way, an eighth of the card's own 512 GB/s (Lanes: 16; Generation: PCIe 5.0; Bandwidth: ~63 GB/s per direction)
+
+Sources:
+
+- Tenstorrent — Blackhole cards: https://tenstorrent.com/hardware/blackhole
+- Tenstorrent — Blackhole specifications and requirements: https://docs.tenstorrent.com/aibs/blackhole/specifications.html
+- The Register — Tenstorrent details its RISC-V packed Blackhole chips: https://www.theregister.com/2024/08/27/tenstorrent_ai_blackhole/
+- Tenstorrent — Blackhole & TT-Metalium, Hot Chips 2024 (PDF): https://hc2024.hotchips.org/assets/program/conference/day1/88_HC2024.Tenstorrent.Jasmina.Davor.v7.pdf
+- VideoCardz — Blackhole p150 revised from 140 to 120 cores: https://videocardz.com/newz/tenstorrent-downgrades-blackhole-p150-pcie-cards-specs-from-140-to-120-cores
+- Tenstorrent — tt-isa-documentation, Blackhole A0 tile inventory: https://github.com/tenstorrent/tt-isa-documentation/blob/main/BlackholeA0/README.md
+
+## Tenstorrent Blackhole p300c
+
+https://arch.hw.gaema.ai/tenstorrent/p300c/
+
+Two Blackhole ASICs on one liquid-cooled board — 240 Tensix tiles and 64 GB of GDDR6 at 600 W — joined by two Ethernet links routed across the PCB, not by a shared NOC. Each die fuses off a different one of its two PCIe tiles, so the pair are mirror images rather than copies. Off the card there are two Warp 400 connector positions and the p300c fits one. It is not sold on its own: it is the card inside TT-QuietBox 2.
+
+- Architecture: Blackhole
+- Die: Blackhole ASIC × 2
+- Process node: 6 nm
+- Transistors: —
+- Die area: —
+- Execution unit: Tensix tile
+- Units enabled: 240 of 280 — 120 of 140 per ASIC
+- Matrix engines: 240 (1 per Tensix tile)
+- On-chip memory: 360 MB SRAM — 1.5 MB per tile, software-managed, no cache hierarchy
+- Memory: 64 GB GDDR6 — 32 GB per ASIC
+- Memory bus: 256-bit per ASIC — 8 channels at 16 GT/s
+- Memory bandwidth: 1,024 GB/s board · 512 GB/s per ASIC
+- Board power: 600 W TBP
+- Cooling: Liquid
+- Host interface: PCIe 5.0 ×16
+- Scale-out link: Warp 400 card-to-card — 2 positions, 1 populated per card so a pair mates offset; Samtec ARP6-series cable, no QSFP-DD cages
+
+Blackhole specifics:
+
+- ASICs on card: 2
+- Baby RISC-V per tile: 5 (RV32IM, 1.35 GHz)
+- Big RISC-V cores: 32 (16 per ASIC) — Tenstorrent's own p300c table still marks this “TBD”
+- Die-to-die link: 2 Ethernet channels on the PCB — ch 3 ⇄ 8 and ch 2 ⇄ 9, no connector
+- Card-to-card ports: 2 Warp 400 positions — each card fits the one its twin leaves empty, so the pair meet offset
+- Ethernet channels wired: 6 of 12 per die — 2 to the die-to-die trace, 2 to each Warp position
+- PCIe tiles: 2 per die, each ×16-capable — one used, one idle
+- PCIe mirroring: left die uses (2,0), right die uses (11,0)
+- Availability: not sold separately — ships in TT-QuietBox 2
+
+Hierarchy:
+
+- Blackhole p300c : two Blackhole ASICs on one liquid-cooled board, behind a single PCIe 5.0 ×16 edge connector — but each die keeps its OWN live PCIe interface, so they do not share one. How the board fans two endpoints onto one connector is not drawn
+  - Blackhole ASIC 0 — the left chip : PCIe core (11,0) is fused off here, so this die's live host interface is (2,0) — the mirror of ASIC 1 (Tensix tiles enabled: 120; Tensix tiles on die: 140; Baby RISC-V cores on die: 752 total (700 in Tensix); Big RISC-V cores: 16 (SiFive X280); GDDR6 channels: 8; GDDR6 capacity: 32 GB; Ethernet tiles: 14 on the die, 12 usable; PCIe tiles: 2 on the die, 1 live)
+    - Tensix tile — 120 of 140 enabled : five RISC-V cores, a matrix + vector compute complex, 1.5 MB of software-managed SRAM, and two NoC routers (Baby RISC-V cores: 5; L1 SRAM: 1.5 MB; NoC routers: 2)
+      - Baby RISC-V ×5 : 32-bit in-order single-issue RV32IM cores, one instruction per cycle at 1.35 GHz — they issue work to the compute complex rather than doing the maths themselves (Per tile: 5; ISA: RV32IM, 32-bit; Issue: in-order, single-issue; Clock: 1.35 GHz)
+      - Matrix engine (FPU) : the dense matrix unit, and where essentially all of a model's arithmetic happens. It multiplies tiles staged in this tile's L1 SRAM and accumulates into a destination register file, one instruction per tile-sized multiply-accumulate rather than a loop of vector operations — so every dense layer, attention projection and convolution lands here. Block float — abbreviated BFP, and printed by Tenstorrent as BLOCKFP8 — is a shared-exponent operand this unit multiplies once the unpacker has resolved the exponent. FP8 and FP16 are separate per-element formats on the same unit
+      - Vector engine (SFPU) : the SIMD unit beside the matrix engine, for everything a matrix multiply cannot express: activations, normalisation, softmax, elementwise arithmetic, and the transcendentals — exponential, reciprocal, square root — those are built from. In a transformer it handles the work between the dense layers, and because it shares the same destination register file as the matrix engine, results can move between the two without a round trip through L1
+      - L1 SRAM : 1.5 MB of scratchpad per tile — and the single biggest architectural difference from a GPU. It is not a cache: there is no tag array, no eviction policy and no hierarchy behind it, so nothing arrives here by accident. The program moves data in over the NOC explicitly, and every operand the compute engines read comes from this block. That makes performance predictable rather than statistical, and it makes data movement the programmer's problem: 120 tiles × 1.5 MB is 180 MB of addressable on-chip memory, but only if the kernel places its tiles there itself (Capacity: 1.5 MB per tile)
+      - NoC router 0 : one of the tile's two independent NoC planes. NoC 0 travels rightwards as far as needed, turns at most once, then travels downwards — dimension-ordered, which is what keeps the mesh free of cyclic-dependency deadlock. The router runs whether or not this tile's compute does, which is why a harvested column still carries traffic (Routing: rightwards, one turn, downwards; Planes on the tile: 2)
+      - NoC router 1 : the second plane, and deliberately not a copy: NoC 1 goes upwards then leftwards, the mirror of NoC 0. Two planes with opposite orientation let a program pick the shorter direction for a given transfer, and keep two streams from fighting over the same links (Routing: upwards, one turn, leftwards; Relationship to NoC 0: mirrored orientation)
+      - Unpacker / packer : the format engines either side of the compute complex, and the reason block float costs nothing at the maths. The UNPACKER reads tiles out of L1 and converts them into the layout the engines want, filling SrcA, SrcB and Dst — this is where a shared exponent is resolved, so block float (BFP8) arrives already expanded, on the same path bf16 takes. The PACKER does the reverse, taking results from Dst back into L1. They are driven by different RISC-V cores: TRISC0 runs the unpackers, TRISC2 the packer, so unpack, compute and pack overlap as a three-stage pipeline (Unpacker feeds: SrcA, SrcB, Dst; Packer writes: Dst → L1; Driven by: TRISC0 / TRISC2; L1 buffers: 32 circular buffers — 16 in, 16 out)
+    - Big RISC-V complex : 16 application-class RISC-V cores — Blackhole can run the host program itself rather than depending on an x86 host (Cores: 16; Core: SiFive X280)
+    - GDDR6 memory : 32 GB of GDDR6 across 8 channels at 16 GT/s, giving 512 GB/s. The tiles do not reach it through a cache hierarchy — each channel is exposed as NOC tiles in the two memory columns, and a Tensix reads DRAM by addressing those tiles over the mesh, the same way it addresses any other tile. On a memory-bound decode this rate sets the floor on time per token: the weights cross it once per token unless they already live in tile SRAM (Capacity: 32 GB; Channels: 8; Data rate: 16 GT/s; Bandwidth: 512 GB/s)
+    - Ethernet : chip-to-chip scale-out over standard Ethernet rather than a proprietary link. Each tile carries 400 GbE bidirectional and runs its own RISC-V core (an ERISC), so the link is programmable rather than a fixed-function PHY; a QSFP-DD port pairs two tiles for 800 GbE. Only 8 of the 12 usable tiles are cabled on a p150a — the other four keep their RISC-V and L1 but cannot send or receive (Tiles on die: 14; Usable: 12 — 2 are harvested; Per tile: 400 GbE bidirectional; Per QSFP-DD port: 800 GbE — a tile pair; Cabled on a p150a: 8 of the 12)
+    - PCIe 5.0 ×16 : the die's host interface. Two PCIe tiles exist and each is a full ×16 on its own; one is used and the other sits permanently idle on current products, so a card gets its whole ×16 from a single tile rather than splitting the link across both (Tiles on die: 2, one used; Link: PCIe 5.0 ×16 from one tile; Bandwidth: ~63 GB/s per direction)
+    - Management complex : the ARC tile — a small always-on controller that brings the die up, runs its firmware, applies the harvesting fuses that decide which Tensix columns and which PCIe tile are live, and reports clocks, power and temperature to the host. It does no user compute; it is the block the host talks to before any kernel exists, and the one that answers when a tool asks the card what it is
+  - Blackhole ASIC 1 — the right chip : PCIe core (2,0) is fused off here, so this die's live host interface is (11,0) — the mirror of ASIC 0 (Tensix tiles enabled: 120; Tensix tiles on die: 140; Baby RISC-V cores on die: 752 total (700 in Tensix); Big RISC-V cores: 16 (SiFive X280); GDDR6 channels: 8; GDDR6 capacity: 32 GB; Ethernet tiles: 14 on the die, 12 usable; PCIe tiles: 2 on the die, 1 live)
+    - Tensix tile — 120 of 140 enabled : five RISC-V cores, a matrix + vector compute complex, 1.5 MB of software-managed SRAM, and two NoC routers (Baby RISC-V cores: 5; L1 SRAM: 1.5 MB; NoC routers: 2)
+      - Baby RISC-V ×5 : 32-bit in-order single-issue RV32IM cores, one instruction per cycle at 1.35 GHz — they issue work to the compute complex rather than doing the maths themselves (Per tile: 5; ISA: RV32IM, 32-bit; Issue: in-order, single-issue; Clock: 1.35 GHz)
+      - Matrix engine (FPU) : the dense matrix unit, and where essentially all of a model's arithmetic happens. It multiplies tiles staged in this tile's L1 SRAM and accumulates into a destination register file, one instruction per tile-sized multiply-accumulate rather than a loop of vector operations — so every dense layer, attention projection and convolution lands here. Block float — abbreviated BFP, and printed by Tenstorrent as BLOCKFP8 — is a shared-exponent operand this unit multiplies once the unpacker has resolved the exponent. FP8 and FP16 are separate per-element formats on the same unit
+      - Vector engine (SFPU) : the SIMD unit beside the matrix engine, for everything a matrix multiply cannot express: activations, normalisation, softmax, elementwise arithmetic, and the transcendentals — exponential, reciprocal, square root — those are built from. In a transformer it handles the work between the dense layers, and because it shares the same destination register file as the matrix engine, results can move between the two without a round trip through L1
+      - L1 SRAM : 1.5 MB of scratchpad per tile — and the single biggest architectural difference from a GPU. It is not a cache: there is no tag array, no eviction policy and no hierarchy behind it, so nothing arrives here by accident. The program moves data in over the NOC explicitly, and every operand the compute engines read comes from this block. That makes performance predictable rather than statistical, and it makes data movement the programmer's problem: 120 tiles × 1.5 MB is 180 MB of addressable on-chip memory, but only if the kernel places its tiles there itself (Capacity: 1.5 MB per tile)
+      - NoC router 0 : one of the tile's two independent NoC planes. NoC 0 travels rightwards as far as needed, turns at most once, then travels downwards — dimension-ordered, which is what keeps the mesh free of cyclic-dependency deadlock. The router runs whether or not this tile's compute does, which is why a harvested column still carries traffic (Routing: rightwards, one turn, downwards; Planes on the tile: 2)
+      - NoC router 1 : the second plane, and deliberately not a copy: NoC 1 goes upwards then leftwards, the mirror of NoC 0. Two planes with opposite orientation let a program pick the shorter direction for a given transfer, and keep two streams from fighting over the same links (Routing: upwards, one turn, leftwards; Relationship to NoC 0: mirrored orientation)
+      - Unpacker / packer : the format engines either side of the compute complex, and the reason block float costs nothing at the maths. The UNPACKER reads tiles out of L1 and converts them into the layout the engines want, filling SrcA, SrcB and Dst — this is where a shared exponent is resolved, so block float (BFP8) arrives already expanded, on the same path bf16 takes. The PACKER does the reverse, taking results from Dst back into L1. They are driven by different RISC-V cores: TRISC0 runs the unpackers, TRISC2 the packer, so unpack, compute and pack overlap as a three-stage pipeline (Unpacker feeds: SrcA, SrcB, Dst; Packer writes: Dst → L1; Driven by: TRISC0 / TRISC2; L1 buffers: 32 circular buffers — 16 in, 16 out)
+    - Big RISC-V complex : 16 application-class RISC-V cores — Blackhole can run the host program itself rather than depending on an x86 host (Cores: 16; Core: SiFive X280)
+    - GDDR6 memory : 32 GB of GDDR6 across 8 channels at 16 GT/s, giving 512 GB/s. The tiles do not reach it through a cache hierarchy — each channel is exposed as NOC tiles in the two memory columns, and a Tensix reads DRAM by addressing those tiles over the mesh, the same way it addresses any other tile. On a memory-bound decode this rate sets the floor on time per token: the weights cross it once per token unless they already live in tile SRAM (Capacity: 32 GB; Channels: 8; Data rate: 16 GT/s; Bandwidth: 512 GB/s)
+    - Ethernet : chip-to-chip scale-out over standard Ethernet rather than a proprietary link. Each tile carries 400 GbE bidirectional and runs its own RISC-V core (an ERISC), so the link is programmable rather than a fixed-function PHY; a QSFP-DD port pairs two tiles for 800 GbE. Only 8 of the 12 usable tiles are cabled on a p150a — the other four keep their RISC-V and L1 but cannot send or receive (Tiles on die: 14; Usable: 12 — 2 are harvested; Per tile: 400 GbE bidirectional; Per QSFP-DD port: 800 GbE — a tile pair; Cabled on a p150a: 8 of the 12)
+    - PCIe 5.0 ×16 : the die's host interface. Two PCIe tiles exist and each is a full ×16 on its own; one is used and the other sits permanently idle on current products, so a card gets its whole ×16 from a single tile rather than splitting the link across both (Tiles on die: 2, one used; Link: PCIe 5.0 ×16 from one tile; Bandwidth: ~63 GB/s per direction)
+    - Management complex : the ARC tile — a small always-on controller that brings the die up, runs its firmware, applies the harvesting fuses that decide which Tensix columns and which PCIe tile are live, and reports clocks, power and temperature to the host. It does no user compute; it is the block the host talks to before any kernel exists, and the one that answers when a tool asks the card what it is
+  - On-board die-to-die link : the two ASICs are joined by TWO independent Ethernet links — the same fabric that runs card to card, but routed as differential pairs on the PCB instead of through a connector. tt-metal types them separately for that reason: a TRACE port, not a Warp or QSFP-DD one. The two dies do NOT share a NOC; each mesh is closed and these two links are the only path between them (Links: 2, independent; Pairing: ASIC 0 ch 3 ⇄ ASIC 1 ch 8 · ch 2 ⇄ ch 9; Lanes each: 8 SerDes; Device topology: 1 × 2; Connector: none — PCB trace; Fabric: Ethernet, the same one used between cards)
+  - Warp 400 card-to-card ports : the only way OFF the card, and a single connector takes channels from BOTH dies rather than one per die. The board carries two positions and a card populates ONE — which is what makes a pair work: the two cards in a TT-QuietBox 2 are the same part, so each is built with the position the other leaves empty, and their connectors end up offset rather than face to face. BOTH positions' wiring is known even on a card that fits only one, because the board routes them whether or not a connector is placed: port 1 to ASIC 0 channels 7 and 9 with ASIC 1 channels 3 and 6, port 2 to ASIC 0 channels 5 and 4 with ASIC 1 channels 2 and 4. tt-metal's board definition declares both and does not distinguish the variants (p300a and p300c share one board type), so software describes a board with two where any one card has one (Positions on the board: 2; Populated per card: 1 — the one its twin leaves empty; Port 1 wiring: ASIC 0 ch 7, 9 · ASIC 1 ch 3, 6; Port 2 wiring: ASIC 0 ch 5, 4 · ASIC 1 ch 2, 4; Channels each: 4 — 2 from each ASIC; Cable: Samtec ARP6 series; Cards meet: offset — diagonally, not face to face; QSFP-DD cages: none)
+  - PCIe 5.0 ×16 edge : the card's edge connector — a board part. Each ASIC has its own live PCIe tile, so the card carries two endpoints behind one connector; the board-level fan-out is not drawn
+
+Sources:
+
+- Tenstorrent — Blackhole p300c card specifications: https://docs.tenstorrent.com/aibs/blackhole/p300.html
+- Tenstorrent — Blackhole cards: https://tenstorrent.com/hardware/blackhole
+- Tenstorrent — Blackhole & TT-Metalium, Hot Chips 2024 (PDF): https://hc2024.hotchips.org/assets/program/conference/day1/88_HC2024.Tenstorrent.Jasmina.Davor.v7.pdf
+- Tenstorrent — tt-isa-documentation, Blackhole A0 tile inventory: https://github.com/tenstorrent/tt-isa-documentation/blob/main/BlackholeA0/README.md
+- Tenstorrent — tt-metal, P300 board definition (Warp 400 + TRACE ports): https://github.com/tenstorrent/tt-metal/blob/main/tools/scaleout/board/board.cpp
+- Tenstorrent — tt-umd, P300 cluster descriptor example: https://github.com/tenstorrent/tt-metal/blob/main/tt_metal/third_party/umd/tests/cluster_descriptor_examples/blackhole_P300_both_mmio.yaml
+
+## Rockchip RK1820
+
+https://arch.hw.gaema.ai/rockchip/rk1820/
+
+An NPU coprocessor for a host processor to hand language models to: eight RKNN cores at 20 TOPS INT8, three RISC-V cores, and 2.5 GB of DRAM stacked on the logic die itself — memory bonded through the silicon rather than wired across a board.
+
+- Architecture: RKNPU3 — RK182X coprocessor
+- Die: RK1820
+- Process node: —
+- Transistors: —
+- Die area: —
+- Execution unit: RKNN NPU core
+- Units enabled: 8 RKNN cores
+- Matrix engines: 8 RKNN cores — 20 TOPS INT8
+- On-chip memory: 512 KB system SRAM · 128 KB L2 per RISC-V core
+- Memory: 2.5 GB DRAM, 3D-stacked on the logic die
+- Memory bus: —
+- Memory bandwidth: —
+- Board power: — (a chip, not a card)
+- Cooling: — (set by the module or board)
+- Host interface: PCIe 2.1 ×1 (×2 controllers) or USB 3.0 · USB 2.0
+- Scale-out link: None — host link only
+
+RKNPU3 (RK182X) specifics:
+
+- Control cores: 3 × 64-bit RISC-V — 1 × RV64GCB, 2 × RV64GCBV
+- RISC-V vector unit: 128-bit, on the two RV64GCBV cores
+- RISC-V caches: 32 KB L1I + 32 KB L1D + 128 KB L2, per core
+- NPU operand formats: INT4 · INT8 · INT16 · FP8 · FP16 · BF16
+- DRAM bandwidth: “several hundred GB/s”
+- Target model size: 3B-parameter language models
+- ROM · OTP: 32 KB · 8 Kbit (6.5 Kbit secure)
+- PCIe: 2 × PCIe 2.1 ×1 controllers, RC or EP, 5 GT/s
+- Ethernet: 1 × 10/100/1000 MAC, RGMII
+- Media: JPEG encode/decode · RGA 2D
+- Package: FCBGA 746, 19 × 19 mm, 0.65 mm pitch
+- Junction temperature: 125 °C max
+
+Hierarchy:
+
+- RK1820 : an NPU coprocessor: eight RKNN cores and three RISC-V cores on one logic die, with 2.5 GB of DRAM stacked on top of it, driven by a host processor over PCIe or USB
+  - CPU / NPU cluster : three 64-bit RISC-V cores, each with a private 128 KB L2, beside the eight RKNN NPU cores the chip's 20 TOPS INT8 is quoted across (RISC-V cores: 3 (2 with a 128-bit VPU); NPU cores: 8; Peak: 20 TOPS INT8)
+    - RISC-V · VRV0 : a 64-bit RISC-V core with the vector extension and a 128-bit vector unit (RV64GCBV), a scalar FPU (half, single and double precision), 32 + 32 KB of L1 and a private 128 KB L2 (ISA: RV64GCBV; Vector unit: 128-bit; FPU: half, single and double precision; L1: 32 KB instruction + 32 KB data; L2: 128 KB, private to this core)
+      - L1 — 32 KB I + 32 KB D : split instruction and data caches, private to the core
+      - L2 — 128 KB : a private 128 KB second level per core, not a shared slab: each of the three cores carries its own
+    - and 1 more like it: RISC-V · VRV1
+    - RISC-V · SRV : a 64-bit RISC-V core without a vector unit (RV64GCB), with a scalar FPU (half, single and double precision), 32 + 32 KB of L1 and a private 128 KB L2 (ISA: RV64GCB; Vector unit: none; FPU: half, single and double precision; L1: 32 KB instruction + 32 KB data; L2: 128 KB, private to this core)
+      - L1 — 32 KB I + 32 KB D : split instruction and data caches, private to the core
+      - L2 — 128 KB : a private 128 KB second level per core, not a shared slab: each of the three cores carries its own
+    - RKNN ×8 : the eight NPU cores, each addressable on its own (Cores: 8; Peak: 20 TOPS INT8; Operands: INT4 · INT8 · INT16 · FP8 · FP16 · BF16)
+      - RKNN core 0 : one of the eight NPU cores, and the unit a network's layers are dispatched onto. It takes integer and float operands in mixed precision — INT4 · INT8 · INT16 · FP8 · FP16 · BF16 — and the eight together make up the chip's 20 TOPS INT8 headline. Each core is addressable on its own (Operand formats: INT4 · INT8 · INT16 · FP8 · FP16 · BF16; Share of headline: 1 of 8 cores · 20 TOPS INT8 chip-wide; Clock: —; Local SRAM: —)
+      - and 7 more like it: RKNN core 1, RKNN core 2, RKNN core 3, RKNN core 4, RKNN core 5, RKNN core 6, RKNN core 7
+  - Embedded memory : everything the chip stores on the package: 512 KB of SRAM, the boot ROM, the fuses, and 2.5 GB of stacked DRAM (DRAM: 2.5 GB, stacked; SRAM: 512 KB)
+    - DRAM — 2.5 GB : 2.5 GB stacked on the logic die (TSV / hybrid bonding). There is no external DRAM interface (Capacity: 2.5 GB; Integration: stacked on the logic die, TSV / hybrid bonding; Bus width: —; Bandwidth: —)
+    - System SRAM — 512 KB : 512 KB of system SRAM (Capacity: 512 KB)
+    - ROM · OTP : the boot ROM boots from SPI, eMMC or SD/MMC, or takes its code over USB 2.0, UART or PCIe (ROM: 32 KB; OTP: 8 Kbit (6.5 Kbit secure))
+  - Multi-media processor : fixed-function image blocks that run alongside the NPU
+    - JPEG decoder / encoder : encode and decode up to 65520 × 65520
+    - RGA 2D engine : scaling, rotation, BitBLT, alpha blending and colour conversion; 8192² source, 4096² destination
+  - External memory interface : boot and storage only — SPI NOR and SD/eMMC. No external DRAM interface (SPI NOR: FSPI; SDMMC: eMMC 4.51 HS200 · SD 3.0 / SDIO 3.0)
+  - Connectivity : two combo PHYs, each one lane of PCIe 2.1 or USB 3.0, a separate USB 2.0 port, gigabit Ethernet and the low-speed buses. As a PCIe endpoint or a USB device this is the path a host uses to load a model and exchange tensors
+    - USB 3.0 / 2.0 DRD : dual-role USB (USB 3.0: 1 × DRD, on a combo PHY; USB 2.0: 1 × DRD)
+    - PCIe ×1 dual-mode ×2 : two one-lane PCIe 2.1 controllers sharing the combo PHYs with USB 3.0 (Controllers: 2 × ×1, RC or EP; Rate: 5 GT/s)
+    - UART · I2C · SPI · SAI · GPIO · SMBus · RGMII : low-speed I/O and one gigabit Ethernet MAC (UART / I2C / SPI: 3 / 5 / 2; Ethernet: 10/100/1000, RGMII)
+  - System peripheral : clocks, power, timers, DMA, crypto, mailboxes and the analogue monitors
+    - Clock & reset · PMU · PLL · PVTPLL : clock and reset generation, power management, four PLLs and a PVTPLL
+    - Timer · watchdog · NPOR : timers, three watchdogs and power-on reset (Watchdogs: 3)
+    - RKDMA : the system DMA controller
+    - RKCE crypto engine : hardware crypto with a key ladder (Algorithms: AES · SM2/3/4 · SHA · RSA-4096 · ECC-256)
+    - Mailbox · spinlock : twelve mailboxes for communication between the RISC-V cores, and a hardware spinlock (Mailboxes: 12)
+    - SARADC · TSADC · PWM : a 13-bit ADC, a three-channel temperature sensor and 8-channel PWM
+
+Sources:
+
+- Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF): https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf
+- Rockchip — RK182X series product page: https://www.rock-chips.com/a/en/products/RK18_Series/2025/1114/2114.html
+- Rockchip — RK182X AIoT 2.0 presentation, May 2026 (PDF): https://pdf.dfcfw.com/pdf/H3_AP202605071822028357_1.pdf
+- Rockchip — rknn3-toolkit (GitHub): https://github.com/airockchip/rknn3-toolkit
+- Firefly — RK182X development kit documentation: https://community.t-firefly.com/en/docs/products/development-kits/RK182X-Development-Kit/started
+
+## Rockchip RK1828
+
+https://arch.hw.gaema.ai/rockchip/rk1828/
+
+The RK1820's design with twice the memory: the same eight RKNN cores at 20 TOPS INT8 and three RISC-V cores, with 5 GB of DRAM stacked on the logic die — the difference between the two chips is capacity, and capacity is what sets the largest model either can hold.
+
+- Architecture: RKNPU3 — RK182X coprocessor
+- Die: RK1828
+- Process node: —
+- Transistors: —
+- Die area: —
+- Execution unit: RKNN NPU core
+- Units enabled: 8 RKNN cores
+- Matrix engines: 8 RKNN cores — 20 TOPS INT8
+- On-chip memory: 512 KB system SRAM · 128 KB L2 per RISC-V core
+- Memory: 5 GB DRAM, 3D-stacked on the logic die
+- Memory bus: —
+- Memory bandwidth: —
+- Board power: — (a chip, not a card)
+- Cooling: — (set by the module or board)
+- Host interface: PCIe 2.1 ×1 (×2 controllers) or USB 3.0 · USB 2.0
+- Scale-out link: None — host link only
+
+RKNPU3 (RK182X) specifics:
+
+- Control cores: 3 × 64-bit RISC-V — 1 × RV64GCB, 2 × RV64GCBV
+- RISC-V vector unit: 128-bit, on the two RV64GCBV cores
+- RISC-V caches: 32 KB L1I + 32 KB L1D + 128 KB L2, per core
+- NPU operand formats: INT4 · INT8 · INT16 · FP8 · FP16 · BF16
+- DRAM bandwidth: “several hundred GB/s”
+- Target model size: 7B-parameter language models
+- ROM · OTP: 32 KB · 8 Kbit (6.5 Kbit secure)
+- PCIe: 2 × PCIe 2.1 ×1 controllers, RC or EP, 5 GT/s
+- Ethernet: 1 × 10/100/1000 MAC, RGMII
+- Media: JPEG encode/decode · RGA 2D
+- Package: FCBGA 746, 19 × 19 mm, 0.65 mm pitch
+- Junction temperature: 125 °C max
+
+Hierarchy:
+
+- RK1828 : an NPU coprocessor: eight RKNN cores and three RISC-V cores on one logic die, with 5 GB of DRAM stacked on top of it, driven by a host processor over PCIe or USB
+  - CPU / NPU cluster : three 64-bit RISC-V cores, each with a private 128 KB L2, beside the eight RKNN NPU cores the chip's 20 TOPS INT8 is quoted across (RISC-V cores: 3 (2 with a 128-bit VPU); NPU cores: 8; Peak: 20 TOPS INT8)
+    - RISC-V · VRV0 : a 64-bit RISC-V core with the vector extension and a 128-bit vector unit (RV64GCBV), a scalar FPU (half, single and double precision), 32 + 32 KB of L1 and a private 128 KB L2 (ISA: RV64GCBV; Vector unit: 128-bit; FPU: half, single and double precision; L1: 32 KB instruction + 32 KB data; L2: 128 KB, private to this core)
+      - L1 — 32 KB I + 32 KB D : split instruction and data caches, private to the core
+      - L2 — 128 KB : a private 128 KB second level per core, not a shared slab: each of the three cores carries its own
+    - and 1 more like it: RISC-V · VRV1
+    - RISC-V · SRV : a 64-bit RISC-V core without a vector unit (RV64GCB), with a scalar FPU (half, single and double precision), 32 + 32 KB of L1 and a private 128 KB L2 (ISA: RV64GCB; Vector unit: none; FPU: half, single and double precision; L1: 32 KB instruction + 32 KB data; L2: 128 KB, private to this core)
+      - L1 — 32 KB I + 32 KB D : split instruction and data caches, private to the core
+      - L2 — 128 KB : a private 128 KB second level per core, not a shared slab: each of the three cores carries its own
+    - RKNN ×8 : the eight NPU cores, each addressable on its own (Cores: 8; Peak: 20 TOPS INT8; Operands: INT4 · INT8 · INT16 · FP8 · FP16 · BF16)
+      - RKNN core 0 : one of the eight NPU cores, and the unit a network's layers are dispatched onto. It takes integer and float operands in mixed precision — INT4 · INT8 · INT16 · FP8 · FP16 · BF16 — and the eight together make up the chip's 20 TOPS INT8 headline. Each core is addressable on its own (Operand formats: INT4 · INT8 · INT16 · FP8 · FP16 · BF16; Share of headline: 1 of 8 cores · 20 TOPS INT8 chip-wide; Clock: —; Local SRAM: —)
+      - and 7 more like it: RKNN core 1, RKNN core 2, RKNN core 3, RKNN core 4, RKNN core 5, RKNN core 6, RKNN core 7
+  - Embedded memory : everything the chip stores on the package: 512 KB of SRAM, the boot ROM, the fuses, and 5 GB of stacked DRAM (DRAM: 5 GB, stacked; SRAM: 512 KB)
+    - DRAM — 5 GB : 5 GB stacked on the logic die (TSV / hybrid bonding). There is no external DRAM interface (Capacity: 5 GB; Integration: stacked on the logic die, TSV / hybrid bonding; Bus width: —; Bandwidth: —)
+    - System SRAM — 512 KB : 512 KB of system SRAM (Capacity: 512 KB)
+    - ROM · OTP : the boot ROM boots from SPI, eMMC or SD/MMC, or takes its code over USB 2.0, UART or PCIe (ROM: 32 KB; OTP: 8 Kbit (6.5 Kbit secure))
+  - Multi-media processor : fixed-function image blocks that run alongside the NPU
+    - JPEG decoder / encoder : encode and decode up to 65520 × 65520
+    - RGA 2D engine : scaling, rotation, BitBLT, alpha blending and colour conversion; 8192² source, 4096² destination
+  - External memory interface : boot and storage only — SPI NOR and SD/eMMC. No external DRAM interface (SPI NOR: FSPI; SDMMC: eMMC 4.51 HS200 · SD 3.0 / SDIO 3.0)
+  - Connectivity : two combo PHYs, each one lane of PCIe 2.1 or USB 3.0, a separate USB 2.0 port, gigabit Ethernet and the low-speed buses. As a PCIe endpoint or a USB device this is the path a host uses to load a model and exchange tensors
+    - USB 3.0 / 2.0 DRD : dual-role USB (USB 3.0: 1 × DRD, on a combo PHY; USB 2.0: 1 × DRD)
+    - PCIe ×1 dual-mode ×2 : two one-lane PCIe 2.1 controllers sharing the combo PHYs with USB 3.0 (Controllers: 2 × ×1, RC or EP; Rate: 5 GT/s)
+    - UART · I2C · SPI · SAI · GPIO · SMBus · RGMII : low-speed I/O and one gigabit Ethernet MAC (UART / I2C / SPI: 3 / 5 / 2; Ethernet: 10/100/1000, RGMII)
+  - System peripheral : clocks, power, timers, DMA, crypto, mailboxes and the analogue monitors
+    - Clock & reset · PMU · PLL · PVTPLL : clock and reset generation, power management, four PLLs and a PVTPLL
+    - Timer · watchdog · NPOR : timers, three watchdogs and power-on reset (Watchdogs: 3)
+    - RKDMA : the system DMA controller
+    - RKCE crypto engine : hardware crypto with a key ladder (Algorithms: AES · SM2/3/4 · SHA · RSA-4096 · ECC-256)
+    - Mailbox · spinlock : twelve mailboxes for communication between the RISC-V cores, and a hardware spinlock (Mailboxes: 12)
+    - SARADC · TSADC · PWM : a 13-bit ADC, a three-channel temperature sensor and 8-channel PWM
+
+Sources:
+
+- Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF): https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf
+- Rockchip — RK182X series product page: https://www.rock-chips.com/a/en/products/RK18_Series/2025/1114/2114.html
+- Rockchip — RK182X AIoT 2.0 presentation, May 2026 (PDF): https://pdf.dfcfw.com/pdf/H3_AP202605071822028357_1.pdf
+- Rockchip — rknn3-toolkit (GitHub): https://github.com/airockchip/rknn3-toolkit
+- Firefly — RK182X development kit documentation: https://community.t-firefly.com/en/docs/products/development-kits/RK182X-Development-Kit/started

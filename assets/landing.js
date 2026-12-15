@@ -1,6 +1,6 @@
 // Landing page: the SKU cards and the cross-vendor matrix, both built from
 // the same registry the explorer pages read.
-import { loadAll, COMPARE_ROWS, pageHref } from "../data/index.js";
+import { loadAll, COMPARE_ROWS, SPEC_SPINE, pageHref } from "../data/index.js";
 import { ROWS as DTYPE_ROWS, ARCH, ARCH_ORDER, privateFormats } from "../data/_dtypes.js";
 import { ROW_FORMAT, FORMATS } from "../data/_throughput.js";
 
@@ -73,34 +73,166 @@ loadAll().then((skus) => {
     cards.append(a);
   }
 
+  buildMatrix(skus);
+  buildDtypes();
+}).catch(fail);
+
+// ---------------------------------------------------------------------------
+// The cross-vendor matrix, with three controls: a vendor filter, a transpose
+// (parts as rows reads better on a phone), and a pick box per part -- two to
+// four picked parts get their full spec cards side by side below. All three
+// are kept in the query string (?vendor=, ?rows=parts, ?pick=) so a view can be
+// linked.
+const MAX_PICK = 4;
+function buildMatrix(skus) {
   const table = document.getElementById("matrix");
-  const thead = el("thead");
-  const hr = el("tr");
-  hr.append(el("th", null, ""));
-  for (const s of skus) {
-    const th = el("th");
+  const vendors = [...new Set(skus.map((s) => s.vendor))];
+  const q = new URLSearchParams(location.search);
+  const listParam = (k) => (q.get(k) || "").split(",").filter(Boolean);
+  const state = {
+    vendors: new Set(listParam("vendor").filter((v) => vendors.includes(v))),
+    transposed: q.get("rows") === "parts",
+    picks: listParam("pick").filter((id) => skus.some((s) => s.id === id)).slice(0, MAX_PICK),
+  };
+  if (!state.vendors.size) vendors.forEach((v) => state.vendors.add(v));
+
+  const save = () => {
+    const u = new URL(location.href);
+    const set = (k, v) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
+    set("vendor", state.vendors.size === vendors.length ? "" : [...state.vendors].join(","));
+    set("rows", state.transposed ? "parts" : "");
+    set("pick", state.picks.join(","));
+    u.search = u.search.replace(/%2C/gi, ",");      // a list reads as a list
+    history.replaceState(history.state, "", u);
+  };
+
+  // --- controls ------------------------------------------------------------
+  const bar = el("div", "filters matrix-controls");
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", "Matrix view");
+  const chips = new Map();
+  for (const v of vendors) {
+    const c = el("button", "chip", v);
+    c.type = "button";
+    c.addEventListener("click", () => {
+      // The first click narrows to one vendor; after that each click adds or
+      // removes one; emptying the set means everything again.
+      if (state.vendors.size === vendors.length) { state.vendors.clear(); state.vendors.add(v); }
+      else if (state.vendors.has(v)) state.vendors.delete(v);
+      else state.vendors.add(v);
+      if (!state.vendors.size) vendors.forEach((x) => state.vendors.add(x));
+      draw();
+    });
+    chips.set(v, c);
+    bar.append(c);
+  }
+  const tr = el("button", "chip", "Parts as rows");
+  tr.type = "button";
+  tr.addEventListener("click", () => { state.transposed = !state.transposed; draw(); });
+  bar.append(tr);
+  table.parentElement.before(bar);
+
+  const side = el("div", "side-by-side");
+  side.id = "side-by-side";
+  table.parentElement.after(side);
+
+  const pickBox = (s) => {
+    const label = el("label", "pick");
+    const cb = el("input");
+    cb.type = "checkbox";
+    cb.checked = state.picks.includes(s.id);
+    cb.disabled = !cb.checked && state.picks.length >= MAX_PICK;
+    cb.setAttribute("aria-label", `Pick ${s.name} for side by side`);
+    cb.addEventListener("change", () => {
+      state.picks = cb.checked ? [...state.picks, s.id] : state.picks.filter((x) => x !== s.id);
+      draw();
+    });
+    label.append(cb);
+    return label;
+  };
+  const partHead = (s, tag) => {
+    const th = el(tag);
+    th.className = "part-h";
     const a = el("a", null, s.name);
     a.href = pageHref(s);
-    th.append(a);
-    hr.append(th);
-  }
-  thead.append(hr);
-  table.append(thead);
-
-  const tbody = el("tbody");
-  for (const row of COMPARE_ROWS) {
-    const tr = el("tr");
+    th.append(a, pickBox(s));
+    return th;
+  };
+  const rowHead = (row) => {
     const th = el("th");
     const page = ROW_PAGE[row];
     th.append(rowLabel(row, page && page[0], page && page[1]));
-    tr.append(th);
-    for (const s of skus) tr.append(el("td", null, s.compare[row] || "—"));
-    tbody.append(tr);
-  }
-  table.append(tbody);
+    return th;
+  };
 
-  buildDtypes();
-}).catch(fail);
+  function draw() {
+    const all = state.vendors.size === vendors.length;
+    for (const [v, c] of chips) c.setAttribute("aria-pressed", String(!all && state.vendors.has(v)));
+    tr.setAttribute("aria-pressed", String(state.transposed));
+    const shown = skus.filter((s) => state.vendors.has(s.vendor));
+
+    table.replaceChildren();
+    const thead = el("thead");
+    const hr = el("tr");
+    const tbody = el("tbody");
+    hr.append(el("th", null, state.transposed ? "Part" : ""));
+    if (!state.transposed) {
+      for (const s of shown) hr.append(partHead(s, "th"));
+      for (const row of COMPARE_ROWS) {
+        const r = el("tr");
+        r.append(rowHead(row));
+        for (const s of shown) r.append(el("td", null, s.compare[row] || "—"));
+        tbody.append(r);
+      }
+    } else {
+      for (const row of COMPARE_ROWS) hr.append(rowHead(row));
+      for (const s of shown) {
+        const r = el("tr");
+        r.append(partHead(s, "th"));
+        for (const row of COMPARE_ROWS) r.append(el("td", null, s.compare[row] || "—"));
+        tbody.append(r);
+      }
+    }
+    thead.append(hr);
+    table.append(thead, tbody);
+    table.classList.toggle("transposed", state.transposed);
+
+    // --- side by side: the full spec card of each picked part ------------
+    side.replaceChildren();
+    const picked = state.picks.map((id) => skus.find((s) => s.id === id));
+    if (picked.length < 2) {
+      side.append(el("p", "pick-hint", picked.length
+        ? `Pick one more part (up to ${MAX_PICK}) to see their spec cards side by side.`
+        : `Tick the box beside a part's name to pick it; two to ${MAX_PICK} picked parts are shown side by side here.`));
+    } else {
+      side.append(el("h3", null, "Side by side"));
+      const t = el("table", "matrix spec-side");
+      const h = el("tr");
+      h.append(el("th", null, ""));
+      for (const s of picked) h.append(partHead(s, "th"));
+      const th = el("thead");
+      th.append(h);
+      const tb = el("tbody");
+      for (const k of SPEC_SPINE) {
+        const r = el("tr");
+        r.append(el("th", null, k));
+        const vals = picked.map((s) => s.spec[k]);
+        const same = vals.every((v) => v === vals[0]);
+        for (const v of vals) r.append(el("td", same ? "same" : null, v));
+        tb.append(r);
+      }
+      t.append(th, tb);
+      const wrap = el("div", "scroll-x");
+      wrap.append(t);
+      const clear = el("button", "chip", "Clear picks");
+      clear.type = "button";
+      clear.addEventListener("click", () => { state.picks = []; draw(); });
+      side.append(wrap, clear);
+    }
+    save();
+  }
+  draw();
+}
 
 // The numeric-format table. One column per ARCHITECTURE, not per card: which
 // formats an engine takes is a property of the design, so the two cards on each

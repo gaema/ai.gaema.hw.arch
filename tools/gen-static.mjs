@@ -22,7 +22,9 @@
 //   node tools/gen-static.mjs --check  exit 1 if any of them is out of date
 //   node tools/gen-static.mjs --touch  also set every sitemap lastmod to today
 //
-// A sitemap URL keeps the lastmod it already has; a new URL gets today's date.
+// A sitemap URL's lastmod moves to today when this run rewrites that page (its
+// data or its shell changed); otherwise it keeps the date it has. A new URL
+// gets today's date.
 // Run with Node 22 or later, from anywhere.
 
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
@@ -45,7 +47,7 @@ const BODY_START = "<!-- page-static:start -->";
 const BODY_END = "<!-- page-static:end -->";
 
 const mod = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
-const { loadAll, pageHref, specRows } = await mod("data/index.js");
+const { loadAll, pageHref, specRows, KINDS } = await mod("data/index.js");
 const {
   FORMATS, FORMAT_ORDER, FIGURES, UNSTATED, BANDWIDTH, BANDWIDTH_UNIT, SPARSITY, SRC_CLASS,
 } = await mod("data/_throughput.js");
@@ -144,18 +146,20 @@ function indexHtml(current) {
   const b = current.indexOf(END);
   if (a < 0 || b < a) throw new Error("index.html: sku-index markers not found");
   const html = landingCounts(current.slice(0, a) + cardsHtml() + current.slice(b + END.length));
-  const metaRegion = `${META_START}\n${ldScript(homeLd())}\n${META_END}`;
+  const unmarked = html.replace(new RegExp(`${META_START}[\\s\\S]*?${META_END}`), "");
+  const metaRegion = `${META_START}\n${ogTags(unmarked, shellDescription(unmarked), ORIGIN, "website")}\n`
+    + `${ldScript(homeLd())}\n${META_END}`;
   return splice(html, META_START, META_END, metaRegion,
     (h) => h.replace(/(\n)(<link rel="stylesheet")/, `$1${metaRegion}\n$2`), "index.html");
 }
 
 // sitemap.xml
-function sitemap(current) {
+function sitemap(current, changed) {
   const prior = new Map();
   for (const m of current.matchAll(/<loc>(.*?)<\/loc>\s*<lastmod>(.*?)<\/lastmod>/g)) prior.set(m[1], m[2]);
   const locs = [ORIGIN, ...skus.map((s) => ORIGIN + pageHref(s)), ...others.map((p) => ORIGIN + p.path)];
   const body = locs.map((loc) => {
-    const lastmod = (!TOUCH && prior.get(loc)) || TODAY;
+    const lastmod = (!TOUCH && !changed.has(loc) && prior.get(loc)) || TODAY;
     return `  <url>\n    <loc>${esc(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n`
@@ -175,7 +179,8 @@ function llms() {
       + "published throughput, memory bandwidth and numeric formats of every part side by side. "
       + "Every figure comes from published specifications; no measurements of our own appear here.",
     "",
-    "The diagrams need JavaScript; every page also carries its spec rows or tables as plain HTML. "
+    "The diagrams need JavaScript; every page also carries its spec rows, blocks and hierarchy, or "
+      + `its tables, as plain HTML. The whole catalogue as one text file: ${ORIGIN}llms-full.txt. `
       + "Part of gaema (https://gaema.ai/llms.txt).",
     "",
     "## Accelerators",
@@ -195,6 +200,46 @@ function llms() {
 
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+// llms-full.txt: every part as plain text -- spec card, specifics, the
+// hierarchy as an outline (repeated siblings folded, as on the pages), sources.
+function llmsFull() {
+  const out = [
+    "# arch.hw.gaema.ai — full text",
+    "",
+    "> Every accelerator on the site: its published spec card and the hierarchy of blocks from the "
+      + "card down to the unit that does the multiply. Figures are from published specifications; "
+      + "no measurements of our own appear here. A value of — is not published.",
+    "",
+  ];
+  const line = (n) => [n.label, n.count && `— ${n.count}`, n.note && `: ${n.note}`].filter(Boolean).join(" ")
+    + (n.specs && n.specs.length ? ` (${n.specs.map(([k, v]) => `${k}: ${v}`).join("; ")})` : "");
+  const outline = (node, depth) => {
+    for (const { first, rest } of foldRuns(node.children || [], shapeOf)) {
+      out.push(`${"  ".repeat(depth)}- ${line(first)}`);
+      outline(first, depth + 1);
+      if (rest.length) out.push(`${"  ".repeat(depth)}- and ${rest.length} more like it: ${nameList(rest.map((r) => r.label))}`);
+    }
+  };
+  for (const s of skus) {
+    out.push(`## ${s.vendor} ${s.name}`, "", `${ORIGIN}${pageHref(s)}`, "", s.tagline, "");
+    for (const [k, v] of specRows(s)) out.push(`- ${k}: ${v}`);
+    if (s.extra && s.extra.length) {
+      out.push("", `${s.arch} specifics:`, "");
+      for (const [k, v] of s.extra) out.push(`- ${k}: ${v}`);
+    }
+    if (s.root) {
+      out.push("", "Hierarchy:", "", `- ${line(s.root)}`);
+      outline(s.root, 1);
+    }
+    if (s.sources && s.sources.length) {
+      out.push("", "Sources:", "");
+      for (const [label, url] of s.sources) out.push(`- ${label}: ${url}`);
+    }
+    out.push("");
+  }
+  return out.join("\n");
+}
+
 // ---------------------------------------------------------------------------
 // Deep pages: the same content the page scripts build, as plain HTML.
 
@@ -208,6 +253,71 @@ const dl = (rows, id) => `    <dl class="spec-grid"${id ? ` id="${id}"` : ""}>\n
 
 // The spec card explorer.js renders: name, tagline, the spine, the
 // vendor-specific rows and the sources.
+// ---------------------------------------------------------------------------
+// The hierarchy and the die map as plain markup, for a reader (or a crawler)
+// without scripting. Both repeat heavily -- R9700 is 1,184 nodes, most of them
+// the same WGP -- so a run of siblings with the same shape is written once,
+// followed by "and N more like it" with their names.
+const shapeOf = (n) => JSON.stringify([n.kind, n.note, n.specs, n.count,
+  (n.children || []).map(shapeOf)]);
+function foldRuns(items, shape) {
+  const runs = [];
+  for (const it of items) {
+    const k = shape(it);
+    const last = runs[runs.length - 1];
+    if (last && last.k === k) last.rest.push(it);
+    else runs.push({ k, first: it, rest: [] });
+  }
+  return runs;
+}
+const nameList = (xs, max = 12) => xs.length <= max ? xs.join(", ")
+  : `${xs.slice(0, max).join(", ")} … ${xs[xs.length - 1]}`;
+function nodeText(n) {
+  const bits = [`<strong>${esc(n.label)}</strong>`];
+  if (n.kind && KINDS[n.kind]) bits.push(`<small>${esc(KINDS[n.kind])}</small>`);
+  let s = bits.join(" ");
+  if (n.count) s += ` — ${esc(n.count)}`;
+  if (n.note) s += `: ${esc(n.note)}`;
+  if (n.specs && n.specs.length) s += ` <small>(${n.specs.map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("; ")})</small>`;
+  return s;
+}
+function hierHtml(node, depth) {
+  const kids = node.children || [];
+  if (!kids.length) return "";
+  const pad = "    " + "  ".repeat(depth);
+  const li = foldRuns(kids, shapeOf).map(({ first, rest }) => {
+    let s = `${pad}  <li>${nodeText(first)}`;
+    const sub = hierHtml(first, depth + 2);
+    if (sub) s += `\n${sub}\n${pad}  `;
+    if (rest.length) s += `<p class="fold">and ${rest.length} more like it: ${esc(nameList(rest.map((r) => r.label)))}</p>`;
+    return s + "</li>";
+  });
+  return `${pad}<ul>\n${li.join("\n")}\n${pad}</ul>`;
+}
+function tilesHtml(map) {
+  // Group identical blocks (same label, kind, detail and specs), keep the order
+  // of first appearance, and say how many there are.
+  const groups = new Map();
+  for (const t of map.tiles) {
+    const k = JSON.stringify([t.label, t.kind, t.detail, t.specs]);
+    if (!groups.has(k)) groups.set(k, { t, subs: [] });
+    groups.get(k).subs.push(t.sub || "");
+  }
+  const li = [...groups.values()].map(({ t, subs }) => {
+    let s = `<strong>${esc(t.label)}</strong>`;
+    if (subs.length > 1) s += ` ×${subs.length}`;
+    else if (t.sub) s += ` · ${esc(t.sub)}`;
+    s += ` <small>${esc(KINDS[t.kind] || t.kind)}</small>`;
+    if (t.detail) s += `: ${esc(t.detail)}`;
+    if (t.specs && t.specs.length) s += ` <small>(${t.specs.map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("; ")})</small>`;
+    return `      <li>${s}</li>`;
+  });
+  const head = `    <h3>${esc(map.title || "Die map")}</h3>`
+    + (map.lede ? `\n    <p>${esc(map.lede)}</p>` : "");
+  const notes = [map.interconnect, map.note].filter(Boolean).map((p) => `    <p class="note">${esc(p)}</p>`);
+  return [head, `    <ul class="tile-list">\n${li.join("\n")}\n    </ul>`, ...notes].join("\n");
+}
+
 function skuBlock(s) {
   const out = [
     `    <h1>${esc(s.name)}</h1>`,
@@ -219,6 +329,14 @@ function skuBlock(s) {
     out.push(`    <h2 class="section-h sub">${esc(s.arch)} specifics</h2>`, dl(s.extra));
   }
   if (s.dieNote) out.push(`    <p class="note">${esc(s.dieNote)}</p>`);
+  const maps = [].concat(s.dieMap || [], s.dieMaps || []);
+  if (maps.length) {
+    out.push(`    <h2 class="section-h">${maps.length > 1 ? "Maps" : "Die map"} — the blocks</h2>`, ...maps.map(tilesHtml));
+  }
+  if (s.root) {
+    out.push(`    <h2 class="section-h">Hierarchy — what is inside what</h2>`,
+      `    <p>${nodeText(s.root)}</p>`, hierHtml(s.root, 0));
+  }
   if (s.sources && s.sources.length) {
     out.push(`    <div class="sources"><h2>Sources</h2><ul>`
       + s.sources.map(([label, url]) => `<li><a href="${esc(url)}" rel="noopener">${esc(label)}</a></li>`).join("")
@@ -226,8 +344,8 @@ function skuBlock(s) {
   }
   return {
     noscript: "<strong>The diagrams need JavaScript.</strong> The die map and the hierarchy "
-      + "are built in the browser from the same data module as the spec card below, so with "
-      + "scripting off only the card is shown." + NOSCRIPT_TAIL,
+      + "are drawn in the browser from the same data module as the text below; with "
+      + "scripting off, the same blocks are listed instead." + NOSCRIPT_TAIL,
     body: out.join("\n"),
     description: firstSentence(s.tagline),
   };
@@ -262,12 +380,14 @@ function throughputHtml(cls, formats, base) {
   return formats.map((fk) => {
     const figs = FIGURES.filter((f) => f.cls === cls && f.format === fk);
     const rows = [];
+    const gaps = new Map();
     for (const sku of skus) {
       const mine = figs.filter((f) => f.sku === sku.id);
       const acc = accFor(sku.id, fk);
       if (!mine.length) {
-        rows.push(tr([`<th><a href="${esc(base + pageHref(sku))}">${esc(sku.name)}</a></th>`, td(esc(sku.vendor)),
-          td(esc(gapText(cls, levelFor(sku.id, fk))), ' colspan="5"')]));
+        const why = gapText(cls, levelFor(sku.id, fk));
+        if (!gaps.has(why)) gaps.set(why, []);
+        gaps.get(why).push(sku);
         continue;
       }
       for (const f of mine) {
@@ -279,6 +399,10 @@ function throughputHtml(cls, formats, base) {
           td(srcHtml(f.src, sku, base))]));
         rows.push(tr([td(esc(f.basis), ' colspan="7"')]));
       }
+    }
+    for (const [why, parts] of gaps) {
+      rows.push(tr([`<th colspan="7">${esc(why)} — `
+        + `${parts.map((s) => `<a href="${esc(base + pageHref(s))}">${esc(s.name)}</a>`).join(", ")}</th>`]));
     }
     return sectionHtml(throughputTitle(cls, fk), throughputLede(cls, fk, figs.length > 0),
       tableHtml(THROUGHPUT_HEAD, rows));
@@ -364,6 +488,23 @@ const ldScript = (obj) => `<script type="application/ld+json">`
   + JSON.stringify({ "@context": "https://schema.org", ...obj }).replace(/</g, "\\u003c")
   + `</script>`;
 
+// Open Graph and Twitter card tags, text only: a link shared in a chat or a
+// feed shows the page's own title and description. (No image: one per part
+// would be a binary in the repository.)
+function ogTags(html, description, url, type) {
+  const title = (/<title>(.*?)<\/title>/.exec(html) || [])[1];
+  if (!title) throw new Error(`${url}: no <title>`);
+  const raw = title.replace(/&amp;/g, "&");
+  return [
+    `<meta property="og:type" content="${type}">`,
+    `<meta property="og:site_name" content="arch.hw.gaema.ai">`,
+    `<meta property="og:title" content="${esc(raw)}">`,
+    `<meta property="og:description" content="${esc(description)}">`,
+    `<meta property="og:url" content="${esc(url)}">`,
+    `<meta name="twitter:card" content="summary">`,
+  ].join("\n");
+}
+
 const shellDescription = (html) => {
   const m = /<meta name="description" content="([^"]*)"/.exec(html);
   return m ? m[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&") : "";
@@ -422,6 +563,7 @@ function deepPage(page, current) {
     if (!block.description) throw new Error(`${file}: no description in the shell and none in the registry`);
     meta.push(`<meta name="description" content="${esc(block.description)}">`);
   }
+  meta.push(ogTags(unmarked, ownDescription || block.description, ORIGIN + page.path, "article"));
   meta.push(ldScript(pageLd(page, sku, ownDescription || block.description)));
   const metaRegion = `${META_START}\n${meta.join("\n")}\n${META_END}`;
   let html = splice(current, META_START, META_END, metaRegion,
@@ -479,8 +621,8 @@ function seeAlsoHtml(sku, base) {
   for (const p of crossPages.filter((p) => p.has(sku.id))) {
     li.push(`<li><a href="${esc(base + p.href)}">${esc(p.label)}</a> <small>· this part beside the others</small></li>`);
   }
-  li.push(`<li><a href="${esc(base)}#matrix">Cross-vendor matrix</a> <small>· every part, one row each</small></li>`);
-  li.push(`<li><a href="${esc(base)}#formats">Numeric formats</a> <small>· what each matrix engine takes and accumulates into</small></li>`);
+  li.push(`<li><a href="${esc(base)}#cross-vendor">Cross-vendor matrix</a> <small>· every part, one row each</small></li>`);
+  li.push(`<li><a href="${esc(base)}#numeric-formats">Numeric formats</a> <small>· what each matrix engine takes and accumulates into</small></li>`);
   return `  <nav class="see-also" aria-labelledby="see-also-h"><h2 id="see-also-h">See also</h2>\n`
     + `    <ul>\n${li.map((l) => "      " + l).join("\n")}\n    </ul>\n  </nav>`;
 }
@@ -496,12 +638,18 @@ function navJs() {
 }
 
 const deep = [...skus.map((s) => all.find((p) => p.path === pageHref(s))), ...others];
-const outputs = {
+const pageOutputs = {
   "index.html": indexHtml(read("index.html")),
-  "sitemap.xml": sitemap(read("sitemap.xml")),
-  "llms.txt": llms(),
-  "data/nav.js": navJs(),
   ...Object.fromEntries(deep.map((p) => deepPage(p, read(p.path + "index.html")))),
+};
+const changed = new Set(Object.entries(pageOutputs).filter(([f, text]) => read(f) !== text)
+  .map(([f]) => ORIGIN + f.replace(/index\.html$/, "")));
+const outputs = {
+  ...pageOutputs,
+  "sitemap.xml": sitemap(read("sitemap.xml"), changed),
+  "llms.txt": llms(),
+  "llms-full.txt": llmsFull(),
+  "data/nav.js": navJs(),
 };
 
 let stale = 0;

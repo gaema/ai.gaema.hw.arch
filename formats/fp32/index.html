@@ -7,6 +7,12 @@
 <meta name="description" content="Published peak FP32 throughput across fifteen parts, split into vector and matrix-engine charts, with every peak's clock and accumulate format stated.">
 <!-- page-meta:start -->
 <link rel="canonical" href="https://arch.hw.gaema.ai/formats/fp32/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="arch.hw.gaema.ai">
+<meta property="og:title" content="FP32 throughput across parts — arch.hw.gaema.ai">
+<meta property="og:description" content="Published peak FP32 throughput across fifteen parts, split into vector and matrix-engine charts, with every peak's clock and accumulate format stated.">
+<meta property="og:url" content="https://arch.hw.gaema.ai/formats/fp32/">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/formats/fp32/","description":"Published peak FP32 throughput across fifteen parts, split into vector and matrix-engine charts, with every peak's clock and accumulate format stated.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"FP32 throughput across parts"}</script>
 <!-- page-meta:end -->
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -44,25 +50,18 @@
       <tbody>
         <tr><th><a href="../../amd/r9700/">Radeon AI PRO R9700</a></th><td>AMD</td><td>Peak Single Precision (FP32 Vector) Performance</td><td>vector lanes</td><td>dense</td><td>47.8 TFLOPS</td><td><a href="https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html" rel="noopener">AMD — Radeon AI PRO R9700 specifications</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">AMD quotes 47.8 TFLOPS. 4,096 × 2 × 2 × 2.92 GHz = 47.84 TFLOPS, from 4,096 stream processors, dual-issue, and a boost of up to 2,920 MHz on the same page.</td></tr>
-        <tr><th><a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a></th><td>AMD</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th><a href="../../intel/b50/">Arc Pro B50</a></th><td>Intel</td><td>FP32</td><td>vector lanes</td><td>dense</td><td>10.65 TFLOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/242615/intel-arc-pro-b50-graphics/specifications.html" rel="noopener">Intel — Arc Pro B50 specifications (SKU 242615)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Intel prints 10.65 TFLOPS at a graphics max dynamic frequency of 2,600 MHz. 16 × 256 × 2.6 GHz = 10.65 TFLOPS.</td></tr>
         <tr><th><a href="../../intel/b70/">Arc Pro B70</a></th><td>Intel</td><td>FP32</td><td>vector lanes</td><td>dense</td><td>22.94 TFLOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html" rel="noopener">Intel — Arc Pro B70 specifications (SKU 245797)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Intel prints 22.94 TFLOPS at a graphics max dynamic frequency of 2,800 MHz. 32 × 256 × 2.8 GHz = 22.94 TFLOPS. The graphics clock on the same page is 2,280 MHz and is not this peak.</td></tr>
-        <tr><th><a href="../../intel/a370m/">Arc A370M</a></th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a></th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
         <tr><th><a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a></th><td>NVIDIA</td><td>FP32</td><td>vector lanes</td><td>dense</td><td>126 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">24,064 CUDA cores × 2 × 2.617 GHz = 126.0 TFLOPS, at the 2,617 MHz boost clock.</td></tr>
         <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td>FP32</td><td>vector lanes</td><td>dense</td><td>104.8 TFLOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">21,760 CUDA cores × 2 × 2.407 GHz = 104.8 TFLOPS, at the 2,407 MHz boost clock.</td></tr>
         <tr><th><a href="../../nvidia/dgx-spark/">DGX Spark</a></th><td>NVIDIA</td><td>FP32</td><td>vector lanes</td><td>dense</td><td>31 TFLOPS</td><td><a href="https://hc2025.hotchips.org/assets/program/conference/day2/21_nvidia_skende_final.pdf" rel="noopener">NVIDIA — GB10, Hot Chips 2025 (PDF)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">NVIDIA prints 31 TFLOPS FP32 for GB10's CUDA cores. 6,144 × 2 × 2.4 GHz (the whitepaper's boost clock) = 29.5; 31 corresponds to 2.52 GHz.</td></tr>
-        <tr><th><a href="../../tenstorrent/n150d/">Wormhole n150d</a></th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/n300d/">Wormhole n300d</a></th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/p150a/">Blackhole p150a</a></th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/p300c/">Blackhole p300c</a></th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../rockchip/rk1820/">RK1820</a></th><td>Rockchip</td><td colspan="5">—  support not published</td></tr>
-        <tr><th><a href="../../rockchip/rk1828/">RK1828</a></th><td>Rockchip</td><td colspan="5">—  support not published</td></tr>
+        <tr><th colspan="7">—  no vector rate published — <a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a>, <a href="../../intel/a370m/">Arc A370M</a>, <a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a>, <a href="../../tenstorrent/n150d/">Wormhole n150d</a>, <a href="../../tenstorrent/n300d/">Wormhole n300d</a>, <a href="../../tenstorrent/p150a/">Blackhole p150a</a>, <a href="../../tenstorrent/p300c/">Blackhole p300c</a></th></tr>
+        <tr><th colspan="7">—  support not published — <a href="../../rockchip/rk1820/">RK1820</a>, <a href="../../rockchip/rk1828/">RK1828</a></th></tr>
       </tbody>
     </table></div>
     </section>
@@ -72,21 +71,8 @@
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><th><a href="../../amd/r9700/">Radeon AI PRO R9700</a></th><td>AMD</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a></th><td>AMD</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../intel/b50/">Arc Pro B50</a></th><td>Intel</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../intel/b70/">Arc Pro B70</a></th><td>Intel</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../intel/a370m/">Arc A370M</a></th><td>Intel</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a></th><td>Intel</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a></th><td>NVIDIA</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../nvidia/dgx-spark/">DGX Spark</a></th><td>NVIDIA</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../tenstorrent/n150d/">Wormhole n150d</a></th><td>Tenstorrent</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../tenstorrent/n300d/">Wormhole n300d</a></th><td>Tenstorrent</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../tenstorrent/p150a/">Blackhole p150a</a></th><td>Tenstorrent</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../tenstorrent/p300c/">Blackhole p300c</a></th><td>Tenstorrent</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
-        <tr><th><a href="../../rockchip/rk1820/">RK1820</a></th><td>Rockchip</td><td colspan="5">—  support not published</td></tr>
-        <tr><th><a href="../../rockchip/rk1828/">RK1828</a></th><td>Rockchip</td><td colspan="5">—  support not published</td></tr>
+        <tr><th colspan="7">∅  not a matrix operand — vector — <a href="../../amd/r9700/">Radeon AI PRO R9700</a>, <a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a>, <a href="../../intel/b50/">Arc Pro B50</a>, <a href="../../intel/b70/">Arc Pro B70</a>, <a href="../../intel/a370m/">Arc A370M</a>, <a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a>, <a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a>, <a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a>, <a href="../../nvidia/dgx-spark/">DGX Spark</a>, <a href="../../tenstorrent/n150d/">Wormhole n150d</a>, <a href="../../tenstorrent/n300d/">Wormhole n300d</a>, <a href="../../tenstorrent/p150a/">Blackhole p150a</a>, <a href="../../tenstorrent/p300c/">Blackhole p300c</a></th></tr>
+        <tr><th colspan="7">—  support not published — <a href="../../rockchip/rk1820/">RK1820</a>, <a href="../../rockchip/rk1828/">RK1828</a></th></tr>
       </tbody>
     </table></div>
     </section>

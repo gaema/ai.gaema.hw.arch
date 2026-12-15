@@ -164,20 +164,18 @@ function throughputBlock(skus, cls, formats, headingPrefix) {
     }
 
     // The table: every part, including the ones with nothing to draw, because
-    // the two kinds of empty cell are half of what this page is for.
+    // the two kinds of empty cell are half of what this page is for. The parts
+    // with no figure are folded into one row per reason, after the figures, so
+    // a page where most parts are empty is not mostly empty rows.
     const trs = [];
+    const gaps = new Map();
     for (const sku of skus) {
       const mine = figs.filter((f) => f.sku === sku.id);
-      const lvl = levelFor(sku.id, fk);
       const acc = accFor(sku.id, fk);
       if (mine.length === 0) {
-        const tr = el("tr", "is-empty");
-        tr.append(nameCell(sku));
-        tr.append(el("td", null, sku.vendor));
-        const td = el("td", "gap", gapText(cls, lvl));
-        td.colSpan = 5;
-        tr.append(td);
-        trs.push(tr);
+        const why = gapText(cls, levelFor(sku.id, fk));
+        if (!gaps.has(why)) gaps.set(why, []);
+        gaps.get(why).push(sku);
         continue;
       }
       for (const f of mine) {
@@ -197,6 +195,23 @@ function throughputBlock(skus, cls, formats, headingPrefix) {
         nt.append(ntd);
         trs.push(nt);
       }
+    }
+    for (const [why, parts] of gaps) {
+      // One cell across the table, reason first: a list of names in the Part
+      // column would set that column's width for every row above it.
+      const tr = el("tr", "is-empty gap-fold");
+      const th = el("th");
+      th.colSpan = 7;
+      th.scope = "row";
+      th.append(el("span", "gap", why), " — ");
+      parts.forEach((sku, i) => {
+        if (i) th.append(", ");
+        const a = el("a", null, sku.name);
+        a.href = base + pageHref(sku);
+        th.append(a);
+      });
+      tr.append(th);
+      trs.push(tr);
     }
     s.append(table(THROUGHPUT_HEAD, trs));
     out.push(s);

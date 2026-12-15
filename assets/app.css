@@ -190,6 +190,22 @@ table.matrix thead th { position: sticky; top: 0; background: var(--panel); colo
 table.matrix tbody th { color: var(--ink-dim); font-weight: 500; }
 table.matrix tr:last-child th, table.matrix tr:last-child td { border-bottom: 0; }
 table.matrix tbody tr:hover td, table.matrix tbody tr:hover th { background: var(--n2); }
+/* Landing matrix: the row labels stay put while the parts scroll past. */
+table#matrix tbody th, table#matrix thead th:first-child, table.spec-side tbody th {
+  position: sticky; left: 0; background: var(--panel); z-index: 2;
+  box-shadow: 1px 0 0 var(--line);
+}
+table#matrix thead th:first-child { z-index: 3; }
+table.matrix .part-h { white-space: nowrap; }
+table.matrix .pick { display: inline-flex; vertical-align: middle; margin-left: 6px; }
+table.matrix .pick input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+table.matrix.transposed tbody th { color: var(--ink); }
+.side-by-side { margin-top: 14px; }
+.side-by-side h3 { margin: 6px 0 10px; font-size: 15px; }
+.side-by-side .pick-hint { color: var(--ink-dim); font-size: 12.5px; margin: 0; }
+.side-by-side .chip { margin-top: 10px; }
+table.spec-side td { white-space: normal; min-width: 14em; vertical-align: top; }
+table.spec-side td.same { color: var(--ink-dim); }
 
 /* ---------- explorer ---------- */
 
@@ -497,6 +513,9 @@ h2.section-h.sub + dl.spec-grid { margin-top: 8px; }
 .dtile.opens { cursor: pointer; border-width: 2px; }
 .dtile.opens:hover, .dtile.opens:focus-visible { filter: brightness(1.08); outline: 2px solid var(--tile-ink); outline-offset: 1px; }
 .dtile:focus-visible { outline: 2px solid var(--tile-ink); outline-offset: 1px; }
+/* On the hierarchy's current path: a ring in the accent, so it reads apart
+   from the focus outline (tile ink) and from a filter's dimming. */
+.dtile.is-here { box-shadow: 0 0 0 2px var(--accent); z-index: 1; }
 /* Shown only while it has keyboard focus. */
 .skip-map {
   position: absolute; left: -9999px;
@@ -519,6 +538,20 @@ h2.section-h.sub + dl.spec-grid { margin-top: 8px; }
 }
 
 .map-tip strong { font-size: 14px; }
+/* Touch: the tip is a bottom sheet while a block is selected. */
+.map-tip.sheet.on {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  margin: 0; max-height: 50vh; overflow-y: auto;
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  background: var(--panel); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.18);
+}
+.map-tip .t-actions { display: flex; gap: 10px; margin-top: 10px; }
+.map-tip .t-actions button {
+  font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+}
+.map-tip .t-actions .t-go { border-color: var(--accent); background: var(--accent); color: #fff; }
 .map-tip .t-kind { color: var(--ink-dim); font-size: 12px; }
 .map-tip .t-idle { color: var(--ink-dim); font-size: 12.5px; }
 .map-tip .t-open { color: var(--accent); font-size: 12px; }
@@ -580,6 +613,12 @@ dl.spec-grid dd { margin: 2px 0 0; font-weight: 600; }
 .sources li { margin: 2px 0; }
 /* Sits after Sources, so Sources keeps no bottom gap of its own above it. */
 .sources:has(+ .see-also) { padding-bottom: 18px; }
+/* The no-script text of a part page: the blocks and the hierarchy as lists. */
+.static-page ul { font-size: 13px; line-height: 1.45; padding-left: 20px; }
+.static-page li { margin: 3px 0; }
+.static-page li small { color: var(--ink-dim); }
+.static-page .fold { margin: 2px 0 0; color: var(--ink-dim); font-size: 12.5px; }
+.static-page h3 { font-size: 15px; margin: 18px 0 6px; }
 .see-also { padding: 0 0 40px; font-size: 12.5px; color: var(--ink-dim); }
 .see-also h2 { font-size: 14px; color: var(--ink); margin: 0 0 6px; }
 .see-also ul { margin: 0; padding-left: 18px; columns: 2 260px; column-gap: 24px; }
@@ -749,6 +788,10 @@ table.matrix td.basis-dense { color: var(--ink-mid); }
 table.matrix td.basis-sparse { color: var(--k-fixed-ink); font-weight: 600; }
 table.matrix td.basis-unstated { color: var(--ink-dim); font-style: italic; }
 table.matrix tr.is-empty th, table.matrix tr.is-empty td { color: var(--n7); }
+/* A folded row names several parts: let the names wrap instead of widening the table. */
+table.matrix tr.gap-fold th { white-space: normal; font-weight: 400; }
+table.matrix tr.gap-fold .gap { font-weight: 600; }
+table.matrix tr.gap-fold th a { color: inherit; }
 table.matrix td.src { white-space: normal; max-width: 34ch; font-size: 12px; }
 table.matrix td.src small.src-cls { color: var(--ink-dim); }
 

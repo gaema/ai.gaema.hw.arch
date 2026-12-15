@@ -7,6 +7,12 @@
 <meta name="description" content="Published peak 4-bit float throughput across fifteen parts. Both figures a vendor publishes with a stated basis are 2:4-sparse by the vendor's own footnote, and are charted as such.">
 <!-- page-meta:start -->
 <link rel="canonical" href="https://arch.hw.gaema.ai/formats/fp4/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="arch.hw.gaema.ai">
+<meta property="og:title" content="4-bit float throughput across parts — arch.hw.gaema.ai">
+<meta property="og:description" content="Published peak 4-bit float throughput across fifteen parts. Both figures a vendor publishes with a stated basis are 2:4-sparse by the vendor's own footnote, and are charted as such.">
+<meta property="og:url" content="https://arch.hw.gaema.ai/formats/fp4/">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/formats/fp4/","description":"Published peak 4-bit float throughput across fifteen parts. Both figures a vendor publishes with a stated basis are 2:4-sparse by the vendor's own footnote, and are charted as such.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"4-bit float throughput across parts"}</script>
 <!-- page-meta:end -->
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -42,21 +48,9 @@
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><th><a href="../../amd/r9700/">Radeon AI PRO R9700</a></th><td>AMD</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a></th><td>AMD</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../intel/b50/">Arc Pro B50</a></th><td>Intel</td><td colspan="5">—  support not published</td></tr>
-        <tr><th><a href="../../intel/b70/">Arc Pro B70</a></th><td>Intel</td><td colspan="5">—  support not published</td></tr>
-        <tr><th><a href="../../intel/a370m/">Arc A370M</a></th><td>Intel</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a></th><td>Intel</td><td colspan="5">—  support not published</td></tr>
-        <tr><th><a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a></th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../nvidia/dgx-spark/">DGX Spark</a></th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/n150d/">Wormhole n150d</a></th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../tenstorrent/n300d/">Wormhole n300d</a></th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../tenstorrent/p150a/">Blackhole p150a</a></th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../tenstorrent/p300c/">Blackhole p300c</a></th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../rockchip/rk1820/">RK1820</a></th><td>Rockchip</td><td colspan="5">—  support not published</td></tr>
-        <tr><th><a href="../../rockchip/rk1828/">RK1828</a></th><td>Rockchip</td><td colspan="5">—  support not published</td></tr>
+        <tr><th colspan="7">∅  no hardware path — <a href="../../amd/r9700/">Radeon AI PRO R9700</a>, <a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a>, <a href="../../intel/a370m/">Arc A370M</a>, <a href="../../tenstorrent/n150d/">Wormhole n150d</a>, <a href="../../tenstorrent/n300d/">Wormhole n300d</a>, <a href="../../tenstorrent/p150a/">Blackhole p150a</a>, <a href="../../tenstorrent/p300c/">Blackhole p300c</a></th></tr>
+        <tr><th colspan="7">—  support not published — <a href="../../intel/b50/">Arc Pro B50</a>, <a href="../../intel/b70/">Arc Pro B70</a>, <a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a>, <a href="../../rockchip/rk1820/">RK1820</a>, <a href="../../rockchip/rk1828/">RK1828</a></th></tr>
+        <tr><th colspan="7">—  no vector rate published — <a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a>, <a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a>, <a href="../../nvidia/dgx-spark/">DGX Spark</a></th></tr>
       </tbody>
     </table></div>
     </section>
@@ -66,12 +60,6 @@
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><th><a href="../../amd/r9700/">Radeon AI PRO R9700</a></th><td>AMD</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a></th><td>AMD</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../intel/b50/">Arc Pro B50</a></th><td>Intel</td><td colspan="5">—  support not published</td></tr>
-        <tr><th><a href="../../intel/b70/">Arc Pro B70</a></th><td>Intel</td><td colspan="5">—  support not published</td></tr>
-        <tr><th><a href="../../intel/a370m/">Arc A370M</a></th><td>Intel</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a></th><td>Intel</td><td colspan="5">—  support not published</td></tr>
         <tr><th><a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a></th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>dense</td><td>2,015 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Dense. 752 Tensor Cores × 1,024 FLOP per clock × 2.617 GHz = 2,015.2.</td></tr>
         <tr><th><a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a></th><td>NVIDIA</td><td>4-bit float</td><td>FP32</td><td>2:4 sparse</td><td>4,030 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf" rel="noopener">NVIDIA — RTX Blackwell PRO GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
@@ -82,12 +70,8 @@
         <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 Tensor Cores × 1,024 FLOP per clock × 2.407 GHz = 1,676.</td></tr>
         <tr><th><a href="../../nvidia/dgx-spark/">DGX Spark</a></th><td>NVIDIA</td><td>AI TOPS performance — 1 PFLOP NVFP4 Sparse</td><td>FP32</td><td>2:4 sparse</td><td>1,000 TFLOPS</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf" rel="noopener">NVIDIA — GB10 Superchip whitepaper (PDF)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">2:4 sparse, NVFP4. Dense: —.</td></tr>
-        <tr><th><a href="../../tenstorrent/n150d/">Wormhole n150d</a></th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../tenstorrent/n300d/">Wormhole n300d</a></th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../tenstorrent/p150a/">Blackhole p150a</a></th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../tenstorrent/p300c/">Blackhole p300c</a></th><td>Tenstorrent</td><td colspan="5">∅  no hardware path</td></tr>
-        <tr><th><a href="../../rockchip/rk1820/">RK1820</a></th><td>Rockchip</td><td colspan="5">—  support not published</td></tr>
-        <tr><th><a href="../../rockchip/rk1828/">RK1828</a></th><td>Rockchip</td><td colspan="5">—  support not published</td></tr>
+        <tr><th colspan="7">∅  no hardware path — <a href="../../amd/r9700/">Radeon AI PRO R9700</a>, <a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a>, <a href="../../intel/a370m/">Arc A370M</a>, <a href="../../tenstorrent/n150d/">Wormhole n150d</a>, <a href="../../tenstorrent/n300d/">Wormhole n300d</a>, <a href="../../tenstorrent/p150a/">Blackhole p150a</a>, <a href="../../tenstorrent/p300c/">Blackhole p300c</a></th></tr>
+        <tr><th colspan="7">—  support not published — <a href="../../intel/b50/">Arc Pro B50</a>, <a href="../../intel/b70/">Arc Pro B70</a>, <a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a>, <a href="../../rockchip/rk1820/">RK1820</a>, <a href="../../rockchip/rk1828/">RK1828</a></th></tr>
       </tbody>
     </table></div>
     </section>

@@ -2,7 +2,7 @@
 
 > Interactive architecture diagrams of fifteen AI accelerators from AMD, Intel, NVIDIA, Tenstorrent and Rockchip, each drawn to the same structure: a die map showing where every block sits, and a hierarchy that opens from the card down to the unit that does the multiply. Comparison pages set the published throughput, memory bandwidth and numeric formats of every part side by side. Every figure comes from published specifications; no measurements of our own appear here.
 
-The diagrams need JavaScript; every page also carries its spec rows or tables as plain HTML. Part of gaema (https://gaema.ai/llms.txt).
+The diagrams need JavaScript; every page also carries its spec rows, blocks and hierarchy, or its tables, as plain HTML. The whole catalogue as one text file: https://arch.hw.gaema.ai/llms-full.txt. Part of gaema (https://gaema.ai/llms.txt).
 
 ## Accelerators
 

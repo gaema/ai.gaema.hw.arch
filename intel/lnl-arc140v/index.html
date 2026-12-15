@@ -7,6 +7,12 @@
 <meta name="description" content="Interactive block diagram of the Intel Arc 140V integrated GPU: Xe2-LPG, 8 Xe-cores, 64 XMX engines, LPDDR5X on package shared with the CPU.">
 <!-- page-meta:start -->
 <link rel="canonical" href="https://arch.hw.gaema.ai/intel/lnl-arc140v/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="arch.hw.gaema.ai">
+<meta property="og:title" content="Intel Arc Graphics 140V (Lunar Lake) — GPU architecture explorer">
+<meta property="og:description" content="Interactive block diagram of the Intel Arc 140V integrated GPU: Xe2-LPG, 8 Xe-cores, 64 XMX engines, LPDDR5X on package shared with the CPU.">
+<meta property="og:url" content="https://arch.hw.gaema.ai/intel/lnl-arc140v/">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/intel/lnl-arc140v/","description":"Interactive block diagram of the Intel Arc 140V integrated GPU: Xe2-LPG, 8 Xe-cores, 64 XMX engines, LPDDR5X on package shared with the CPU.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"Intel Arc Graphics 140V architecture","about":{"@type":"Product","name":"Intel Arc Graphics 140V","brand":{"@type":"Brand","name":"Intel"},"category":"AI accelerator"}}</script>
 <!-- page-meta:end -->
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -30,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are built in the browser from the same data module as the spec card below, so with scripting off only the card is shown. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Arc Graphics 140V</h1>
@@ -62,6 +68,48 @@
       <div><dt>INT8</dt><dd>67 TOPS (top bin, 2.05 GHz)</dd></div>
       <div><dt>Launch price</dt><dd>—</dd></div>
     </dl>
+    <h2 class="section-h">Die map — the blocks</h2>
+    <h3>Die map — Lunar Lake GPU block (Xe2-LPG)</h3>
+    <p>All 8 Xe2 cores of the 140V configuration, in a four-by-two field. Each core carries 8 vector engines and 8 XMX engines, so the field below is where all 64 XMX engines live — behind 8 MiB of L2 and the on-package LPDDR5X the whole tile shares.</p>
+    <ul class="tile-list">
+      <li><strong>CPU + NPU</strong> · same tile, same memory <small>I/O + interconnect</small>: Not a peer on a bus: the P-cores, E-cores and NPU 4 share the compute tile and the on-package memory with this GPU. There is no host-copy step in front of a kernel here — the CPU wrote the weights into the pool the GPU reads them from — and no link a reader can name that is not internal to the package.</li>
+      <li><strong>Command streamer</strong> · global thread dispatch <small>Scheduling / control</small>: The GPU's front end. It consumes the command buffers the driver builds and dispatches thread groups down to the Xe-cores, where each core's own thread dispatcher takes over.</li>
+      <li><strong>Display + Media</strong> <small>Fixed function</small>: Lunar Lake's new display and media engine microarchitecture — the block that drives panels and transcodes video without spending compute. Neither participates in inference.</li>
+      <li><strong>LPDDR5X</strong> ×2 <small>Off-chip memory</small>: LPDDR5X soldered into the package, up to 8533 MT/s, shared with the CPU. The blocks are a drawing convenience, NOT a controller count. <small>(This block: 1 of 2 drawn — not a controller count; Whole memory subsystem: on-package LPDDR5X, up to 8533 MT/s; Owned by: the package — GPU, CPU and NPU share it; capacity is the processor SKU's)</small></li>
+      <li><strong>Memory-side cache</strong> · package level · in front of the LPDDR5X <small>Cache / local store</small>: The package's memory-side cache, between the engines on the tile and the on-package LPDDR5X. <small>(Capacity: —)</small></li>
+      <li><strong>L2 cache — 8 MiB</strong> · shared across the GPU block · banked <small>Cache / local store</small>: 8 MiB of shared last level — the GPU's own. What fits here decides how often a kernel is memory-bound. <small>(Capacity: 8 MiB; Physically: banked, not one slab)</small></li>
+      <li><strong>Xe fabric</strong> · Xe-cores ⇄ L2 ⇄ package memory <small>Interconnect / fabric</small>: The on-block interconnect. Every Xe-core reaches L2 and the package-memory path across it. Drawn as a band rather than a specific topology. <small>(Reaches: all 8 Xe-cores)</small></li>
+      <li><strong>Xe-core</strong> · #0 <small>Compute</small>: Xe-core 0. 8 vector engines, 8 XMX engines running DPAS at sub-group 16, and 192 KB of shared L1/SLM — the Xe2 core design, in its integrated 8-core configuration. <small>(Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #1 <small>Compute</small>: Xe-core 1. 8 vector engines, 8 XMX engines running DPAS at sub-group 16, and 192 KB of shared L1/SLM — the Xe2 core design, in its integrated 8-core configuration. <small>(Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #2 <small>Compute</small>: Xe-core 2. 8 vector engines, 8 XMX engines running DPAS at sub-group 16, and 192 KB of shared L1/SLM — the Xe2 core design, in its integrated 8-core configuration. <small>(Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #3 <small>Compute</small>: Xe-core 3. 8 vector engines, 8 XMX engines running DPAS at sub-group 16, and 192 KB of shared L1/SLM — the Xe2 core design, in its integrated 8-core configuration. <small>(Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #4 <small>Compute</small>: Xe-core 4. 8 vector engines, 8 XMX engines running DPAS at sub-group 16, and 192 KB of shared L1/SLM — the Xe2 core design, in its integrated 8-core configuration. <small>(Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #5 <small>Compute</small>: Xe-core 5. 8 vector engines, 8 XMX engines running DPAS at sub-group 16, and 192 KB of shared L1/SLM — the Xe2 core design, in its integrated 8-core configuration. <small>(Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #6 <small>Compute</small>: Xe-core 6. 8 vector engines, 8 XMX engines running DPAS at sub-group 16, and 192 KB of shared L1/SLM — the Xe2 core design, in its integrated 8-core configuration. <small>(Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #7 <small>Compute</small>: Xe-core 7. 8 vector engines, 8 XMX engines running DPAS at sub-group 16, and 192 KB of shared L1/SLM — the Xe2 core design, in its integrated 8-core configuration. <small>(Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)</small></li>
+    </ul>
+    <p class="note">Drawn as labelled bands rather than a topology: the claim is only that every Xe-core reaches L2 and the package memory through the fabric, and that the memory itself is reached through the same path the CPU uses.</p>
+    <p class="note">Nothing here is drawn as disabled: 8 Xe-cores. The map draws the GPU block; the CPU cores and NPU it shares the tile with are represented by the one edge they meet at, the package memory. A logical floorplan, not a die photo. The grouping and the edge/centre arrangement follow the vendor's own block diagram where one is published; the geometry does not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon. In particular the cache bands are drawn as single blocks for legibility: on the GPUs here the last-level cache is BANKED into slices, so it is physically distributed rather than being one slab in the middle.</p>
+    <h2 class="section-h">Hierarchy — what is inside what</h2>
+    <p><strong>Arc Graphics 140V</strong> <small>Compute</small>: the Xe2 graphics block on the Lunar Lake compute tile — 8 Xe-cores, 64 XMX engines and 8 MiB of L2 in front of LPDDR5X soldered into the package. The interesting difference from the discrete cards is what is not here: no frame buffer, no PCIe endpoint, no power socket. The CPU beside it is its host and shares the same package memory</p>
+    <ul>
+      <li><strong>Xe-core 0</strong> <small>Compute</small>: the Xe2 execution block a thread group is scheduled onto: eight vector engines, eight XMX matrix engines and 192 KB of L1 and shared-local memory they all sit behind. Eight of these make the 140V <small>(Vector engines: 8; XMX engines: 8; Shared L1 / SLM: 192 KB)</small>
+        <ul>
+          <li><strong>Vector Engine ×8</strong> <small>Compute</small>: the general-purpose SIMD ALUs — where ordinary shader and kernel arithmetic runs, everything that is not a matrix multiply. Eight per Xe-core, and the reason elementwise work between matrix ops does not stall waiting on XMX <small>(Per Xe-core: 8)</small></li>
+          <li><strong>XMX Engine ×8</strong> <small>Matrix / AI engine</small>: Xe Matrix eXtensions: the systolic array that takes a whole small matrix multiply-accumulate as one DPAS instruction. The integrated part runs the same matrix surface as the discrete Xe2 cards — fp16, bf16 and tf32, int8 and int4, at sub-group size 16 — the only difference is how many cores carry it <small>(Per Xe-core: 8; On the block: 64; Sub-group (DPAS): SIMD16)</small></li>
+          <li><strong>Shared L1 cache / SLM</strong> <small>Cache / local store</small>: one pool serving both the L1 and the shared-local-memory role — the Xe2-LPG amount, 192 KB against the 256 KB the discrete Battlemage cores carry <small>(Capacity: 192 KB per Xe-core)</small></li>
+          <li><strong>Load / store</strong> <small>I/O + interconnect</small>: the Xe-core's path to memory: it resolves addresses for the vector engines and moves data between them and the 192 KB L1/SLM block, coalescing lanes into as few transactions as it can</li>
+          <li><strong>Thread dispatch</strong> <small>Scheduling / control</small>: hands threads to the eight vector engines and tracks the ones in flight. It is fed by the GPU's global command streamer, so this is the local half of a two-level dispatch scheme</li>
+        </ul>
+      <p class="fold">and 7 more like it: Xe-core 1, Xe-core 2, Xe-core 3, Xe-core 4, Xe-core 5, Xe-core 6, Xe-core 7</p></li>
+      <li><strong>L2 cache — 8 MiB</strong> <small>Cache / local store</small>: the shared last level of the GPU block, banked rather than sitting as one slab. A miss here goes to the package's memory-side cache and then to the LPDDR5X the CPU is using too <small>(Capacity: 8 MiB)</small></li>
+      <li><strong>Memory-side cache</strong> <small>Cache / local store</small>: the package-level cache in front of the on-package LPDDR5X <small>(Capacity: —)</small></li>
+      <li><strong>LPDDR5X on the package</strong> <small>Off-chip memory</small>: memory soldered into the same package, addressed by the CPU cores beside this GPU as naturally as by the GPU itself — no device allocation, no transfer, no second copy of the weights, and no private pool to budget either: capacity is the laptop's, shared with the operating system. <small>(Rate: Up to LPDDR5X 8533 MT/s; Bus width: —; Owned by: GPU + CPU + NPU, coherently)</small></li>
+      <li><strong>CPU cores + NPU (same tile)</strong> <small>Scheduling / control</small>: the rest of the compute tile: the P- and E-cores and the NPU 4 neural engine, reaching the same memory coherently. Not a host across a bus — a set of neighbours drawing from the same pool and cooling budget this block lives in</li>
+      <li><strong>Command streamer</strong> <small>Scheduling / control</small>: the GPU's front end. It reads the command buffers the driver builds and dispatches thread groups out to the Xe-cores, where each core's own thread dispatcher places them on its vector engines. Every kernel launch enters the GPU through this block</li>
+      <li><strong>Media engine</strong> <small>Fixed function</small>: Lunar Lake's redesigned fixed-function encode and decode, independent of the Xe-cores. Unused by inference, central to what the laptop asks of the chip</li>
+      <li><strong>Display engine</strong> <small>I/O + interconnect</small>: scanout — drives the panel. The always-on job of an integrated GPU, even when its compute side is idle</li>
+    </ul>
     <div class="sources"><h2>Sources</h2><ul><li><a href="https://www.intel.com/content/www/us/en/products/sku/240961/intel-core-ultra-9-processor-288v-12m-cache-up-to-5-10-ghz/specifications.html" rel="noopener">Intel — Core Ultra 9 288V specifications (Arc 140V, top bin)</a></li><li><a href="https://download.intel.com/newsroom/2024/client-computing/Lunar-Lake-Architecture-Fact-Sheet.pdf" rel="noopener">Intel — Lunar Lake architecture fact sheet (newsroom, June 2024)</a></li><li><a href="https://cdrdv2-public.intel.com/824436/2024_Intel_Tech%20Tour%20TW_Lunar%20Lake%20AI%20Hardware%20Accelerators.pdf" rel="noopener">Intel — 2024 Technology Tour Taiwan: Lunar Lake AI hardware accelerators</a></li><li><a href="https://www.intel.com/content/www/us/en/docs/oneapi/optimization-guide-gpu/2025-2/intel-xe-gpu-architecture.html" rel="noopener">Intel — oneAPI GPU Optimization Guide: Intel Xe GPU architecture</a></li><li><a href="https://registry.khronos.org/OpenCL/extensions/intel/cl_intel_subgroup_matrix_multiply_accumulate.html" rel="noopener">Khronos — cl_intel_subgroup_matrix_multiply_accumulate (the DPAS instruction surface)</a></li></ul></div>
   </div>
   <!-- page-static:end -->
@@ -84,8 +132,8 @@
     <ul>
       <li><a href="../../compare/matrix-throughput/">Matrix-engine throughput</a> <small>· this part beside the others</small></li>
       <li><a href="../../formats/int8/">INT8 throughput</a> <small>· this part beside the others</small></li>
-      <li><a href="../../#matrix">Cross-vendor matrix</a> <small>· every part, one row each</small></li>
-      <li><a href="../../#formats">Numeric formats</a> <small>· what each matrix engine takes and accumulates into</small></li>
+      <li><a href="../../#cross-vendor">Cross-vendor matrix</a> <small>· every part, one row each</small></li>
+      <li><a href="../../#numeric-formats">Numeric formats</a> <small>· what each matrix engine takes and accumulates into</small></li>
     </ul>
   </nav>
   <!-- see-also:end -->

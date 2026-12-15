@@ -243,11 +243,14 @@ function keyboardGrid(grid, tiles, cells, map) {
     e.preventDefault();
   });
   // A click or a focus from elsewhere moves the tab stop with it.
-  grid.addEventListener("focusin", (e) => {
-    const n = e.target.closest(".dtile");
-    if (n && n !== current) { current.tabIndex = -1; n.tabIndex = 0; current = n; }
-  });
+  const take = (n) => { if (n && n !== current) { current.tabIndex = -1; n.tabIndex = 0; current = n; } };
+  grid.addEventListener("focusin", (e) => take(e.target.closest(".dtile")));
+  return { take };
 }
+
+// A touchscreen: the primary pointer is a finger, which cannot hover. A device
+// with no pointer at all (keyboard only) keeps the desktop behaviour.
+const TOUCH = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -282,10 +285,32 @@ export function renderDieMap(sku, onOpenPath) {
   });
   host.append(skip);
 
-  for (const map of maps) renderOneMap(host, map, onOpenPath);
+  maps.forEach((map, mi) => renderOneMap(host, map, onOpenPath, mi));
 }
 
-function renderOneMap(host, map, onOpenPath) {
+// ---------------------------------------------------------------------------
+// Map <-> hierarchy. The hierarchy's path is in the hash; the map marks every
+// block on that path -- the block the hierarchy is inside, or every block
+// inside the level the hierarchy is showing. The selected block and the traced
+// read live in the query string (?at=<map>.<x>.<y>, ?trace=<map>), so a link
+// to the page opens on the same view.
+const PATHED = [];          // { n, path: [ids] } for every tile that opens
+const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
+export function highlightPath(ids) {
+  for (const { n, path } of PATHED) {
+    n.classList.toggle("is-here", ids.length > 0 && (isPrefix(path, ids) || isPrefix(ids, path)));
+  }
+}
+function setParam(k, v) {
+  const u = new URL(location.href);
+  if (v == null) u.searchParams.delete(k);
+  else u.searchParams.set(k, v);
+  u.search = u.search.replace(/%2C/gi, ",");
+  history.replaceState(history.state, "", u);
+}
+const getParam = (k) => new URLSearchParams(location.search).get(k);
+
+function renderOneMap(host, map, onOpenPath, mi) {
   const tiles = map.tiles;
 
   const head = el("div", "stage-head");
@@ -429,14 +454,36 @@ function renderOneMap(host, map, onOpenPath) {
         for (const [k, v] of t.specs) { dl.append(el("dt", null, k)); dl.append(el("dd", null, v)); }
         tip.append(dl);
       }
-      if (t.path) tip.append(el("p", "t-open", "Click to open this block in the hierarchy below."));
+      if (TOUCH()) {
+        // Touch: the detail is a bottom sheet, so it is in view however tall
+        // the map is, and opening the block is a button on it, not the tap
+        // that brought the sheet up.
+        const row = el("p", "t-actions");
+        if (t.path) {
+          const o = el("button", "t-go", "Open in hierarchy");
+          o.type = "button";
+          o.addEventListener("click", () => { closeSheet(); onOpenPath(t.path); });
+          row.append(o);
+        }
+        const x = el("button", "t-close", "Close");
+        x.type = "button";
+        x.addEventListener("click", closeSheet);
+        row.append(x);
+        tip.append(row);
+        tip.classList.add("sheet");
+      } else if (t.path) tip.append(el("p", "t-open", "Click to open this block in the hierarchy below."));
       tip.classList.add("on");
     };
 
     n.addEventListener("mouseenter", show);
-    n.addEventListener("focus", show);
+    n.addEventListener("focus", (e) => { show(e); setParam("at", `${mi}.${t.x}.${t.y}`); });
+    n.addEventListener("click", () => setParam("at", `${mi}.${t.x}.${t.y}`));
+    if (t.path) PATHED.push({ n, path: t.path.split("/").filter(Boolean) });
     n.title = t.label + (t.sub ? " — " + t.sub : "");
-    if (t.path) n.addEventListener("click", () => onOpenPath(t.path));
+    // On touch a tap selects (the focus handler shows the sheet); the sheet's
+    // button opens. With a mouse or keyboard, a click opens directly.
+    if (t.path) n.addEventListener("click", () => { if (!TOUCH()) onOpenPath(t.path); else show(); });
+    else if (TOUCH()) n.addEventListener("click", () => show());
     // Register a spanning tile under EVERY cell it covers, not just its origin,
     // so an interconnect run can anchor anywhere along a wide block. Anchoring
     // mid-span used to resolve to nothing and the run was silently dropped.
@@ -447,7 +494,7 @@ function renderOneMap(host, map, onOpenPath) {
   }
 
   scroll.append(grid);
-  keyboardGrid(grid, tiles, cells, map);
+  const kb = keyboardGrid(grid, tiles, cells, map);
 
   // --- interconnect overlay ----------------------------------------------
   // Only meshes get an overlay. A GPU's fabric is drawn as a labelled band in
@@ -485,6 +532,9 @@ function renderOneMap(host, map, onOpenPath) {
     d.setAttribute("aria-pressed", "false");
     d.addEventListener("click", () => {
       routeOn = !routeOn;
+      const on = new Set((getParam("trace") || "").split(",").filter(Boolean));
+      if (routeOn) on.add(String(mi)); else on.delete(String(mi));
+      setParam("trace", on.size ? [...on].sort().join(",") : null);
       d.setAttribute("aria-pressed", String(routeOn));
       redraw();
       // A mesh route is counted in HOPS -- tile-to-tile, and the count is the
@@ -503,6 +553,7 @@ function renderOneMap(host, map, onOpenPath) {
       } else idle();
     });
     bar.append(d);
+    if ((getParam("trace") || "").split(",").includes(String(mi))) requestAnimationFrame(() => d.click());
   }
 
   if (svg) {
@@ -519,13 +570,45 @@ function renderOneMap(host, map, onOpenPath) {
 
   const idle = () => {
     tip.textContent = "";
-    tip.append(el("span", "t-idle", map.hint
-      || "Hover or focus a block for detail. Blocks with a border you can click open in the hierarchy below."));
+    const hint = map.hint
+      || "Hover or focus a block for detail. Blocks with a border you can click open in the hierarchy below.";
+    tip.append(el("span", "t-idle", TOUCH()
+      ? hint.replace(/^Hover( or focus)?/, "Tap").replace(/\bclick\b/g, "tap") : hint));
     tip.classList.remove("on");
   };
-  grid.addEventListener("mouseleave", idle);
+  grid.addEventListener("mouseleave", () => { if (!TOUCH()) idle(); });
+  const closeSheet = () => { tip.classList.remove("sheet"); idle(); };
   idle();
   host.append(tip);
+
+  // Wide maps on a narrow screen: a toggle that scales the whole map down to
+  // the width available, for the overview; off again, it scrolls at full size.
+  const fit = el("button", "chip fit-toggle", "Fit to width");
+  fit.type = "button";
+  fit.setAttribute("aria-pressed", "false");
+  fit.hidden = true;
+  fit.addEventListener("click", () => {
+    const on = fit.getAttribute("aria-pressed") !== "true";
+    fit.setAttribute("aria-pressed", String(on));
+    grid.style.zoom = "";
+    if (on) grid.style.zoom = String(Math.min(1, scroll.clientWidth / grid.scrollWidth));
+    redraw();
+  });
+  bar.append(fit);
+  const checkFit = () => {
+    if (fit.getAttribute("aria-pressed") === "true") return;
+    fit.hidden = grid.scrollWidth <= scroll.clientWidth + 1;
+  };
+  if (window.ResizeObserver) new ResizeObserver(checkFit).observe(scroll);
+  requestAnimationFrame(checkFit);
+
+  // ?at=<map>.<x>.<y>: open on that block's detail, and make it the map's tab
+  // stop -- without taking focus, which would scroll the page on load.
+  const at = (getParam("at") || "").split(".").map(Number);
+  if (at.length === 3 && at[0] === mi && kb) {
+    const n = cells[`${at[1]},${at[2]}`];
+    if (n) { kb.take(n); n.dispatchEvent(new Event("mouseenter")); }
+  }
 
   if (map.interconnect) {
     const p = el("p", "note ic-note");

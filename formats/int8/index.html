@@ -7,6 +7,12 @@
 <meta name="description" content="Published peak INT8 throughput across fifteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.">
 <!-- page-meta:start -->
 <link rel="canonical" href="https://arch.hw.gaema.ai/formats/int8/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="arch.hw.gaema.ai">
+<meta property="og:title" content="INT8 throughput across parts — arch.hw.gaema.ai">
+<meta property="og:description" content="Published peak INT8 throughput across fifteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.">
+<meta property="og:url" content="https://arch.hw.gaema.ai/formats/int8/">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/formats/int8/","description":"Published peak INT8 throughput across fifteen parts, split into vector and matrix-engine charts, with dense and sparse figures separated and the accumulate format stated.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"INT8 throughput across parts"}</script>
 <!-- page-meta:end -->
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -42,21 +48,7 @@
     <div class="scroll-x"><table class="matrix">
       <thead><tr><th>Part</th><th>Vendor</th><th>Operand, as the vendor names it</th><th>Accumulates into</th><th>Basis</th><th>Peak</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><th><a href="../../amd/r9700/">Radeon AI PRO R9700</a></th><td>AMD</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a></th><td>AMD</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../intel/b50/">Arc Pro B50</a></th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../intel/b70/">Arc Pro B70</a></th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../intel/a370m/">Arc A370M</a></th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a></th><td>Intel</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a></th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../nvidia/dgx-spark/">DGX Spark</a></th><td>NVIDIA</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/n150d/">Wormhole n150d</a></th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/n300d/">Wormhole n300d</a></th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/p150a/">Blackhole p150a</a></th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/p300c/">Blackhole p300c</a></th><td>Tenstorrent</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../rockchip/rk1820/">RK1820</a></th><td>Rockchip</td><td colspan="5">—  no vector rate published</td></tr>
-        <tr><th><a href="../../rockchip/rk1828/">RK1828</a></th><td>Rockchip</td><td colspan="5">—  no vector rate published</td></tr>
+        <tr><th colspan="7">—  no vector rate published — <a href="../../amd/r9700/">Radeon AI PRO R9700</a>, <a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a>, <a href="../../intel/b50/">Arc Pro B50</a>, <a href="../../intel/b70/">Arc Pro B70</a>, <a href="../../intel/a370m/">Arc A370M</a>, <a href="../../intel/lnl-arc140v/">Arc Graphics 140V</a>, <a href="../../nvidia/rtx-pro-6000/">RTX PRO 6000 Blackwell</a>, <a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a>, <a href="../../nvidia/dgx-spark/">DGX Spark</a>, <a href="../../tenstorrent/n150d/">Wormhole n150d</a>, <a href="../../tenstorrent/n300d/">Wormhole n300d</a>, <a href="../../tenstorrent/p150a/">Blackhole p150a</a>, <a href="../../tenstorrent/p300c/">Blackhole p300c</a>, <a href="../../rockchip/rk1820/">RK1820</a>, <a href="../../rockchip/rk1828/">RK1828</a></th></tr>
       </tbody>
     </table></div>
     </section>
@@ -70,7 +62,6 @@
         <tr><td colspan="7">AMD quotes 383 TOPS. 64 × 2,048 × 2.92 GHz = 382.73 TOPS, from 64 compute units and a boost of up to 2,920 MHz on the same page.</td></tr>
         <tr><th><a href="../../amd/r9700/">Radeon AI PRO R9700</a></th><td>AMD</td><td>Peak 8-bit Precision (INT8 Matrix) Performance with Structured Sparsity</td><td>INT32</td><td>2:4 sparse</td><td>766 TOPS</td><td><a href="https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html" rel="noopener">AMD — Radeon AI PRO R9700 specifications</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">AMD quotes 766 TOPS. The dense INT8 quote doubled is 2 × 383 = 766.</td></tr>
-        <tr><th><a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a></th><td>AMD</td><td colspan="5">∅  not a matrix operand — vector</td></tr>
         <tr><th><a href="../../intel/b50/">Arc Pro B50</a></th><td>Intel</td><td>INT8</td><td>INT32</td><td>dense</td><td>170 TOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/242615/intel-arc-pro-b50-graphics/specifications.html" rel="noopener">Intel — Arc Pro B50 specifications (SKU 242615)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Intel prints 170 TOPS at 2,600 MHz max dynamic frequency, with 128 XMX engines. That rate sits within a quarter of a percent of 4,096 ops per Xe-core per clock, the same per-core rate the B70 reconstructs exactly.</td></tr>
         <tr><th><a href="../../intel/b70/">Arc Pro B70</a></th><td>Intel</td><td>INT8</td><td>INT32</td><td>dense</td><td>367 TOPS</td><td><a href="https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html" rel="noopener">Intel — Arc Pro B70 specifications (SKU 245797)</a> <small>· vendor-published</small></td></tr>
@@ -87,15 +78,12 @@
         <tr><td colspan="7">Dense. 680 × 512 ops per clock × 2.407 GHz = 838.</td></tr>
         <tr><th><a href="../../nvidia/rtx-5090/">GeForce RTX 5090</a></th><td>NVIDIA</td><td>INT8</td><td>INT32</td><td>2:4 sparse</td><td>1,676 TOPS</td><td><a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf" rel="noopener">NVIDIA — RTX Blackwell GPU Architecture whitepaper, Appendix A (PDF)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">2:4 sparse — twice the dense figure, as NVIDIA prints it. 680 × 512 ops per clock × 2.407 GHz = 838.</td></tr>
-        <tr><th><a href="../../nvidia/dgx-spark/">DGX Spark</a></th><td>NVIDIA</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/n150d/">Wormhole n150d</a></th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/n300d/">Wormhole n300d</a></th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/p150a/">Blackhole p150a</a></th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
-        <tr><th><a href="../../tenstorrent/p300c/">Blackhole p300c</a></th><td>Tenstorrent</td><td colspan="5">—  matrix operand, no rate published</td></tr>
         <tr><th><a href="../../rockchip/rk1820/">RK1820</a></th><td>Rockchip</td><td>NPU — “up to 20 TOPS for INT8”</td><td>—</td><td>basis not stated</td><td>20 TOPS</td><td><a href="https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf" rel="noopener">Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Eight RKNN cores. No clock is published, and the figure is not qualified as dense or sparse, so it is tabled and not drawn.</td></tr>
         <tr><th><a href="../../rockchip/rk1828/">RK1828</a></th><td>Rockchip</td><td>NPU — “up to 20 TOPS for INT8”</td><td>—</td><td>basis not stated</td><td>20 TOPS</td><td><a href="https://www.rockchip.fr/RK182X%20datasheet%20V1.4.pdf" rel="noopener">Rockchip — RK1820/RK1828 Datasheet, Rev 1.4 (PDF)</a> <small>· vendor-published</small></td></tr>
         <tr><td colspan="7">Eight RKNN cores — the same NPU as the RK1820. No clock is published, and the figure is not qualified as dense or sparse, so it is tabled and not drawn.</td></tr>
+        <tr><th colspan="7">∅  not a matrix operand — vector — <a href="../../amd/gfx1036/">Radeon 610M (gfx1036)</a></th></tr>
+        <tr><th colspan="7">—  matrix operand, no rate published — <a href="../../nvidia/dgx-spark/">DGX Spark</a>, <a href="../../tenstorrent/n150d/">Wormhole n150d</a>, <a href="../../tenstorrent/n300d/">Wormhole n300d</a>, <a href="../../tenstorrent/p150a/">Blackhole p150a</a>, <a href="../../tenstorrent/p300c/">Blackhole p300c</a></th></tr>
       </tbody>
     </table></div>
     </section>

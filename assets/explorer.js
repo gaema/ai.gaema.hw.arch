@@ -6,7 +6,7 @@
 // view is linkable and the back button works.
 
 import { load, KINDS, specRows } from "../data/index.js";
-import { renderDieMap } from "./diemap.js";
+import { renderDieMap, highlightPath } from "./diemap.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -168,6 +168,7 @@ function render() {
   }
   renderCrumbs(chain);
   renderStage(chain);
+  highlightPath(valid);
 }
 
 // ---------------------------------------------------------------- head matter

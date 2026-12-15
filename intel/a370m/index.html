@@ -7,6 +7,12 @@
 <meta name="description" content="Interactive block diagram of the Intel Arc A370M: Xe-HPG Alchemist DG2-128, 8 Xe-cores, 64 DPAS matrix engines, 4 GB GDDR6 at 112 GB/s.">
 <!-- page-meta:start -->
 <link rel="canonical" href="https://arch.hw.gaema.ai/intel/a370m/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="arch.hw.gaema.ai">
+<meta property="og:title" content="Intel Arc A370M — GPU architecture explorer">
+<meta property="og:description" content="Interactive block diagram of the Intel Arc A370M: Xe-HPG Alchemist DG2-128, 8 Xe-cores, 64 DPAS matrix engines, 4 GB GDDR6 at 112 GB/s.">
+<meta property="og:url" content="https://arch.hw.gaema.ai/intel/a370m/">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://arch.hw.gaema.ai/intel/a370m/","description":"Interactive block diagram of the Intel Arc A370M: Xe-HPG Alchemist DG2-128, 8 Xe-cores, 64 DPAS matrix engines, 4 GB GDDR6 at 112 GB/s.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"arch.hw.gaema.ai","url":"https://arch.hw.gaema.ai/","publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"}},"publisher":{"@type":"Organization","name":"gaema","url":"https://gaema.ai/"},"headline":"Intel Arc A370M architecture","about":{"@type":"Product","name":"Intel Arc A370M","brand":{"@type":"Brand","name":"Intel"},"category":"AI accelerator"}}</script>
 <!-- page-meta:end -->
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -30,7 +36,7 @@
 
   <!-- page-static:start -->
   <noscript>
-    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are built in the browser from the same data module as the spec card below, so with scripting off only the card is shown. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
+    <p class="load-error"><strong>The diagrams need JavaScript.</strong> The die map and the hierarchy are drawn in the browser from the same data module as the text below; with scripting off, the same blocks are listed instead. There is no tracking here and no third-party code &mdash; everything is served from this domain.</p>
   </noscript>
   <div class="static-page" id="static-page">
     <h1>Arc A370M</h1>
@@ -64,6 +70,47 @@
       <div><dt>Host link bandwidth</dt><dd>~16 GB/s per direction (PCIe 4.0 ×8 nominal)</dd></div>
       <div><dt>Launch price</dt><dd>—</dd></div>
     </dl>
+    <h2 class="section-h">Die map — the blocks</h2>
+    <h3>Die map — DG2-128</h3>
+    <p>All 8 Xe-cores of the DG2-128 configuration, in a four-by-two field. Each Xe-core carries 16 vector engines and 16 XMX engines, so the field below is where all 128 matrix engines live.</p>
+    <ul class="tile-list">
+      <li><strong>PCIe 4.0 ×8</strong> <small>I/O + interconnect</small>: The host link: eight lanes of PCIe 4.0, about 16 GB/s each way as a link nominal — about a seventh of the 112 GB/s the card reaches its own GDDR6 at. Model weights cross here once at load; anything that has to keep crossing it during inference is in a fundamentally slower regime.</li>
+      <li><strong>Command streamer</strong> · global thread dispatch <small>Scheduling / control</small>: The global front end. It consumes the command buffers the driver builds and dispatches thread groups down to the Xe-cores, where each core's own thread dispatcher takes over — a two-level scheme, this being the die-wide half.</li>
+      <li><strong>Display + Media</strong> <small>Fixed function</small>: The display engine, which scans finished framebuffers out to the panel and external outputs, alongside the fixed-function media block that encodes and decodes video without spending any compute. Neither participates in inference.</li>
+      <li><strong>GDDR6</strong> ×2 <small>Off-chip memory</small>: The 64-bit GDDR6 interface — 112 GB/s, which is 64 × 14 / 8 = 112. The two blocks are a drawing convenience, NOT a controller count. <small>(This block: 1 of 2 drawn — not a controller count; Its share of bandwidth: —; Whole memory subsystem: 64-bit, 112 GB/s; DRAM on the board: 4 GB GDDR6)</small></li>
+      <li><strong>L2 cache — 4 MB</strong> · shared by all 8 Xe-cores <small>Cache / local store</small>: 4 MB of L2, the shared last level between the Xe-cores and the GDDR6 controllers. <small>(Capacity: 4 MB)</small></li>
+      <li><strong>Xe fabric</strong> · Xe-cores ⇄ L2 ⇄ memory controllers <small>Interconnect / fabric</small>: The on-die interconnect between the compute field and the memory side. Every Xe-core reaches L2 and the GDDR6 controllers across it. Drawn as a band rather than a specific topology. <small>(Reaches: all 8 Xe-cores)</small></li>
+      <li><strong>Xe-core</strong> · #0 <small>Compute</small>: Xe-core 0. 16 execution units at SIMD8 sub-group width, 16 XMX engines running DPAS, and 192 KB of shared L1/SLM behind them. <small>(Execution units: 16; XMX engines: 16; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #1 <small>Compute</small>: Xe-core 1. 16 execution units at SIMD8 sub-group width, 16 XMX engines running DPAS, and 192 KB of shared L1/SLM behind them. <small>(Execution units: 16; XMX engines: 16; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #2 <small>Compute</small>: Xe-core 2. 16 execution units at SIMD8 sub-group width, 16 XMX engines running DPAS, and 192 KB of shared L1/SLM behind them. <small>(Execution units: 16; XMX engines: 16; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #3 <small>Compute</small>: Xe-core 3. 16 execution units at SIMD8 sub-group width, 16 XMX engines running DPAS, and 192 KB of shared L1/SLM behind them. <small>(Execution units: 16; XMX engines: 16; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #4 <small>Compute</small>: Xe-core 4. 16 execution units at SIMD8 sub-group width, 16 XMX engines running DPAS, and 192 KB of shared L1/SLM behind them. <small>(Execution units: 16; XMX engines: 16; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #5 <small>Compute</small>: Xe-core 5. 16 execution units at SIMD8 sub-group width, 16 XMX engines running DPAS, and 192 KB of shared L1/SLM behind them. <small>(Execution units: 16; XMX engines: 16; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #6 <small>Compute</small>: Xe-core 6. 16 execution units at SIMD8 sub-group width, 16 XMX engines running DPAS, and 192 KB of shared L1/SLM behind them. <small>(Execution units: 16; XMX engines: 16; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Xe-core</strong> · #7 <small>Compute</small>: Xe-core 7. 16 execution units at SIMD8 sub-group width, 16 XMX engines running DPAS, and 192 KB of shared L1/SLM behind them. <small>(Execution units: 16; XMX engines: 16; Shared L1 / SLM: 192 KB)</small></li>
+      <li><strong>Geometry + rasterization front ends</strong> · the graphics path of each Xe-core group <small>Fixed function</small>: The fixed-function graphics front end. It carries this part from an AI accelerator back to being a laptop GPU — screens, video, games. Idle during inference.</li>
+    </ul>
+    <p class="note">Drawn as a labelled fabric band between the compute field and the cache, because the claim is only that every Xe-core reaches L2 and memory through it. Xe-HPG has no per-tile router to draw.</p>
+    <p class="note">No Xe-core is drawn as disabled: 8 Xe-cores in 2 render slices is the whole ACM-G11 die. The memory interface is cut: 64 bits of the die's 96. A logical floorplan, not a die photo. The grouping and the edge/centre arrangement follow the vendor's own block diagram where one is published; the geometry does not — block sizes and positions here are chosen so every unit is visible and labelled, not to scale or to physical location on silicon. In particular the cache bands are drawn as single blocks for legibility: on the GPUs here the last-level cache is BANKED into slices, so it is physically distributed rather than being one slab in the middle.</p>
+    <h2 class="section-h">Hierarchy — what is inside what</h2>
+    <p><strong>Arc A370M</strong> <small>Compute</small>: one DG2-128 configuration of the Xe-HPG die on a laptop mainboard — 8 Xe-cores, 128 execution units and 128 XMX matrix engines behind a 64-bit GDDR6 interface at 112 GB/s. The AI-relevant line of first-generation Arc cut to its smallest: the matrix path is the same instruction family as the desktop cards, and the 4 GB × 112 GB/s behind it is what a workload actually runs against</p>
+    <ul>
+      <li><strong>Xe-core 0</strong> <small>Compute</small>: the block a thread group is scheduled onto: sixteen vector engines, sixteen XMX matrix engines, and 192 KB of L1 and shared-local memory behind them. Eight of these make the DG2-128 <small>(Execution units: 16; Matrix engines: 16; Shared L1 / SLM: 192 KB)</small>
+        <ul>
+          <li><strong>Execution Units ×16</strong> <small>Compute</small>: the vector lanes — where ordinary shader and kernel arithmetic runs, and where work that is not a matrix multiply lives. Sixteen per Xe-core, eight resident hardware threads per unit, and matrix instructions are issued at SIMD8 sub-group width on this generation <small>(Per Xe-core: 16; Threads per unit: 8; Sub-group width: SIMD8)</small></li>
+          <li><strong>XMX Engines ×16</strong> <small>Matrix / AI engine</small>: the Xe-HPG matrix engine — the block that executes DPAS, the sub-group matrix multiply-accumulate instruction. This is where the card's INT8 and FP16 matrix work runs: fp16 over K=16, int8 over K=32, int4 over K=64, each as an 8×8 output tile per sub-group. Sixteen per Xe-core, 128 on the die <small>(Per Xe-core: 16; On the die: 128; fp16 tile: 8×8×16; int8 tile: 8×8×32; int4 tile: 8×8×64)</small></li>
+          <li><strong>Shared L1 cache / SLM</strong> <small>Cache / local store</small>: one pool serving both the L1 and the shared-local-memory role for the Xe-core's units — the Xe-HPG amount, 192 KB against the 256 KB of discrete Xe2 (Battlemage) <small>(Capacity: 192 KB per Xe-core)</small></li>
+          <li><strong>Load / store</strong> <small>I/O + interconnect</small>: the Xe-core's path to memory: it resolves addresses for the vector engines and moves data between them and the 192 KB L1/SLM block, coalescing lanes into as few transactions as it can</li>
+          <li><strong>Thread dispatch</strong> <small>Scheduling / control</small>: hands threads to the execution units and tracks the ones in flight. It is fed by the global command streamer at die level, so this is the local half of a two-level dispatch scheme</li>
+        </ul>
+      <p class="fold">and 7 more like it: Xe-core 1, Xe-core 2, Xe-core 3, Xe-core 4, Xe-core 5, Xe-core 6, Xe-core 7</p></li>
+      <li><strong>L2 cache — 4 MB</strong> <small>Cache / local store</small>: the shared last level between the Xe-cores and the memory controllers, 4 MB on the ACM-G11 die <small>(Capacity: 4 MB)</small></li>
+      <li><strong>GDDR6 memory controllers</strong> <small>Off-chip memory</small>: the controllers driving the 4 GB of GDDR6 across a 64-bit bus at 14 Gbps, for 112 GB/s. This is the number that bounds token generation: in a memory-bound decode every weight is read once per token, so the model's size divided by this rate is the floor on time per token no amount of compute can undercut — and at half the B50's 224 GB/s and under a fifth of the B70's 608 GB/s, this floor sits a long way above theirs <small>(Capacity: 4 GB; Bus: 64-bit; Bandwidth: 112 GB/s)</small></li>
+      <li><strong>Command streamer</strong> <small>Scheduling / control</small>: the die-wide front end. It reads the command buffers the driver builds and dispatches thread groups out to the Xe-cores, where each core's own thread dispatcher places them on its execution units. Every kernel launch enters the GPU through this block</li>
+      <li><strong>PCIe 4.0 ×8</strong> <small>I/O + interconnect</small>: the host link. Eight lanes of PCIe 4.0 — about 16 GB/s each way as a link nominal, about a seventh of this card's own 112 GB/s, so a model that does not fit in 4 GB is in a different performance regime rather than a slower mode of the same one <small>(Lanes: 8; Generation: PCIe 4.0; Bandwidth: ~16 GB/s per direction (nominal))</small></li>
+      <li><strong>Media engine</strong> <small>Fixed function</small>: fixed-function video encode and decode, independent of the Xe-cores, so a transcode runs at full rate without spending any compute. Part of why this silicon ships in laptops at all; entirely unused by inference</li>
+      <li><strong>Display engine</strong> <small>I/O + interconnect</small>: scanout — drives the panel and the physical outputs from finished framebuffers. Idle on a card doing only inference</li>
+    </ul>
     <div class="sources"><h2>Sources</h2><ul><li><a href="https://www.intel.com/content/www/us/en/products/sku/228342/specifications.html" rel="noopener">Intel — Arc A370M product specifications (SKU 228342)</a></li><li><a href="https://www.intel.com/content/www/us/en/developer/articles/technical/introduction-to-the-xe-hpg-architecture.html" rel="noopener">Intel — Introduction to the Xe-HPG architecture</a></li><li><a href="https://registry.khronos.org/OpenCL/extensions/intel/cl_intel_subgroup_matrix_multiply_accumulate.html" rel="noopener">Khronos — cl_intel_subgroup_matrix_multiply_accumulate (the DPAS instruction surface)</a></li></ul></div>
   </div>
   <!-- page-static:end -->
@@ -87,8 +134,8 @@
       <li><a href="../../compare/matrix-throughput/">Matrix-engine throughput</a> <small>· this part beside the others</small></li>
       <li><a href="../../compare/memory-bandwidth/">Memory bandwidth</a> <small>· this part beside the others</small></li>
       <li><a href="../../formats/int8/">INT8 throughput</a> <small>· this part beside the others</small></li>
-      <li><a href="../../#matrix">Cross-vendor matrix</a> <small>· every part, one row each</small></li>
-      <li><a href="../../#formats">Numeric formats</a> <small>· what each matrix engine takes and accumulates into</small></li>
+      <li><a href="../../#cross-vendor">Cross-vendor matrix</a> <small>· every part, one row each</small></li>
+      <li><a href="../../#numeric-formats">Numeric formats</a> <small>· what each matrix engine takes and accumulates into</small></li>
     </ul>
   </nav>
   <!-- see-also:end -->
