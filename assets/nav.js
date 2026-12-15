@@ -5,45 +5,53 @@
 // around. A <select> holds any number of parts in fixed width, groups them by
 // vendor, and shows the current page as the selected option — which the link
 // row could only do with a colour.
-import { ORDER, load, pageHref } from "../data/index.js";
+//
+// It reads data/nav.js (names, vendors and the cross-part pages, written by
+// tools/gen-static.mjs) rather than importing every part module to get them.
+import { PARTS, PAGES } from "../data/nav.js";
 
 const nav = document.getElementById("nav");
 if (nav) {
-  const here = document.body.dataset.sku || "";
   const base = document.body.dataset.base || "";
-  Promise.all(ORDER.map(load)).then((skus) => {
-    const sel = document.createElement("select");
-    sel.id = "sku-select";
-    sel.setAttribute("aria-label", "Choose an accelerator");
+  const here = location.pathname.replace(/index\.html$/, "");
+  const isHere = (href) => new URL(href, location.href).pathname === here;
 
-    // Landing page is reachable from the dropdown too, so the brand link is
-    // not the only way back.
-    const top = document.createElement("option");
-    top.value = base || "./";
-    top.textContent = "All accelerators";
-    if (!here) top.selected = true;
-    sel.append(top);
+  const sel = document.createElement("select");
+  sel.id = "sku-select";
+  sel.setAttribute("aria-label", "Go to a part or a comparison");
 
-    // Group by vendor, in registry order, so the list reads as a catalogue
-    // rather than a flat pile of product names.
-    const seen = new Map();
-    for (const s of skus) {
-      if (!seen.has(s.vendor)) {
-        const g = document.createElement("optgroup");
-        g.label = s.vendor;
-        seen.set(s.vendor, g);
-        sel.append(g);
-      }
-      const o = document.createElement("option");
-      o.value = base + pageHref(s);
-      o.textContent = s.name;
-      if (s.id === here) o.selected = true;
-      seen.get(s.vendor).append(o);
-    }
+  const add = (parent, href, text) => {
+    const o = document.createElement("option");
+    o.value = href;
+    o.textContent = text;
+    if (isHere(href)) o.selected = true;
+    parent.append(o);
+  };
+  const group = (label) => {
+    const g = document.createElement("optgroup");
+    g.label = label;
+    sel.append(g);
+    return g;
+  };
 
-    sel.addEventListener("change", () => {
-      if (sel.value) location.href = sel.value;
-    });
-    nav.append(sel);
+  // Landing page is reachable from the dropdown too, so the brand link is
+  // not the only way back.
+  add(sel, base || "./", "All accelerators");
+
+  // Parts by vendor, in registry order, so the list reads as a catalogue
+  // rather than a flat pile of product names; then the comparison pages.
+  const groups = new Map();
+  for (const p of PARTS) {
+    if (!groups.has(p.vendor)) groups.set(p.vendor, group(p.vendor));
+    add(groups.get(p.vendor), base + p.href, p.name);
+  }
+  for (const p of PAGES) {
+    if (!groups.has(p.group)) groups.set(p.group, group(p.group));
+    add(groups.get(p.group), base + p.href, p.label);
+  }
+
+  sel.addEventListener("change", () => {
+    if (sel.value) location.href = sel.value;
   });
+  nav.append(sel);
 }

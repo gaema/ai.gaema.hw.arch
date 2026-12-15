@@ -178,6 +178,77 @@ function drawRoute(svg, grid, cells, map) {
   return path.length;
 }
 
+// ---------------------------------------------------------------------------
+// Keyboard. The map is ONE tab stop (a roving tabindex, like the filter chips):
+// p300c has 342 clickable tiles, and a tab stop each put the hierarchy 342
+// presses away. Arrow keys walk the grid by drawn position; Home / End go to
+// the first and last block. Every tile can take focus -- one that opens
+// nothing still has a detail to read.
+function keyboardGrid(grid, tiles, cells, map) {
+  const nodes = [...grid.querySelectorAll(".dtile")];
+  if (!nodes.length) return;
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", (map.title || "Die map")
+    + ". Arrow keys move between blocks; Enter opens a block in the hierarchy.");
+  const at = new Map(nodes.map((n, i) => [n, tiles[i]]));
+  // Reading order -- top row first, left to right -- not data order: the first
+  // stop is the top-left block and End is the bottom-right one.
+  nodes.sort((a, b) => at.get(a).y - at.get(b).y || at.get(a).x - at.get(b).x);
+  let current = nodes[0];
+  for (const n of nodes) n.tabIndex = n === current ? 0 : -1;
+
+  const moveTo = (n) => {
+    if (!n || n === current) return;
+    current.tabIndex = -1;
+    n.tabIndex = 0;
+    current = n;
+    n.focus();
+  };
+  // From the tile's edge, step along the axis; at each step look on the tile's
+  // own line first, then one line either side, then two, and so on -- so an
+  // empty column or a tile of a different height does not end the walk.
+  const step = (t, dx, dy) => {
+    const w = t.w || 1, h = t.h || 1;
+    const cx = t.x + Math.floor((w - 1) / 2), cy = t.y + Math.floor((h - 1) / 2);
+    const own = cells[`${t.x},${t.y}`];
+    if (dx) {
+      for (let x = dx > 0 ? t.x + w : t.x - 1; x >= 0 && x < map.cols; x += dx) {
+        for (let o = 0; o < map.rows; o++) {
+          for (const y of o ? [cy - o, cy + o] : [cy]) {
+            const n = cells[`${x},${y}`];
+            if (n && n !== own) return n;
+          }
+        }
+      }
+    } else {
+      for (let y = dy > 0 ? t.y + h : t.y - 1; y >= 0 && y < map.rows; y += dy) {
+        for (let o = 0; o < map.cols; o++) {
+          for (const x of o ? [cx - o, cx + o] : [cx]) {
+            const n = cells[`${x},${y}`];
+            if (n && n !== own) return n;
+          }
+        }
+      }
+    }
+    return null;
+  };
+  const KEYS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
+  grid.addEventListener("keydown", (e) => {
+    const n = e.target.closest(".dtile");
+    if (!n || !at.has(n)) return;
+    if (KEYS[e.key]) moveTo(step(at.get(n), ...KEYS[e.key]));
+    else if (e.key === "Home") moveTo(nodes[0]);
+    else if (e.key === "End") moveTo(nodes[nodes.length - 1]);
+    else return;
+    e.preventDefault();
+  });
+  // A click or a focus from elsewhere moves the tab stop with it.
+  grid.addEventListener("focusin", (e) => {
+    const n = e.target.closest(".dtile");
+    if (n && n !== current) { current.tabIndex = -1; n.tabIndex = 0; current = n; }
+  });
+}
+
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -200,6 +271,17 @@ export function renderDieMap(sku, onOpenPath) {
   if (!host || !maps.length) return;
   host.textContent = "";
   host.classList.toggle("wide", maps.some((m) => m.cols > 20));
+
+  // Skip link: the first thing a keyboard reaches in the map section. It is a
+  // button, not a #fragment link, because the hash is the hierarchy's path.
+  const skip = el("button", "skip-map", maps.length > 1 ? "Skip the maps" : "Skip the die map");
+  skip.type = "button";
+  skip.addEventListener("click", () => {
+    const to = document.querySelector("#stage button, #stage [tabindex], #stage a");
+    if (to) to.focus();
+  });
+  host.append(skip);
+
   for (const map of maps) renderOneMap(host, map, onOpenPath);
 }
 
@@ -365,6 +447,7 @@ function renderOneMap(host, map, onOpenPath) {
   }
 
   scroll.append(grid);
+  keyboardGrid(grid, tiles, cells, map);
 
   // --- interconnect overlay ----------------------------------------------
   // Only meshes get an overlay. A GPU's fabric is drawn as a labelled band in

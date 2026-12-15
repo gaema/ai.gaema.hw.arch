@@ -116,17 +116,18 @@ function cardsHtml() {
 
 // The landing page's counts and vendor list follow the registry, so adding a
 // part never leaves "fifteen" or a missing vendor in hand-written prose.
-const NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
-  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
-  "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five"];
-const numWord = (n) => NUM[n] || String(n);
 const cap = (w) => w[0].toUpperCase() + w.slice(1);
 function listWords(xs) {
   return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " or " + xs[xs.length - 1];
 }
+const VENDORS = [...new Set(skus.map((s) => s.vendor))].sort((x, y) => x.localeCompare(y));
+const affiliation = (html, vendors, file) => {
+  const re = /not affiliated with [^.<]+\./;
+  if (!re.test(html)) throw new Error(`${file}: footer vendor list not found`);
+  return html.replace(re, `not affiliated with ${listWords(vendors)}.`);
+};
 function landingCounts(html) {
-  const w = numWord(skus.length);
-  const vendors = [...new Set(skus.map((s) => s.vendor))].sort((x, y) => x.localeCompare(y));
+  const w = count(skus.length);
   const sub = (h, re, to, what) => {
     if (!re.test(h)) throw new Error(`index.html: ${what} not found`);
     return h.replace(re, to);
@@ -135,8 +136,7 @@ function landingCounts(html) {
     `<h1>${cap(w)} AI accelerators, drawn the same way</h1>`, "hero heading");
   html = sub(html, /These [a-z-]+ are drawn to one/, `These ${w} are drawn to one`, "hero count");
   html = sub(html, /block diagrams of [a-z-]+ AI accelerators/, `block diagrams of ${w} AI accelerators`, "description count");
-  html = sub(html, /not affiliated with [^.<]+\./, `not affiliated with ${listWords(vendors)}.`, "footer vendor list");
-  return html;
+  return affiliation(html, VENDORS, "index.html");
 }
 
 function indexHtml(current) {
@@ -433,15 +433,74 @@ function deepPage(page, current) {
     + `  <div class="static-page" id="static-page">\n${block.body}\n  </div>\n  ${BODY_END}`;
   html = splice(html, BODY_START, BODY_END, bodyRegion,
     (h) => h.replace(/<noscript>[\s\S]*?<\/noscript>/, bodyRegion), file);
+
+  if (sku) {
+    const region = `${SEE_START}\n${seeAlsoHtml(sku, base)}\n  ${SEE_END}`;
+    html = splice(html, SEE_START, SEE_END, region,
+      (h) => h.replace(/\n<\/main>/, `\n  ${region}\n</main>`), file);
+  } else {
+    html = affiliation(html, VENDORS, file);
+  }
   return [file, html];
 }
 
 const read = (f) => (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : "");
+
+// ---------------------------------------------------------------------------
+// Cross-part pages (compare/ and formats/), what each one charts, and which
+// parts have a figure on it. A part page links to those, and to the parts that
+// share its architecture; the header select lists them all.
+const SEE_START = "<!-- see-also:start -->";
+const SEE_END = "<!-- see-also:end -->";
+const crossPages = others
+  .filter((p) => /^(compare|formats)\//.test(p.path))
+  .map((p) => {
+    const html = read(p.path + "index.html");
+    const attr = (k) => (new RegExp(`<body[^>]*\\sdata-${k}="([^"]*)"`).exec(html) || [])[1] || "";
+    const view = attr("view");
+    const format = attr("format");
+    const has = (id) => (format ? FIGURES.some((f) => f.sku === id && f.format === format)
+      : view === "bandwidth" ? BANDWIDTH.some((b) => b.sku === id)
+      : view === "systolic" ? FIGURES.some((f) => f.sku === id && f.cls === view) || UNSTATED.some((u) => u.sku === id)
+      : FIGURES.some((f) => f.sku === id && f.cls === view));
+    const label = p.title.replace(/ across parts$/, "");
+    return { href: p.path, label, group: p.path.startsWith("formats/") ? "Formats" : "Compare", has };
+  });
+
+// "Blackwell" is the GPU inside "Grace Blackwell": a part is kin to another when
+// one architecture name contains the other.
+const kin = (a, b) => a.id !== b.id && (a.arch.includes(b.arch) || b.arch.includes(a.arch));
+function seeAlsoHtml(sku, base) {
+  const li = [];
+  for (const o of skus.filter((o) => kin(sku, o))) {
+    const why = o.die === sku.die ? `same ${o.die} die` : `also ${o.arch.length < sku.arch.length ? o.arch : sku.arch}`;
+    li.push(`<li><a href="${esc(base + pageHref(o))}">${esc(o.vendor)} ${esc(o.name)}</a> <small>· ${esc(why)}</small></li>`);
+  }
+  for (const p of crossPages.filter((p) => p.has(sku.id))) {
+    li.push(`<li><a href="${esc(base + p.href)}">${esc(p.label)}</a> <small>· this part beside the others</small></li>`);
+  }
+  li.push(`<li><a href="${esc(base)}#matrix">Cross-vendor matrix</a> <small>· every part, one row each</small></li>`);
+  li.push(`<li><a href="${esc(base)}#formats">Numeric formats</a> <small>· what each matrix engine takes and accumulates into</small></li>`);
+  return `  <nav class="see-also" aria-labelledby="see-also-h"><h2 id="see-also-h">See also</h2>\n`
+    + `    <ul>\n${li.map((l) => "      " + l).join("\n")}\n    </ul>\n  </nav>`;
+}
+
+// data/nav.js: what the header select needs, without loading every part.
+function navJs() {
+  const parts = skus.map((s) => ({ id: s.id, name: s.name, vendor: s.vendor, href: pageHref(s) }));
+  const cross = crossPages.map(({ href, label, group }) => ({ href, label, group }));
+  return "// Written by tools/gen-static.mjs from the registry -- do not edit.\n"
+    + "// The header select reads this instead of importing every part module.\n"
+    + `export const PARTS = [\n${parts.map((r) => "  " + JSON.stringify(r) + ",\n").join("")}];\n`
+    + `export const PAGES = [\n${cross.map((r) => "  " + JSON.stringify(r) + ",\n").join("")}];\n`;
+}
+
 const deep = [...skus.map((s) => all.find((p) => p.path === pageHref(s))), ...others];
 const outputs = {
   "index.html": indexHtml(read("index.html")),
   "sitemap.xml": sitemap(read("sitemap.xml")),
   "llms.txt": llms(),
+  "data/nav.js": navJs(),
   ...Object.fromEntries(deep.map((p) => deepPage(p, read(p.path + "index.html")))),
 };
 

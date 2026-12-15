@@ -496,6 +496,14 @@ h2.section-h.sub + dl.spec-grid { margin-top: 8px; }
 
 .dtile.opens { cursor: pointer; border-width: 2px; }
 .dtile.opens:hover, .dtile.opens:focus-visible { filter: brightness(1.08); outline: 2px solid var(--tile-ink); outline-offset: 1px; }
+.dtile:focus-visible { outline: 2px solid var(--tile-ink); outline-offset: 1px; }
+/* Shown only while it has keyboard focus. */
+.skip-map {
+  position: absolute; left: -9999px;
+  font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px;
+  border: 1px solid var(--accent); background: var(--panel); color: var(--accent);
+}
+.skip-map:focus-visible { position: static; display: inline-block; margin: 0 0 10px; }
 .dtile.dimmed { opacity: 0.18; }
 
 .dtile .d-label { font-size: 10.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
@@ -570,6 +578,12 @@ dl.spec-grid dd { margin: 2px 0 0; font-weight: 600; }
 .sources h2 { font-size: 14px; color: var(--ink); margin: 0 0 6px; }
 .sources ul { margin: 0; padding-left: 18px; }
 .sources li { margin: 2px 0; }
+/* Sits after Sources, so Sources keeps no bottom gap of its own above it. */
+.sources:has(+ .see-also) { padding-bottom: 18px; }
+.see-also { padding: 0 0 40px; font-size: 12.5px; color: var(--ink-dim); }
+.see-also h2 { font-size: 14px; color: var(--ink); margin: 0 0 6px; }
+.see-also ul { margin: 0; padding-left: 18px; columns: 2 260px; column-gap: 24px; }
+.see-also li { margin: 2px 0; break-inside: avoid; }
 
 /* Shown only when the page fails to build itself — better an explanation than
    an empty column. */
