@@ -48,7 +48,8 @@
   var pinned = null;
   try { pinned = valid(new URLSearchParams(location.search).get("theme")); } catch (e) {}
   function stored() { try { return valid(localStorage.getItem(KEY)); } catch (e) { return null; } }
-  function mode() { return pinned || stored() || "auto"; }
+  var current = pinned || stored() || "auto"; /* held here: storage may refuse a write */
+  function mode() { return current; }
   function systemDark() { return !!(mq && mq.matches); }
   function resolve(m) { return m === "auto" ? (systemDark() ? "dark" : "light") : m; }
   function next(m) { return MODES[(MODES.indexOf(m) + 1) % MODES.length]; }
@@ -79,6 +80,7 @@
   function set(m) {
     m = valid(m) || "auto";
     pinned = null; /* a click is the reader's own choice: it is kept */
+    current = m;
     try { if (m === "auto") localStorage.removeItem(KEY); else localStorage.setItem(KEY, m); } catch (e) {}
     changed();
   }
@@ -111,7 +113,7 @@
     else if (mq.addListener) mq.addListener(onSystem);
   }
   window.addEventListener("storage", function (e) {
-    if (e.key === KEY && !pinned) changed();
+    if (e.key === KEY && !pinned) { current = valid(e.newValue) || "auto"; changed(); }
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountAll);
   else mountAll();
